@@ -803,10 +803,14 @@
                 display: flex;
                 gap: 8px;
                 width: 100%;
+                overflow-x: auto;
+                padding-bottom: 4px;
+                -webkit-overflow-scrolling: touch;
             }
             .mobile-nav-tabs button {
-                flex: 1;
-                padding: 9px 10px;
+                flex: 0 0 auto;
+                white-space: nowrap;
+                padding: 9px 12px;
                 border-radius: 8px;
                 border: none;
                 background: rgba(255, 255, 255, 0.08);
@@ -924,7 +928,10 @@
             </div>
             <div id="mobileNavTabs" class="mobile-nav-tabs">
                 <button type="button" id="mobTabDashboard" class="active" onclick="switchAdminTab('dashboard')">Visão Geral</button>
-                <button type="button" id="mobTabUsers" onclick="switchAdminTab('users')">Gerenciar Painéis</button>
+                <button type="button" id="mobTabUsers" onclick="switchAdminTab('users')">Painéis e Senhas</button>
+                <button type="button" id="mobTabGroupOverview" onclick="switchAdminTab('groupOverview')">Grupo</button>
+                <button type="button" id="mobTabPayments" onclick="switchAdminTab('payments')">Pagamentos</button>
+                <button type="button" id="mobTabLoans" onclick="switchAdminTab('loans')">Empréstimos</button>
             </div>
 
             <!-- Sidebar desktop -->
@@ -1621,15 +1628,24 @@
                 payments: document.getElementById('navPaymentsBtn'),
                 loans: document.getElementById('navLoansBtn')
             };
+            const mobButtons = {
+                dashboard: document.getElementById('mobTabDashboard'),
+                users: document.getElementById('mobTabUsers'),
+                groupOverview: document.getElementById('mobTabGroupOverview'),
+                payments: document.getElementById('mobTabPayments'),
+                loans: document.getElementById('mobTabLoans')
+            };
 
             Object.keys(sections).forEach(key => {
                 if (sections[key]) sections[key].style.display = 'none';
                 if (navButtons[key]) navButtons[key].classList.remove('active');
+                if (mobButtons[key]) mobButtons[key].classList.remove('active');
             });
 
             if (tab !== 'dashboard' && !isAdminSession) tab = 'dashboard';
             if (sections[tab]) sections[tab].style.display = 'block';
             if (navButtons[tab]) navButtons[tab].classList.add('active');
+            if (mobButtons[tab]) mobButtons[tab].classList.add('active');
 
             if (tab === 'users') renderAdminUsersTable();
             if (tab === 'groupOverview') loadGroupOverviewSheet();
