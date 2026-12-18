@@ -1219,10 +1219,11 @@
                                     <th>Tipo</th>
                                     <th>Valor</th>
                                     <th>Status</th>
+                                    <th>Ações</th>
                                 </tr>
                             </thead>
                             <tbody id="paymentsLogBody">
-                                <tr><td colspan="5" style="text-align:center; color:#64748b; padding:24px;">Nenhum pagamento lançado nesta sessão.</td></tr>
+                                <tr><td colspan="6" style="text-align:center; color:#64748b; padding:24px;">Nenhum pagamento lançado nesta sessão.</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -1394,6 +1395,8 @@
         let editingParticipantDataId = null;
         const revealedPasswords = {};
         let jsonpTimeout = null;
+        let paymentsHistory = [];
+        let editingPaymentId = null;
 
         // =========================================
         // GERAÇÃO DE SENHA PADRÃO (PrimeiroNome + 123456*)
@@ -1800,7 +1803,7 @@
                 await fetch(url, {
                     method: 'POST',
                     mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
                 });
                 return { ok: true };
@@ -1825,14 +1828,94 @@
                 valor
             });
 
-            const tbody = document.getElementById('paymentsLogBody');
-            if (tbody.innerText.includes('Nenhum pagamento lançado')) tbody.innerHTML = '';
-            const tipoLabel = tipoPagamento === 'atraso' ? 'Em atraso' : 'Em dia';
-            const statusText = res.ok ? '<span class="status-badge custom">✅ Enviado</span>' : '<span class="status-badge pending">⏳ Pendente (configure URL)</span>';
-            tbody.innerHTML = `<tr><td>${mes}</td><td><strong>${participante}</strong></td><td>${tipoLabel}</td><td>${valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td><td>${statusText}</td></tr>` + tbody.innerHTML;
+            if (editingPaymentId !== null) {
+                const idx = paymentsHistory.findIndex(p => p.id === editingPaymentId);
+                if (idx !== -1) {
+                    paymentsHistory[idx] = { id: editingPaymentId, mes, participante, tipoPagamento, valor, ok: res.ok };
+                }
+                editingPaymentId = null;
+                const submitBtn = document.querySelector('#sectionPayments button[type="submit"]');
+                if (submitBtn) submitBtn.innerText = 'Lançar Pagamento';
+            } else {
+                paymentsHistory.unshift({
+                    id: Date.now(),
+                    mes,
+                    participante,
+                    tipoPagamento,
+                    valor,
+                    ok: res.ok
+                });
+            }
 
+            renderPaymentsHistory();
             document.getElementById('payAmount').value = '';
             if (res.ok) showToast(`Pagamento de ${participante} (${mes}) atualizado na planilha!`);
+        }
+
+        function renderPaymentsHistory() {
+            const tbody = document.getElementById('paymentsLogBody');
+            if (!tbody) return;
+            if (paymentsHistory.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b; padding:24px;">Nenhum pagamento lançado nesta sessão.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = paymentsHistory.map(item => {
+                const tipoLabel = item.tipoPagamento === 'atraso' ? 'Em atraso' : 'Em dia';
+                const statusText = item.ok
+                    ? '<span class="status-badge custom">✅ Enviado</span>'
+                    : '<span class="status-badge pending">⏳ Pendente (configure URL)</span>';
+                return `
+                    <tr>
+                        <td>${item.mes}</td>
+                        <td><strong>${item.participante}</strong></td>
+                        <td>${tipoLabel}</td>
+                        <td>${item.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                        <td>${statusText}</td>
+                        <td>
+                            <div class="actions-group">
+                                <button type="button" class="btn-sm-outline" onclick="editarPagamento(${item.id})">Editar</button>
+                                <button type="button" class="btn-sm-danger" onclick="excluirPagamento(${item.id})">Excluir</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function editarPagamento(id) {
+            const item = paymentsHistory.find(p => p.id === id);
+            if (!item) return;
+            document.getElementById('payMonth').value = item.mes;
+            document.getElementById('payParticipant').value = item.participante;
+            document.getElementById('payType').value = item.tipoPagamento;
+            document.getElementById('payAmount').value = item.valor;
+            editingPaymentId = id;
+            const submitBtn = document.querySelector('#sectionPayments button[type="submit"]');
+            if (submitBtn) submitBtn.innerText = 'Salvar Alteração';
+            document.getElementById('payAmount').focus();
+            showToast(`Editando pagamento de ${item.participante} (${item.mes}). Ajuste e clique em Salvar Alteração.`);
+        }
+
+        async function excluirPagamento(id) {
+            const item = paymentsHistory.find(p => p.id === id);
+            if (!item) return;
+
+            const res = await sendToAppsScript({
+                tipo: 'excluir_pagamento',
+                gid: GID_PAYMENTS,
+                mes: item.mes,
+                participante: item.participante,
+                tipoPagamento: item.tipoPagamento
+            });
+
+            paymentsHistory = paymentsHistory.filter(p => p.id !== id);
+            if (editingPaymentId === id) {
+                editingPaymentId = null;
+                const submitBtn = document.querySelector('#sectionPayments button[type="submit"]');
+                if (submitBtn) submitBtn.innerText = 'Lançar Pagamento';
+            }
+            renderPaymentsHistory();
+            if (res.ok) showToast(`Pagamento de ${item.participante} (${item.mes}) removido da planilha!`);
         }
 
         async function handleSubmitLoan(event) {
