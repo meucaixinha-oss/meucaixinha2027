@@ -1331,6 +1331,39 @@
         </div>
     </div>
 
+    <!-- Modal de Edição de Dados do Usuário (Admin Joabe) -->
+    <div id="editUserModal" class="modal-overlay" onclick="if(event.target === this) fecharModalUsuario()">
+        <div class="modal-card">
+            <h3>Editar Dados do Usuário</h3>
+            <p>Atualize o nome, a preposição ou o GID da aba na planilha para este participante.</p>
+
+            <div id="editUserError" class="auth-error"></div>
+
+            <div class="form-group">
+                <label for="editUserNameInput">Nome da Pessoa</label>
+                <input type="text" id="editUserNameInput" class="form-input" placeholder="Ex: João Silva">
+            </div>
+
+            <div class="form-group">
+                <label for="editUserPrepInput">Preposição</label>
+                <select id="editUserPrepInput" class="form-select">
+                    <option value="da">da</option>
+                    <option value="do">do</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="editUserGidInput">GID (ID da aba na planilha)</label>
+                <input type="text" id="editUserGidInput" class="form-input" placeholder="Ex: 123456789">
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-primary" onclick="salvarEdicaoUsuario()">Salvar Alterações</button>
+                <button type="button" class="btn-secondary" onclick="fecharModalUsuario()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
     <div id="toast" class="toast"></div>
 
     <script>
@@ -1358,6 +1391,7 @@
         let currentUserId = null;
         let pendingFirstAccessUserId = null;
         let modalEditingUserId = null;
+        let editingParticipantDataId = null;
         const revealedPasswords = {};
         let jsonpTimeout = null;
 
@@ -1939,6 +1973,7 @@
                         <td>
                             <div class="actions-group">
                                 <button type="button" class="btn-sm-primary" onclick="abrirModalSenha('${p.id}')">Alterar Senha</button>
+                                <button type="button" class="btn-sm-outline" onclick="abrirModalEditarUsuario('${p.id}')">Editar Dados</button>
                                 <button type="button" class="btn-sm-outline" onclick="verDashboardParticipante('${p.id}')">Ver Dashboard</button>
                                 <button type="button" class="btn-sm-danger" onclick="deletarPainel('${p.id}')">Deletar Painel</button>
                             </div>
@@ -1988,6 +2023,57 @@
         function fecharModalSenha() {
             modalEditingUserId = null;
             document.getElementById('editPwdModal').classList.remove('open');
+        }
+
+        function abrirModalEditarUsuario(userId) {
+            const user = getParticipants().find(p => p.id === userId);
+            if (!user) return;
+            editingParticipantDataId = userId;
+            document.getElementById('editUserNameInput').value = user.nome;
+            document.getElementById('editUserPrepInput').value = user.preposicao || 'da';
+            document.getElementById('editUserGidInput').value = user.gid;
+            document.getElementById('editUserError').style.display = 'none';
+            document.getElementById('editUserModal').classList.add('open');
+            setTimeout(() => document.getElementById('editUserNameInput').focus(), 80);
+        }
+
+        function fecharModalUsuario() {
+            editingParticipantDataId = null;
+            document.getElementById('editUserModal').classList.remove('open');
+        }
+
+        function salvarEdicaoUsuario() {
+            if (!editingParticipantDataId) return;
+            const nome = document.getElementById('editUserNameInput').value.trim();
+            const preposicao = document.getElementById('editUserPrepInput').value;
+            const gid = document.getElementById('editUserGidInput').value.trim();
+            const errorEl = document.getElementById('editUserError');
+            errorEl.style.display = 'none';
+
+            if (!nome || !gid) {
+                errorEl.innerText = 'Preencha o Nome da Pessoa e o GID da planilha.';
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            const participantes = getParticipants();
+            const idx = participantes.findIndex(p => p.id === editingParticipantDataId);
+            if (idx === -1) return;
+
+            participantes[idx] = {
+                ...participantes[idx],
+                nome,
+                preposicao,
+                gid
+            };
+            saveParticipants(participantes);
+
+            fecharModalUsuario();
+            populateLoginDropdown();
+            populateAdminSwitcher();
+            populateAdminActionSelects();
+            renderAdminUsersTable();
+            showToast(`Dados de ${nome} atualizados com sucesso!`);
         }
 
         function salvarSenhaPeloAdmin() {
