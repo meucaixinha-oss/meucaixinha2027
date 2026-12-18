@@ -1227,27 +1227,35 @@
                 <div class="header-row">
                     <div class="header-actions">
                         <h1>Lançar Empréstimos</h1>
-                        <div class="last-update-text">Os empréstimos registrados são enviados para a planilha (gid=2046538494) via Google Apps Script</div>
+                        <div class="last-update-text">Os empréstimos registrados são enviados para as colunas A–E da planilha (gid=2046538494) preservando suas fórmulas</div>
                     </div>
                 </div>
 
                 <div class="admin-create-card">
                     <h3>🤝 Novo Empréstimo</h3>
-                    <p>O sistema calcula automaticamente o valor total a devolver (+30%) e a metade de bônus acumulada para o participante.</p>
+                    <p>Preencha os campos na mesma ordem da sua planilha. As colunas de juros (+30%) e bônus (15%) são calculadas automaticamente.</p>
 
                     <form onsubmit="handleSubmitLoan(event)">
-                        <div class="create-form-grid">
+                        <div class="create-form-grid" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
                             <div class="form-group">
-                                <label for="loanParticipant">Participante</label>
+                                <label for="loanMonth">Mês (Col. A)</label>
+                                <input type="text" id="loanMonth" class="form-input" placeholder="Ex: Janeiro/2027" value="Janeiro/2027" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="loanParticipant">Membro (Col. B)</label>
                                 <select id="loanParticipant" class="form-select" required></select>
                             </div>
                             <div class="form-group">
-                                <label for="loanAmount">Valor Emprestado (R$)</label>
-                                <input type="number" step="0.01" min="0" id="loanAmount" class="form-input" placeholder="Ex: 500.00" oninput="previewLoanCalc()" required>
+                                <label for="loanIndicado">Nome do Indicado (Col. C)</label>
+                                <input type="text" id="loanIndicado" class="form-input" placeholder="Ex: ******** ou nome" value="********">
                             </div>
                             <div class="form-group">
-                                <label for="loanDesc">Observação / Mês</label>
-                                <input type="text" id="loanDesc" class="form-input" placeholder="Ex: Empréstimo Dez/2026">
+                                <label for="loanAmount">Empréstimo sem Multa (Col. D)</label>
+                                <input type="number" step="0.01" min="0" id="loanAmount" class="form-input" placeholder="Ex: 100.00" oninput="previewLoanCalc()" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="loanVencimento">Data Vencimento (Col. E)</label>
+                                <input type="date" id="loanVencimento" class="form-input" required>
                             </div>
                             <div>
                                 <button type="submit" class="btn-primary" style="margin-top:0; white-space:nowrap;">Lançar Empréstimo</button>
@@ -1262,11 +1270,11 @@
                         <table class="admin-users-table">
                             <thead>
                                 <tr>
-                                    <th>Data/Hora</th>
-                                    <th>Participante</th>
+                                    <th>Mês</th>
+                                    <th>Membro</th>
+                                    <th>Indicado</th>
                                     <th>Valor</th>
-                                    <th>Devolve (+30%)</th>
-                                    <th>Bônus (15%)</th>
+                                    <th>Vencimento</th>
                                     <th>Status</th>
                                 </tr>
                             </thead>
@@ -1717,11 +1725,12 @@
 
         function previewLoanCalc() {
             const val = parseFloat(document.getElementById('loanAmount').value) || 0;
-            const total = val * 1.30;
-            const bonus = (val * 0.30) / 2;
+            const juros = val * 0.30;
+            const total = val + juros;
+            const metade = juros / 2;
             const el = document.getElementById('loanCalcPreview');
             if (val > 0) {
-                el.innerText = `Devolve (+30%): ${total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}  |  Bônus do participante (15%): ${bonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
+                el.innerText = `DEV com 30% (Juros): ${juros.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}  |  Total Emprestado: ${total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}  |  % Membro: ${metade.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}  |  % Administrador: ${metade.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
             } else {
                 el.innerText = '';
             }
@@ -1773,33 +1782,35 @@
 
         async function handleSubmitLoan(event) {
             event.preventDefault();
+            const mes = document.getElementById('loanMonth').value.trim();
             const participante = document.getElementById('loanParticipant').value;
+            const indicado = document.getElementById('loanIndicado').value.trim() || '********';
             const valor = parseFloat(document.getElementById('loanAmount').value) || 0;
-            const obs = document.getElementById('loanDesc').value.trim();
-            const totalDevolver = valor * 1.30;
-            const bonus = (valor * 0.30) / 2;
-            const dataHora = new Date().toLocaleString('pt-BR');
+            const rawDate = document.getElementById('loanVencimento').value;
+            let vencimento = rawDate;
+            if (rawDate && rawDate.includes('-')) {
+                const parts = rawDate.split('-');
+                vencimento = `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
 
             const res = await sendToAppsScript({
                 tipo: 'emprestimo',
                 gid: GID_LOANS,
-                dataHora,
+                mes,
                 participante,
+                indicado,
                 valor,
-                totalDevolver,
-                bonus,
-                obs
+                vencimento
             });
 
             const tbody = document.getElementById('loansLogBody');
             if (tbody.innerText.includes('Nenhum empréstimo lançado')) tbody.innerHTML = '';
             const statusText = res.ok ? '<span class="status-badge custom">✅ Enviado</span>' : '<span class="status-badge pending">⏳ Pendente (configure URL)</span>';
-            tbody.innerHTML = `<tr><td>${dataHora}</td><td><strong>${participante}</strong></td><td>${valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td><td>${totalDevolver.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td><td>${bonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td><td>${statusText}</td></tr>` + tbody.innerHTML;
+            tbody.innerHTML = `<tr><td>${mes}</td><td><strong>${participante}</strong></td><td>${indicado}</td><td>${valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td><td>${vencimento}</td><td>${statusText}</td></tr>` + tbody.innerHTML;
 
             document.getElementById('loanAmount').value = '';
-            document.getElementById('loanDesc').value = '';
             document.getElementById('loanCalcPreview').innerText = '';
-            if (res.ok) showToast(`Empréstimo de ${participante} enviado para a planilha!`);
+            if (res.ok) showToast(`Empréstimo de ${participante} (${mes}) enviado para a planilha!`);
         }
 
         // =========================================
