@@ -304,6 +304,31 @@
             align-items: center;
             height: 42px;
         }
+        /* Sub-abas para separar Lançar de Consultar */
+        .sub-tabs {
+            display: inline-flex;
+            gap: 6px;
+            background: #e2e8f0;
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+        }
+        .sub-tab-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .sub-tab-btn.active {
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 2px 6px rgba(15,23,42,0.08);
+        }
         @media (max-width: 900px) {
             .sim-smart-grid, .filter-bar-aligned { grid-template-columns: 1fr; }
             .filter-actions-aligned { height: auto; }
@@ -610,7 +635,7 @@
                 <div class="header-row">
                     <div class="header-actions">
                         <h1>Lançar Pagamentos Mensais</h1>
-                        <div class="last-update-text" id="paymentsSheetStatus">Os lançamentos são enviados direto para a planilha (gid=1193249988) via Google Apps Script</div>
+                        <div class="last-update-text" id="paymentsSheetStatus">Sincronizado com a aba de pagamentos da planilha</div>
                     </div>
                     <div class="actions-group">
                         <button type="button" class="btn-sm-outline" onclick="exportTableToExcel('paymentsTableExport', 'pagamentos-caixinha-2027')">📊 Excel</button>
@@ -619,115 +644,279 @@
                     </div>
                 </div>
 
-                <div class="admin-create-card">
-                    <h3>💸 Novo Pagamento Mensal</h3>
-                    <p class="sub">Configure a URL do seu Web App do Google Apps Script abaixo uma única vez para ativar o envio automático.</p>
-                    <div class="form-group" style="margin-bottom:14px;">
-                        <label for="appsScriptUrlInput">URL do Google Apps Script (Web App)</label>
-                        <input type="text" id="appsScriptUrlInput" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveAppsScriptUrl(this.value)">
-                    </div>
-                    <form class="create-form-grid" onsubmit="handleSubmitPayment(event)">
-                        <div class="form-group">
-                            <label for="payMonth">Mês (Col. A)</label>
-                            <select id="payMonth" class="form-select">
-                                <option value="Dezembro/2026">Dezembro/2026</option>
-                                <option value="Janeiro/2027" selected>Janeiro/2027</option>
-                                <option value="Fevereiro/2027">Fevereiro/2027</option>
-                                <option value="Março/2027">Março/2027</option>
-                                <option value="Abril/2027">Abril/2027</option>
-                                <option value="Maio/2027">Maio/2027</option>
-                                <option value="Junho/2027">Junho/2027</option>
-                                <option value="Julho/2027">Julho/2027</option>
-                                <option value="Agosto/2027">Agosto/2027</option>
-                                <option value="Setembro/2027">Setembro/2027</option>
-                                <option value="Outubro/2027">Outubro/2027</option>
-                                <option value="Novembro/2027">Novembro/2027</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="payParticipant">Membro (Col. C)</label>
-                            <select id="payParticipant" class="form-select"></select>
-                        </div>
-                        <div class="form-group">
-                            <label for="payType">Tipo</label>
-                            <select id="payType" class="form-select">
-                                <option value="em_dia">Em dia (Col. D)</option>
-                                <option value="atraso">Em atraso (Col. E)</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="payAmount">Valor (R$)</label>
-                            <input type="number" step="0.01" id="payAmount" class="form-input" placeholder="Ex: 150.00" required>
-                        </div>
-                        <div>
-                            <button type="submit" id="btnSubmitPayment" class="btn-primary" style="margin-top:0;">Lançar Pagamento</button>
-                        </div>
-                    </form>
+                <!-- Sub-abas: separar Consultar de Novo Lançamento -->
+                <div class="sub-tabs">
+                    <button type="button" class="sub-tab-btn active" id="subTabPayList" onclick="switchPaymentSubTab('list')">📋 Consultar / Filtrar</button>
+                    <button type="button" class="sub-tab-btn" id="subTabPayNew" onclick="switchPaymentSubTab('new')">➕ Novo Pagamento</button>
                 </div>
 
-                <!-- Filtros Pagamentos com botão OK alinhado -->
-                <div class="admin-create-card" style="padding:18px 20px;">
-                    <div class="filter-bar-aligned">
-                        <div class="form-group" style="margin:0;">
-                            <label for="filterPayMonth">Filtrar por Mês</label>
-                            <select id="filterPayMonth" class="form-select">
-                                <option value="all">Todos os Meses</option>
-                                <option value="Dezembro/2026">Dezembro/2026</option>
-                                <option value="Janeiro/2027">Janeiro/2027</option>
-                                <option value="Fevereiro/2027">Fevereiro/2027</option>
-                                <option value="Março/2027">Março/2027</option>
-                                <option value="Abril/2027">Abril/2027</option>
-                                <option value="Maio/2027">Maio/2027</option>
-                                <option value="Junho/2027">Junho/2027</option>
-                                <option value="Julho/2027">Julho/2027</option>
-                                <option value="Agosto/2027">Agosto/2027</option>
-                                <option value="Setembro/2027">Setembro/2027</option>
-                                <option value="Outubro/2027">Outubro/2027</option>
-                                <option value="Novembro/2027">Novembro/2027</option>
-                            </select>
+                <!-- SUB-ABA: NOVO PAGAMENTO -->
+                <div id="payNewPanel" style="display:none;">
+                    <div class="admin-create-card">
+                        <h3>💸 Registrar Pagamento</h3>
+                        <p class="sub">Preencha os mesmos campos da planilha para lançar um pagamento mensal.</p>
+                        <div class="form-group" style="margin-bottom:14px;">
+                            <label for="appsScriptUrlInput">URL do Google Apps Script (Web App)</label>
+                            <input type="text" id="appsScriptUrlInput" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveAppsScriptUrl(this.value)">
                         </div>
-                        <div class="form-group" style="margin:0;">
-                            <label for="filterPayMember">Filtrar por Membro</label>
-                            <select id="filterPayMember" class="form-select"><option value="all">Todos os Membros</option></select>
-                        </div>
-                        <div class="form-group" style="margin:0;">
-                            <label for="filterPayType">Filtrar por Tipo</label>
-                            <select id="filterPayType" class="form-select">
-                                <option value="all">Todos</option>
-                                <option value="em_dia">Em dia</option>
-                                <option value="atraso">Em atraso</option>
-                            </select>
-                        </div>
-                        <div class="form-group" style="margin:0;">
-                            <label for="filterPayStatus">Filtrar por Status</label>
-                            <select id="filterPayStatus" class="form-select">
-                                <option value="all">Todos</option>
-                                <option value="ok">OK</option>
-                                <option value="pending">Pendente</option>
-                            </select>
-                        </div>
-                        <div class="filter-actions-aligned">
-                            <button type="button" class="btn-sm-primary" style="height:40px; padding:0 18px;" onclick="applyPaymentFilters()">OK</button>
-                            <button type="button" class="btn-sm-outline" style="height:40px; padding:0 14px;" onclick="clearPaymentFilters()">Limpar</button>
-                        </div>
+                        <form class="create-form-grid" onsubmit="handleSubmitPayment(event)">
+                            <div class="form-group">
+                                <label for="payMonth">MES</label>
+                                <select id="payMonth" class="form-select">
+                                    <option value="Dezembro/2026">Dezembro/2026</option>
+                                    <option value="Janeiro/2027" selected>Janeiro/2027</option>
+                                    <option value="Fevereiro/2027">Fevereiro/2027</option>
+                                    <option value="Março/2027">Março/2027</option>
+                                    <option value="Abril/2027">Abril/2027</option>
+                                    <option value="Maio/2027">Maio/2027</option>
+                                    <option value="Junho/2027">Junho/2027</option>
+                                    <option value="Julho/2027">Julho/2027</option>
+                                    <option value="Agosto/2027">Agosto/2027</option>
+                                    <option value="Setembro/2027">Setembro/2027</option>
+                                    <option value="Outubro/2027">Outubro/2027</option>
+                                    <option value="Novembro/2027">Novembro/2027</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="payParticipant">Nomes</label>
+                                <select id="payParticipant" class="form-select"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="payType">PAGAMENTO / PAGAMENTO EM ATRASO</label>
+                                <select id="payType" class="form-select">
+                                    <option value="em_dia">PAGAMENTO (Em dia)</option>
+                                    <option value="atraso">PAGAMENTO EM ATRASO</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="payAmount">Valor (R$)</label>
+                                <input type="number" step="0.01" id="payAmount" class="form-input" placeholder="Ex: 150.00" required>
+                            </div>
+                            <div>
+                                <button type="submit" id="btnSubmitPayment" class="btn-primary" style="margin-top:0;">Registrar Pagamento</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
 
-                <div class="table-card">
-                    <div class="table-responsive">
-                        <table id="paymentsTableExport">
-                            <thead>
-                                <tr>
-                                    <th>Mês</th>
-                                    <th>Membro</th>
-                                    <th>Tipo</th>
-                                    <th>Valor</th>
-                                    <th>Status</th>
-                                    <th>Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody id="paymentsLogBody"></tbody>
-                        </table>
+                <!-- SUB-ABA: CONSULTAR / FILTRAR -->
+                <div id="payListPanel">
+                    <div class="admin-create-card" style="padding:18px 20px;">
+                        <div class="filter-bar-aligned">
+                            <div class="form-group" style="margin:0;">
+                                <label for="filterPayMonth">MES</label>
+                                <select id="filterPayMonth" class="form-select">
+                                    <option value="all">Todos os Meses</option>
+                                    <option value="Dezembro/2026">Dezembro/2026</option>
+                                    <option value="Janeiro/2027">Janeiro/2027</option>
+                                    <option value="Fevereiro/2027">Fevereiro/2027</option>
+                                    <option value="Março/2027">Março/2027</option>
+                                    <option value="Abril/2027">Abril/2027</option>
+                                    <option value="Maio/2027">Maio/2027</option>
+                                    <option value="Junho/2027">Junho/2027</option>
+                                    <option value="Julho/2027">Julho/2027</option>
+                                    <option value="Agosto/2027">Agosto/2027</option>
+                                    <option value="Setembro/2027">Setembro/2027</option>
+                                    <option value="Outubro/2027">Outubro/2027</option>
+                                    <option value="Novembro/2027">Novembro/2027</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin:0;">
+                                <label for="filterPayMember">Nomes</label>
+                                <select id="filterPayMember" class="form-select"><option value="all">Todos os Membros</option></select>
+                            </div>
+                            <div class="form-group" style="margin:0;">
+                                <label for="filterPayType">Tipo</label>
+                                <select id="filterPayType" class="form-select">
+                                    <option value="all">Todos</option>
+                                    <option value="em_dia">PAGAMENTO</option>
+                                    <option value="atraso">PAGAMENTO EM ATRASO</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin:0;">
+                                <label for="filterPayStatus">Status</label>
+                                <select id="filterPayStatus" class="form-select">
+                                    <option value="all">Todos</option>
+                                    <option value="ok">OK</option>
+                                    <option value="pending">Pendente</option>
+                                </select>
+                            </div>
+                            <div class="filter-actions-aligned">
+                                <button type="button" class="btn-sm-primary" style="height:40px; padding:0 18px;" onclick="applyPaymentFilters()">OK</button>
+                                <button type="button" class="btn-sm-outline" style="height:40px; padding:0 14px;" onclick="clearPaymentFilters()">Limpar</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="table-responsive">
+                            <table id="paymentsTableExport">
+                                <thead>
+                                    <tr>
+                                        <th>MES</th>
+                                        <th>Nomes</th>
+                                        <th>Tipo</th>
+                                        <th>Valor</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="paymentsLogBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEÇÃO E: LANÇAR EMPRÉSTIMOS (gid=2046538494) -->
+            <section id="sectionLoans" style="display:none;">
+                <div class="header-row">
+                    <div class="header-actions">
+                        <h1>Lançar Empréstimos</h1>
+                        <div class="last-update-text" id="loansUpdateTime">Sincronizado com a aba de empréstimos da planilha</div>
+                    </div>
+                    <div class="actions-group">
+                        <button type="button" class="btn-sm-outline" onclick="exportTableToExcel('loansTableExport', 'emprestimos-caixinha-2027')">📊 Excel</button>
+                        <button type="button" class="btn-sm-outline" onclick="exportSectionToPDF('Empréstimos - Meu Caixinha 2027', 'loansTableExport')">📄 PDF</button>
+                        <button type="button" class="btn-sm-primary" onclick="loadLoansFromSheet()">🔄 Atualizar da Planilha</button>
+                    </div>
+                </div>
+
+                <!-- Métricas de Empréstimos -->
+                <div class="kpi-grid-section">
+                    <div class="kpi-card blue-top">
+                        <span class="kpi-label">Total de Empréstimos</span>
+                        <div class="kpi-value blue" id="loanKpiCount">0</div>
+                    </div>
+                    <div class="kpi-card green-top">
+                        <span class="kpi-label">Total Emprestado</span>
+                        <div class="kpi-value green" id="loanKpiTotal">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-card" style="border-top:4px solid #f59e0b;">
+                        <span class="kpi-label">DEV com 30%</span>
+                        <div class="kpi-value" style="color:#d97706;" id="loanKpiReturn">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-card" style="border-top:4px solid #6366f1;">
+                        <span class="kpi-label">% Membro (15%)</span>
+                        <div class="kpi-value" style="color:#4f46e5;" id="loanKpiBonus">R$ 0,00</div>
+                    </div>
+                </div>
+
+                <!-- Sub-abas: separar Consultar de Novo Empréstimo -->
+                <div class="sub-tabs">
+                    <button type="button" class="sub-tab-btn active" id="subTabLoanList" onclick="switchLoanSubTab('list')">📋 Consultar / Filtrar</button>
+                    <button type="button" class="sub-tab-btn" id="subTabLoanNew" onclick="switchLoanSubTab('new')">➕ Novo Empréstimo</button>
+                </div>
+
+                <!-- SUB-ABA: NOVO EMPRÉSTIMO -->
+                <div id="loanNewPanel" style="display:none;">
+                    <div class="admin-create-card">
+                        <h3>🤝 Registrar Empréstimo</h3>
+                        <p class="sub">Preencha os mesmos campos da planilha. O sistema calcula automaticamente os juros e bônus.</p>
+                        <form class="create-form-grid" onsubmit="handleSubmitLoan(event)">
+                            <div class="form-group">
+                                <label for="loanMonth">MESES</label>
+                                <select id="loanMonth" class="form-select">
+                                    <option value="Dezembro/2026">Dezembro/2026</option>
+                                    <option value="Janeiro/2027" selected>Janeiro/2027</option>
+                                    <option value="Fevereiro/2027">Fevereiro/2027</option>
+                                    <option value="Março/2027">Março/2027</option>
+                                    <option value="Abril/2027">Abril/2027</option>
+                                    <option value="Maio/2027">Maio/2027</option>
+                                    <option value="Junho/2027">Junho/2027</option>
+                                    <option value="Julho/2027">Julho/2027</option>
+                                    <option value="Agosto/2027">Agosto/2027</option>
+                                    <option value="Setembro/2027">Setembro/2027</option>
+                                    <option value="Outubro/2027">Outubro/2027</option>
+                                    <option value="Novembro/2027">Novembro/2027</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="loanParticipant">MEMBRO</label>
+                                <select id="loanParticipant" class="form-select"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="loanIndicado">NOME DO INDICADO</label>
+                                <input type="text" id="loanIndicado" class="form-input" placeholder="********">
+                            </div>
+                            <div class="form-group">
+                                <label for="loanAmount">EMPRESTIMO SEM MULTA</label>
+                                <input type="number" step="0.01" id="loanAmount" class="form-input" placeholder="Ex: 500" oninput="previewLoanCalc()" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="loanVencimento">Data Vencimento</label>
+                                <input type="date" id="loanVencimento" class="form-input" required>
+                            </div>
+                            <div>
+                                <button type="submit" class="btn-primary" style="margin-top:0;">Registrar Empréstimo</button>
+                            </div>
+                        </form>
+                        <div id="loanCalcPreview" style="margin-top:10px; font-size:12px; color:#2563eb; font-weight:600;"></div>
+                    </div>
+                </div>
+
+                <!-- SUB-ABA: CONSULTAR / FILTRAR -->
+                <div id="loanListPanel">
+                    <div class="admin-create-card" style="padding:18px 20px;">
+                        <div class="filter-bar-aligned">
+                            <div class="form-group" style="margin:0;">
+                                <label for="filterLoanMonth">MESES</label>
+                                <select id="filterLoanMonth" class="form-select">
+                                    <option value="all">Todos os Meses</option>
+                                    <option value="Dezembro/2026">Dezembro/2026</option>
+                                    <option value="Janeiro/2027">Janeiro/2027</option>
+                                    <option value="Fevereiro/2027">Fevereiro/2027</option>
+                                    <option value="Março/2027">Março/2027</option>
+                                    <option value="Abril/2027">Abril/2027</option>
+                                    <option value="Maio/2027">Maio/2027</option>
+                                    <option value="Junho/2027">Junho/2027</option>
+                                    <option value="Julho/2027">Julho/2027</option>
+                                    <option value="Agosto/2027">Agosto/2027</option>
+                                    <option value="Setembro/2027">Setembro/2027</option>
+                                    <option value="Outubro/2027">Outubro/2027</option>
+                                    <option value="Novembro/2027">Novembro/2027</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin:0;">
+                                <label for="filterLoanMember">MEMBRO</label>
+                                <select id="filterLoanMember" class="form-select"><option value="all">Todos os Membros</option></select>
+                            </div>
+                            <div class="form-group" style="margin:0;">
+                                <label for="filterLoanSearch">NOME DO INDICADO</label>
+                                <input type="text" id="filterLoanSearch" class="form-input" placeholder="Buscar indicado...">
+                            </div>
+                            <div class="form-group" style="margin:0;">
+                                <label for="filterLoanStatus">Status</label>
+                                <select id="filterLoanStatus" class="form-select">
+                                    <option value="all">Todos</option>
+                                    <option value="ok">OK</option>
+                                    <option value="pending">Pendente</option>
+                                </select>
+                            </div>
+                            <div class="filter-actions-aligned">
+                                <button type="button" class="btn-sm-primary" style="height:40px; padding:0 18px;" onclick="applyLoanFilters()">OK</button>
+                                <button type="button" class="btn-sm-outline" style="height:40px; padding:0 14px;" onclick="clearLoanFilters()">Limpar</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="table-responsive">
+                            <table id="loansTableExport">
+                                <thead>
+                                    <tr>
+                                        <th>MESES</th>
+                                        <th>MEMBRO</th>
+                                        <th>NOME DO INDICADO</th>
+                                        <th>EMPRESTIMO SEM MULTA</th>
+                                        <th>Data Vencimento</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="loansLogBody"></tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -833,91 +1022,91 @@
                         </div>
                         <div class="form-group" style="margin:0;">
                             <label for="filterLoanMember">Filtrar por Membro</label>
-                            <select id="filterLoanMember" class="form-select"><option value="all">Todos os Membros</option></select>
-                        </div>
-                        <div class="form-group" style="margin:0;">
-                            <label for="filterLoanSearch">Buscar Indicado</label>
-                            <input type="text" id="filterLoanSearch" class="form-input" placeholder="Nome do indicado...">
-                        </div>
-                        <div class="form-group" style="margin:0;">
-                            <label for="filterLoanStatus">Filtrar por Status</label>
-                            <select id="filterLoanStatus" class="form-select">
-                                <option value="all">Todos</option>
-                                <option value="ok">OK</option>
-                                <option value="pending">Pendente</option>
-                            </select>
-                        </div>
-                        <div class="filter-actions-aligned">
-                            <button type="button" class="btn-sm-primary" style="height:40px; padding:0 18px;" onclick="applyLoanFilters()">OK</button>
-                            <button type="button" class="btn-sm-outline" style="height:40px; padding:0 14px;" onclick="clearLoanFilters()">Limpar</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="table-card">
-                    <div class="table-responsive">
-                        <table id="loansTableExport">
-                            <thead>
-                                <tr>
-                                    <th>Mês</th>
-                                    <th>Membro</th>
-                                    <th>Indicado</th>
-                                    <th>Valor</th>
-                                    <th>Vencimento</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody id="loansLogBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-        </main>
-    </div>
-
-    <!-- MODAL: ALTERAR SENHA (ADMIN OU PRIMEIRO ACESSO) -->
-    <div id="modalPassword" class="modal-backdrop">
+    <!-- MODAL: EDITAR PAGAMENTO -->
+    <div id="modalEditPayment" class="modal-backdrop">
         <div class="modal-card">
-            <h2 id="modalPassTitle">Alterar Senha</h2>
-            <p id="modalPassSub">Defina a nova senha de acesso.</p>
+            <h2>Editar Pagamento</h2>
+            <p>Altere as informações abaixo e salve para atualizar direto na planilha.</p>
             <div class="form-group">
-                <label for="modalNewPass">Nova Senha</label>
-                <input type="text" id="modalNewPass" class="form-input" placeholder="Digite a nova senha">
+                <label for="editPayMonth">MES</label>
+                <select id="editPayMonth" class="form-select">
+                    <option value="Dezembro/2026">Dezembro/2026</option>
+                    <option value="Janeiro/2027">Janeiro/2027</option>
+                    <option value="Fevereiro/2027">Fevereiro/2027</option>
+                    <option value="Março/2027">Março/2027</option>
+                    <option value="Abril/2027">Abril/2027</option>
+                    <option value="Maio/2027">Maio/2027</option>
+                    <option value="Junho/2027">Junho/2027</option>
+                    <option value="Julho/2027">Julho/2027</option>
+                    <option value="Agosto/2027">Agosto/2027</option>
+                    <option value="Setembro/2027">Setembro/2027</option>
+                    <option value="Outubro/2027">Outubro/2027</option>
+                    <option value="Novembro/2027">Novembro/2027</option>
+                </select>
             </div>
-            <div class="form-group" id="modalForceWrap" style="display:flex; align-items:center; gap:8px; margin-top:8px;">
-                <input type="checkbox" id="modalForceChange" style="width:16px; height:16px;">
-                <label for="modalForceChange" style="margin:0; text-transform:none; font-size:13px; font-weight:500;">Forçar usuário a trocar a senha no próximo login</label>
+            <div class="form-group">
+                <label for="editPayMember">Nomes</label>
+                <input type="text" id="editPayMember" class="form-input">
+            </div>
+            <div class="form-group">
+                <label for="editPayType">PAGAMENTO / PAGAMENTO EM ATRASO</label>
+                <select id="editPayType" class="form-select">
+                    <option value="em_dia">PAGAMENTO (Em dia)</option>
+                    <option value="atraso">PAGAMENTO EM ATRASO</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="editPayAmount">Valor (R$)</label>
+                <input type="number" step="0.01" id="editPayAmount" class="form-input">
             </div>
             <div class="modal-actions">
-                <button type="button" class="btn-secondary" id="modalCancelBtn" onclick="closeModal('modalPassword')">Cancelar</button>
-                <button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="confirmPasswordChange()">Salvar Senha</button>
+                <button type="button" class="btn-secondary" onclick="closeModal('modalEditPayment')">Cancelar</button>
+                <button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="confirmEditPayment()">Salvar na Planilha</button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL: EDITAR USUÁRIO -->
-    <div id="modalEditUser" class="modal-backdrop">
+    <!-- MODAL: EDITAR EMPRÉSTIMO -->
+    <div id="modalEditLoan" class="modal-backdrop">
         <div class="modal-card">
-            <h2>Editar Dados do Participante</h2>
-            <p>Atualize o nome, preposição ou GID da aba na planilha.</p>
+            <h2>Editar Empréstimo</h2>
+            <p>Altere os dados do empréstimo abaixo e salve.</p>
             <div class="form-group">
-                <label for="editUserName">Nome</label>
-                <input type="text" id="editUserName" class="form-input">
-            </div>
-            <div class="form-group">
-                <label for="editUserPrep">Preposição</label>
-                <select id="editUserPrep" class="form-select">
-                    <option value="da">da</option>
-                    <option value="do">do</option>
+                <label for="editLoanMonth">MESES</label>
+                <select id="editLoanMonth" class="form-select">
+                    <option value="Dezembro/2026">Dezembro/2026</option>
+                    <option value="Janeiro/2027">Janeiro/2027</option>
+                    <option value="Fevereiro/2027">Fevereiro/2027</option>
+                    <option value="Março/2027">Março/2027</option>
+                    <option value="Abril/2027">Abril/2027</option>
+                    <option value="Maio/2027">Maio/2027</option>
+                    <option value="Junho/2027">Junho/2027</option>
+                    <option value="Julho/2027">Julho/2027</option>
+                    <option value="Agosto/2027">Agosto/2027</option>
+                    <option value="Setembro/2027">Setembro/2027</option>
+                    <option value="Outubro/2027">Outubro/2027</option>
+                    <option value="Novembro/2027">Novembro/2027</option>
                 </select>
             </div>
             <div class="form-group">
-                <label for="editUserGid">GID da Planilha</label>
-                <input type="text" id="editUserGid" class="form-input">
+                <label for="editLoanMember">MEMBRO</label>
+                <input type="text" id="editLoanMember" class="form-input">
+            </div>
+            <div class="form-group">
+                <label for="editLoanIndicado">NOME DO INDICADO</label>
+                <input type="text" id="editLoanIndicado" class="form-input">
+            </div>
+            <div class="form-group">
+                <label for="editLoanAmount">EMPRESTIMO SEM MULTA</label>
+                <input type="number" step="0.01" id="editLoanAmount" class="form-input">
+            </div>
+            <div class="form-group">
+                <label for="editLoanVenc">Data Vencimento</label>
+                <input type="date" id="editLoanVenc" class="form-input">
             </div>
             <div class="modal-actions">
-                <button type="button" class="btn-secondary" onclick="closeModal('modalEditUser')">Cancelar</button>
-                <button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="confirmEditUser()">Salvar Alterações</button>
+                <button type="button" class="btn-secondary" onclick="closeModal('modalEditLoan')">Cancelar</button>
+                <button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="confirmEditLoan()">Salvar na Planilha</button>
             </div>
         </div>
     </div>
@@ -953,6 +1142,7 @@
         let paymentsHistory = [];
         let loansHistory = [];
         let editingPaymentId = null;
+        let editingLoanId = null;
         let currentUser = null;
         let isAdminSession = false;
         let modalTargetUserId = null;
@@ -1609,6 +1799,22 @@
         // =========================================
         // SEÇÃO D: LANÇAR PAGAMENTOS (gid=1193249988)
         // =========================================
+        function switchPaymentSubTab(mode) {
+            const isList = mode === 'list';
+            document.getElementById('payListPanel').style.display = isList ? 'block' : 'none';
+            document.getElementById('payNewPanel').style.display = isList ? 'none' : 'block';
+            document.getElementById('subTabPayList').classList.toggle('active', isList);
+            document.getElementById('subTabPayNew').classList.toggle('active', !isList);
+        }
+
+        function switchLoanSubTab(mode) {
+            const isList = mode === 'list';
+            document.getElementById('loanListPanel').style.display = isList ? 'block' : 'none';
+            document.getElementById('loanNewPanel').style.display = isList ? 'none' : 'block';
+            document.getElementById('subTabLoanList').classList.toggle('active', isList);
+            document.getElementById('subTabLoanNew').classList.toggle('active', !isList);
+        }
+
         async function loadPaymentsFromSheet() {
             const statusEl = document.getElementById('paymentsSheetStatus');
             if (statusEl) statusEl.innerText = 'Sincronizando pagamentos da planilha (gid=1193249988)...';
@@ -1698,12 +1904,37 @@
             const item = paymentsHistory.find(p => String(p.id) === String(id));
             if (!item) return;
             editingPaymentId = item.id;
-            document.getElementById('payMonth').value = item.mes;
-            document.getElementById('payParticipant').value = item.participante;
-            document.getElementById('payType').value = item.tipoPagamento;
-            document.getElementById('payAmount').value = item.valor;
-            document.getElementById('btnSubmitPayment').innerText = 'Salvar Alteração';
-            showToast(`Editando pagamento de ${item.participante} (${item.mes}).`);
+            document.getElementById('editPayMonth').value = item.mes;
+            document.getElementById('editPayMember').value = item.participante;
+            document.getElementById('editPayType').value = item.tipoPagamento;
+            document.getElementById('editPayAmount').value = item.valor;
+            document.getElementById('modalEditPayment').style.display = 'flex';
+        }
+
+        async function confirmEditPayment() {
+            const mes = document.getElementById('editPayMonth').value;
+            const participante = document.getElementById('editPayMember').value.trim();
+            const tipoPagamento = document.getElementById('editPayType').value;
+            const valor = parseFloat(document.getElementById('editPayAmount').value) || 0;
+            if (!participante) { showToast('Informe o nome do membro.'); return; }
+
+            const res = await sendToAppsScript({
+                tipo: 'pagamento',
+                gid: GID_PAYMENTS,
+                mes,
+                participante,
+                tipoPagamento,
+                valor
+            });
+
+            const idx = paymentsHistory.findIndex(p => String(p.id) === String(editingPaymentId));
+            if (idx !== -1) {
+                paymentsHistory[idx] = { ...paymentsHistory[idx], mes, participante, tipoPagamento, valor, ok: res.ok };
+            }
+            editingPaymentId = null;
+            closeModal('modalEditPayment');
+            renderPaymentsHistory();
+            showToast(`Pagamento de ${participante} (${mes}) atualizado na planilha!`);
         }
 
         async function excluirPagamento(id) {
@@ -1895,7 +2126,7 @@
             document.getElementById('loanKpiBonus').innerText = (totalLoaned * 0.15).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
             if (filtered.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b; padding:24px;">Nenhum empréstimo encontrado para os filtros selecionados.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b; padding:24px;">Nenhum empréstimo encontrado para os filtros selecionados.</td></tr>';
                 return 0;
             }
             tbody.innerHTML = filtered.map(item => `
@@ -1906,9 +2137,49 @@
                     <td>${(Number(item.valor) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
                     <td>${item.vencimento || '--'}</td>
                     <td><span class="status-badge ${item.ok ? 'custom' : 'pending'}">${item.ok ? '✅ OK' : '⏳ Pendente'}</span></td>
+                    <td><button type="button" class="btn-sm-outline" onclick="editarEmprestimo('${item.id}')">Editar</button></td>
                 </tr>
             `).join('');
             return filtered.length;
+        }
+
+        function editarEmprestimo(id) {
+            const item = loansHistory.find(l => String(l.id) === String(id));
+            if (!item) return;
+            editingLoanId = item.id;
+            document.getElementById('editLoanMonth').value = item.mes;
+            document.getElementById('editLoanMember').value = item.participante;
+            document.getElementById('editLoanIndicado').value = item.indicado || '';
+            document.getElementById('editLoanAmount').value = item.valor;
+            document.getElementById('editLoanVenc').value = item.vencimento || '';
+            document.getElementById('modalEditLoan').style.display = 'flex';
+        }
+
+        async function confirmEditLoan() {
+            const mes = document.getElementById('editLoanMonth').value;
+            const participante = document.getElementById('editLoanMember').value.trim();
+            const indicado = document.getElementById('editLoanIndicado').value.trim() || '********';
+            const valor = parseFloat(document.getElementById('editLoanAmount').value) || 0;
+            const vencimento = document.getElementById('editLoanVenc').value;
+
+            const res = await sendToAppsScript({
+                tipo: 'emprestimo',
+                gid: GID_LOANS,
+                mes,
+                participante,
+                indicado,
+                valor,
+                vencimento
+            });
+
+            const idx = loansHistory.findIndex(l => String(l.id) === String(editingLoanId));
+            if (idx !== -1) {
+                loansHistory[idx] = { ...loansHistory[idx], mes, participante, indicado, valor, vencimento, ok: res.ok };
+            }
+            editingLoanId = null;
+            closeModal('modalEditLoan');
+            renderLoansHistory();
+            showToast(`Empréstimo de ${participante} (${mes}) atualizado!`);
         }
 
         // =========================================
