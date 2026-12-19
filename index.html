@@ -1547,7 +1547,9 @@
             const totalDeposited = memberPayments.reduce((s, p) => s + (Number(p.valor) || 0), 0) || (globalRow ? globalRow.depMensal : 0);
             const parcelasPagas = memberPayments.length || (totalDeposited > 0 ? 1 : 0);
             const totalLoanBonus = memberLoans.reduce((s, l) => s + ((Number(l.valor) || 0) * 0.15), 0) || (globalRow ? globalRow.juros : 0);
-            const transferVal = (globalRow && globalRow.transferencia > 0) ? globalRow.transferencia : totalDeposited;
+            const rawTransferVal = (globalRow && globalRow.transferencia > 0) ? globalRow.transferencia : totalDeposited;
+            const isTransferPaid = !!paidTransferMap[normalizeText(user.nome)];
+            const transferVal = isTransferPaid ? 0 : rawTransferVal;
             const totalGanho = totalDeposited + totalLoanBonus;
 
             document.getElementById('kpiTotalDeposited').innerText = totalGanho.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -1580,7 +1582,7 @@
             `;
             document.getElementById('tableBodyBottom').innerHTML = `
                 <tr><td><strong>PAGAMENTO ANTECIPADO - R$1.100</strong></td><td>R$ 0,00</td><td>${paid1100Map[normalizeText(user.nome)] ? '<strong>R$ 1.100,00 (✅ Pago)</strong>' : 'R$ 0,00 (⏳ Falta Pagar)'}</td></tr>
-                <tr><td><strong>STATUS DA TRANSFERÊNCIA</strong></td><td>R$ 0,00</td><td>${paidTransferMap[normalizeText(user.nome)] ? `<strong>${transferVal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} (✅ Paga)</strong>` : `${transferVal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} (⏳ Pendente)`}</td></tr>
+                <tr><td><strong>STATUS DA TRANSFERÊNCIA</strong></td><td>${isTransferPaid ? `<strong>${rawTransferVal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong>` : 'R$ 0,00'}</td><td>${isTransferPaid ? `<strong>R$ 0,00 (✅ Paga — ${rawTransferVal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} quitado)</strong>` : `${rawTransferVal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} (⏳ Pendente)`}</td></tr>
                 <tr><td><strong>PAGAMENTO FINAL DE DEPOSITO NOVEMBRO</strong></td><td>R$ 0,00</td><td>${totalDeposited.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>
                 <tr><td><strong>VALOR GANHO DE MULTA POR MEMBRO</strong></td><td>R$ 0,00</td><td>R$ 0,00</td></tr>
                 <tr><td><strong>VALOR GANHO DE EMPRESTIMO</strong></td><td>R$ 0,00</td><td>${totalLoanBonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>
@@ -1859,8 +1861,9 @@
             });
 
             const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const remainingTransferTotal = filtered.reduce((s, m) => s + (paidTransferMap[normalizeText(m.nome)] ? 0 : (m.transferencia || 0)), 0);
             const elTransfTotal = document.getElementById('grpKpiTransferencia');
-            if (elTransfTotal) elTransfTotal.innerText = fmt(groupGlobalSummary.transferenciaTotal || filtered.reduce((s, m) => s + (m.transferencia || 0), 0));
+            if (elTransfTotal) elTransfTotal.innerText = fmt(remainingTransferTotal);
             const elTotalGeral = document.getElementById('grpKpiTotalGeral');
             if (elTotalGeral) elTotalGeral.innerText = fmt(groupGlobalSummary.totalGeral);
             const elEmp = document.getElementById('grpKpiEmprestado');
@@ -1880,10 +1883,11 @@
                 const ok = m.depMensal > 0 || m.transferencia > 0;
                 const pago1100 = !!paid1100Map[normalizeText(m.nome)];
                 const pagoTransf = !!paidTransferMap[normalizeText(m.nome)];
+                const transfDisplay = pagoTransf ? 0 : (m.transferencia || 0);
                 return `
                     <tr>
                         <td><strong>${m.nome}</strong></td>
-                        <td><strong>${fmt(m.transferencia)}</strong></td>
+                        <td><strong>${fmt(transfDisplay)}</strong></td>
                         <td>${fmt(m.depMensal)}</td>
                         <td>${fmt(m.juros)}</td>
                         <td>
