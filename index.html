@@ -1120,14 +1120,6 @@
 
                     <div class="table-card">
                         <div class="table-responsive">
-                            <table class="top-table">
-                                <thead id="tableHeadTop"></thead>
-                                <tbody id="tableBodyTop"></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div class="table-card">
                             <table class="bottom-table">
                                 <thead>
                                     <tr>
@@ -2478,12 +2470,11 @@
                 const colD = row.c[3] && row.c[3].v !== null ? Number(row.c[3].v) : 0;
                 const colE = row.c[4] && row.c[4].v !== null ? Number(row.c[4].v) : 0;
 
-                if (colA !== '' && colA.toUpperCase() !== 'MES') {
+                if (colA && !colA.toUpperCase().startsWith('MES')) {
                     currentMonth = colA;
                 }
-                if (!currentMonth || !colC || colC.toLowerCase().includes('membros') || colC.toLowerCase() === 'nomes') {
-                    return;
-                }
+                if (!colC || colC.toUpperCase().includes('MEMBROS') || colC.toUpperCase() === 'NOMES') return;
+                if (!currentMonth) return;
 
                 if (colD > 0) {
                     loaded.push({
@@ -2509,99 +2500,136 @@
 
             paymentsHistory = loaded;
             renderPaymentsHistory();
+            const now = new Date();
             if (statusEl) {
-                const now = new Date();
-                statusEl.innerText = `Sincronizado com a planilha (gid=${GID_PAYMENTS}) em ${now.toLocaleDateString('pt-BR')} às ${now.toLocaleTimeString('pt-BR')} — ${loaded.length} pagamento(s) encontrado(s).`;
+                statusEl.innerText = `Pagamentos sincronizados da planilha (gid=${GID_PAYMENTS}) em ${now.toLocaleDateString('pt-BR')} às ${now.toLocaleTimeString('pt-BR')}`;
             }
         };
 
-        async function handleSubmitLoan(event) {
-            event.preventDefault();
-            const mes = document.getElementById('loanMonth').value.trim();
-            const participante = document.getElementById('loanParticipant').value;
-            const indicado = document.getElementById('loanIndicado').value.trim() || '********';
-            const valor = parseFloat(document.getElementById('loanAmount').value) || 0;
-            const rawDate = document.getElementById('loanVencimento').value;
-            let vencimento = rawDate;
-            if (rawDate && rawDate.includes('-')) {
-                const parts = rawDate.split('-');
-                vencimento = `${parts[2]}/${parts[1]}/${parts[0]}`;
-            }
-
-            const res = await sendToAppsScript({
-                tipo: 'emprestimo',
-                gid: GID_LOANS,
-                mes,
-                participante,
-                indicado,
-                valor,
-                vencimento
-            });
-
-            loansHistory.unshift({
-                id: Date.now(),
-                mes,
-                participante,
-                indicado,
-                valor,
-                vencimento,
-                ok: res.ok
-            });
-            renderLoansHistory();
-
-            document.getElementById('loanAmount').value = '';
-            document.getElementById('loanCalcPreview').innerText = '';
-            if (res.ok) showToast(`Empréstimo de ${participante} (${mes}) enviado para a planilha!`);
-        }
-
-        function clearLoanFilters() {
-            document.getElementById('filterLoanMonth').value = 'all';
-            document.getElementById('filterLoanMember').value = 'all';
-            document.getElementById('filterLoanSearch').value = '';
-            document.getElementById('filterLoanStatus').value = 'all';
-            renderLoansHistory();
-        }
-
-        function renderLoansHistory() {
-            const tbody = document.getElementById('loansLogBody');
-            if (!tbody) return;
-
-            const fMonth = document.getElementById('filterLoanMonth')?.value || 'all';
-            const fMember = document.getElementById('filterLoanMember')?.value || 'all';
-            const fSearch = (document.getElementById('filterLoanSearch')?.value || '').trim().toLowerCase();
-            const fStatus = document.getElementById('filterLoanStatus')?.value || 'all';
-
-            const filtered = loansHistory.filter(item => {
-                if (fMonth !== 'all' && item.mes !== fMonth) return false;
-                if (fMember !== 'all' && item.participante !== fMember) return false;
-                if (fSearch && !String(item.indicado || '').toLowerCase().includes(fSearch)) return false;
-                if (fStatus === 'ok' && !item.ok) return false;
-                if (fStatus === 'pending' && item.ok) return false;
-                return true;
-            });
-
-            const totalVal = filtered.reduce((sum, i) => sum + (Number(i.valor) || 0), 0);
-            const totalReturn = totalVal * 1.30;
-            if (document.getElementById('loanKpiCount')) document.getElementById('loanKpiCount').innerText = filtered.length;
-            if (document.getElementById('loanKpiTotal')) document.getElementById('loanKpiTotal').innerText = totalVal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            if (document.getElementById('loanKpiReturn')) document.getElementById('loanKpiReturn').innerText = totalReturn.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b; padding:24px;">Nenhum empréstimo encontrado para os filtros selecionados.</td></tr>';
+        function previewLoanCalc() {
+            const val = parseFloat(document.getElementById('loanAmount')?.value) || 0;
+            const previewEl = document.getElementById('loanCalcPreview');
+            if (!previewEl) return;
+            if (val <= 0) {
+                previewEl.innerText = '';
                 return;
             }
-            tbody.innerHTML = filtered.map(item => {
-                const statusText = item.ok
-                    ? '<span class="status-badge custom">✅ OK</span>'
-                    : '<span class="status-badge pending">⏳ Pendente (configure URL)</span>';
+            const totalRepay = val * 1.30;
+            const bonus = (val * 0.30) / 2;
+            previewEl.innerText = `Resumo: Devolve ${totalRepay.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} (+30%) | Bônus do participante (15%): ${bonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
+        }
+
+        function handleCreateParticipant(event) {
+            event.preventDefault();
+            const nome = document.getElementById('newPartName').value.trim();
+            const preposicao = document.getElementById('newPartPrep').value;
+            const gid = document.getElementById('newPartGid').value.trim();
+            const errorEl = document.getElementById('createPanelError');
+            const successEl = document.getElementById('createSuccessBox');
+            errorEl.style.display = 'none';
+            successEl.style.display = 'none';
+
+            if (!nome || !gid) {
+                errorEl.innerText = 'Preencha o Nome da Pessoa e o GID da planilha.';
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            const participantes = getParticipants();
+            let baseId = slugifyId(nome);
+            let newId = baseId;
+            let counter = 2;
+            while (participantes.some(p => p.id === newId)) {
+                newId = `${baseId}-${counter++}`;
+            }
+
+            participantes.push({ id: newId, nome, preposicao, gid });
+            saveParticipants(participantes);
+
+            const defaultPwd = getDefaultPassword(nome);
+            const store = getPasswordStore();
+            const rec = { password: defaultPwd, isCustom: false, mustChangePassword: true };
+            store[newId] = rec;
+            savePasswordStore(store);
+            syncPasswordToSheet(newId, nome, rec);
+
+            document.getElementById('newPartName').value = '';
+            document.getElementById('newPartGid').value = '';
+
+            successEl.innerHTML = `✅ Painel de <strong>${nome}</strong> criado! Senha padrão inicial: <strong>${defaultPwd}</strong> (troca obrigatória no primeiro acesso).`;
+            successEl.style.display = 'block';
+
+            populateLoginDropdown();
+            populateAdminSwitcher();
+            populateAdminActionSelects();
+            renderAdminUsersTable();
+            showToast(`Painel de ${nome} criado com sucesso!`);
+        }
+
+        function deleteParticipant(userId) {
+            const participantes = getParticipants();
+            const user = participantes.find(p => p.id === userId);
+            if (!user) return;
+
+            const updated = participantes.filter(p => p.id !== userId);
+            saveParticipants(updated);
+
+            const store = getPasswordStore();
+            delete store[userId];
+            savePasswordStore(store);
+
+            if (currentUserId === userId) {
+                currentUserId = updated.length > 0 ? updated[0].id : null;
+            }
+
+            populateLoginDropdown();
+            populateAdminSwitcher();
+            populateAdminActionSelects();
+            renderAdminUsersTable();
+            showToast(`Painel de ${user.nome} removido.`);
+        }
+
+        function renderAdminUsersTable() {
+            const tbody = document.getElementById('adminUsersTableBody');
+            if (!tbody) return;
+            const participantes = getParticipants();
+            const store = getPasswordStore();
+
+            if (participantes.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px; color:#64748b;">Nenhum participante cadastrado.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = participantes.map(user => {
+                const rec = store[user.id] || { password: getDefaultPassword(user.nome), isCustom: false, mustChangePassword: false };
+                const isRevealed = !!revealedPasswords[user.id];
+                const displayPwd = isRevealed ? rec.password : '••••••••';
+                const statusBadge = rec.mustChangePassword
+                    ? '<span class="status-badge pending">Troca pendente</span>'
+                    : (rec.isCustom
+                        ? '<span class="status-badge custom">Personalizada</span>'
+                        : '<span class="status-badge pending">Padrão (1º acesso)</span>');
+
                 return `
                     <tr>
-                        <td>${item.mes}</td>
-                        <td><strong>${item.participante}</strong></td>
-                        <td>${item.indicado}</td>
-                        <td>${item.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
-                        <td>${item.vencimento}</td>
-                        <td>${statusText}</td>
+                        <td><strong>${user.nome}</strong></td>
+                        <td><code>${user.gid}</code></td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <div class="pwd-cell-wrapper">
+                                <span class="pwd-code">${displayPwd}</span>
+                                <button type="button" class="icon-btn" title="Mostrar/ocultar senha" onclick="toggleRevealRow('${user.id}')">${isRevealed ? '🙈' : '👁️'}</button>
+                                <button type="button" class="icon-btn" title="Copiar senha" onclick="copyPassword('${user.nome.replace(/'/g, "\\'")}', '${rec.password.replace(/'/g, "\\'")}')">📋</button>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="actions-group">
+                                <button type="button" class="btn-sm-primary" onclick="verDashboardParticipante('${user.id}')">Ver Dashboard</button>
+                                <button type="button" class="btn-sm-outline" onclick="abrirModalSenha('${user.id}')">Alterar Senha</button>
+                                <button type="button" class="btn-sm-outline" onclick="abrirModalEditarUsuario('${user.id}')">Editar Dados</button>
+                                <button type="button" class="btn-sm-danger" onclick="deleteParticipant('${user.id}')">Excluir</button>
+                            </div>
+                        </td>
                     </tr>
                 `;
             }).join('');
