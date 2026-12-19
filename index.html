@@ -1138,6 +1138,55 @@
                     <button type="button" class="btn-sm-primary" onclick="loadGroupOverviewSheet()">🔄 Atualizar Dados</button>
                 </div>
 
+                <!-- Métricas de Produtividade do Grupo -->
+                <div class="kpi-grid-section" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 20px;">
+                    <div class="kpi-card blue-top">
+                        <span class="kpi-label">Total de Membros / Linhas</span>
+                        <div class="kpi-value blue" id="groupKpiTotalMembers">0</div>
+                    </div>
+                    <div class="kpi-card green-top">
+                        <span class="kpi-label">Membros com Atividade</span>
+                        <div class="kpi-value green" id="groupKpiActive">0</div>
+                    </div>
+                    <div class="kpi-card" style="border-top: 4px solid #f59e0b;">
+                        <span class="kpi-label">Atenção / Pendentes</span>
+                        <div class="kpi-value" style="color: #d97706;" id="groupKpiPending">0</div>
+                    </div>
+                    <div class="kpi-card" style="border-top: 4px solid #6366f1;">
+                        <span class="kpi-label">Saúde do Grupo</span>
+                        <div class="kpi-value" style="color: #4f46e5;" id="groupKpiRate">0%</div>
+                    </div>
+                </div>
+
+                <!-- Filtros da Visão Geral do Grupo -->
+                <div class="admin-create-card" style="padding: 18px 20px; margin-bottom: 20px;">
+                    <div class="create-form-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end;">
+                        <div class="form-group">
+                            <label for="groupFilterSearch">Buscar Membro / Termo</label>
+                            <input type="text" id="groupFilterSearch" class="form-input" placeholder="Ex: Claudia, Inaiara..." oninput="renderGroupOverviewTable()">
+                        </div>
+                        <div class="form-group">
+                            <label for="groupFilterStatus">Filtrar por Status</label>
+                            <select id="groupFilterStatus" class="form-select" onchange="renderGroupOverviewTable()">
+                                <option value="all">Todos</option>
+                                <option value="ok">Com valor / Ativo</option>
+                                <option value="pending">Zerado / Atenção</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button type="button" class="btn-secondary" style="margin-top:0;" onclick="clearGroupOverviewFilters()">Limpar Filtros</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sugestões Inteligentes de Produtividade -->
+                <div id="groupSuggestionsBox" class="admin-create-card" style="border-left: 4px solid var(--accent); background: #eff6ff; padding: 18px 22px; margin-bottom: 20px;">
+                    <h3 style="color: #1e3a8a; font-size: 15px; margin-bottom: 8px;">💡 Sugestões para Melhorar a Produtividade dos Membros</h3>
+                    <div id="groupSuggestionsContent" style="font-size: 13px; color: #1e40af; line-height: 1.6;">
+                        Clique em <strong>Atualizar Dados</strong> para gerar diagnósticos e sugestões personalizadas com base na planilha.
+                    </div>
+                </div>
+
                 <div class="table-card">
                     <div class="table-responsive">
                         <table class="top-table">
@@ -1207,6 +1256,70 @@
                             </div>
                         </div>
                     </form>
+                </div>
+
+                <!-- Filtros e Resumo de Pagamentos -->
+                <div class="kpi-grid-section" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 18px;">
+                    <div class="kpi-card blue-top" style="padding: 16px 20px;">
+                        <span class="kpi-label">Lançamentos Filtrados</span>
+                        <div class="kpi-value blue" style="font-size: 22px;" id="payKpiCount">0</div>
+                    </div>
+                    <div class="kpi-card green-top" style="padding: 16px 20px;">
+                        <span class="kpi-label">Total Pago (Filtro)</span>
+                        <div class="kpi-value green" style="font-size: 22px;" id="payKpiTotal">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-card" style="padding: 16px 20px; border-top: 4px solid #10b981;">
+                        <span class="kpi-label">Status OK</span>
+                        <div class="kpi-value" style="font-size: 22px; color: #059669;" id="payKpiOk">0</div>
+                    </div>
+                </div>
+
+                <div class="admin-create-card" style="padding: 18px 20px; margin-bottom: 18px;">
+                    <div class="create-form-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end;">
+                        <div class="form-group">
+                            <label for="filterPayMonth">Filtrar por Mês</label>
+                            <select id="filterPayMonth" class="form-select" onchange="renderPaymentsHistory()">
+                                <option value="all">Todos os Meses</option>
+                                <option value="Dezembro/2026">Dezembro/2026</option>
+                                <option value="Janeiro/2027">Janeiro/2027</option>
+                                <option value="Fevereiro/2027">Fevereiro/2027</option>
+                                <option value="Março/2027">Março/2027</option>
+                                <option value="Abril/2027">Abril/2027</option>
+                                <option value="Maio/2027">Maio/2027</option>
+                                <option value="Junho/2027">Junho/2027</option>
+                                <option value="Julho/2027">Julho/2027</option>
+                                <option value="Agosto/2027">Agosto/2027</option>
+                                <option value="Setembro/2027">Setembro/2027</option>
+                                <option value="Outubro/2027">Outubro/2027</option>
+                                <option value="Novembro/2027">Novembro/2027</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filterPayMember">Filtrar por Membro</label>
+                            <select id="filterPayMember" class="form-select" onchange="renderPaymentsHistory()">
+                                <option value="all">Todos os Membros</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filterPayType">Filtrar por Tipo</label>
+                            <select id="filterPayType" class="form-select" onchange="renderPaymentsHistory()">
+                                <option value="all">Todos</option>
+                                <option value="em_dia">Em dia</option>
+                                <option value="atraso">Em atraso</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filterPayStatus">Filtrar por Status</label>
+                            <select id="filterPayStatus" class="form-select" onchange="renderPaymentsHistory()">
+                                <option value="all">Todos</option>
+                                <option value="ok">OK</option>
+                                <option value="pending">Pendente</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button type="button" class="btn-secondary" style="margin-top:0;" onclick="clearPaymentFilters()">Limpar</button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="table-card">
@@ -1286,6 +1399,66 @@
                     </form>
                 </div>
 
+                <!-- Filtros e Resumo de Empréstimos -->
+                <div class="kpi-grid-section" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 18px;">
+                    <div class="kpi-card blue-top" style="padding: 16px 20px;">
+                        <span class="kpi-label">Empréstimos Filtrados</span>
+                        <div class="kpi-value blue" style="font-size: 22px;" id="loanKpiCount">0</div>
+                    </div>
+                    <div class="kpi-card green-top" style="padding: 16px 20px;">
+                        <span class="kpi-label">Total Emprestado (Filtro)</span>
+                        <div class="kpi-value green" style="font-size: 22px;" id="loanKpiTotal">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-card" style="padding: 16px 20px; border-top: 4px solid #f59e0b;">
+                        <span class="kpi-label">Retorno c/ Juros (+30%)</span>
+                        <div class="kpi-value" style="font-size: 22px; color: #d97706;" id="loanKpiReturn">R$ 0,00</div>
+                    </div>
+                </div>
+
+                <div class="admin-create-card" style="padding: 18px 20px; margin-bottom: 18px;">
+                    <div class="create-form-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end;">
+                        <div class="form-group">
+                            <label for="filterLoanMonth">Filtrar por Mês</label>
+                            <select id="filterLoanMonth" class="form-select" onchange="renderLoansHistory()">
+                                <option value="all">Todos os Meses</option>
+                                <option value="Dezembro/2026">Dezembro/2026</option>
+                                <option value="Janeiro/2027">Janeiro/2027</option>
+                                <option value="Fevereiro/2027">Fevereiro/2027</option>
+                                <option value="Março/2027">Março/2027</option>
+                                <option value="Abril/2027">Abril/2027</option>
+                                <option value="Maio/2027">Maio/2027</option>
+                                <option value="Junho/2027">Junho/2027</option>
+                                <option value="Julho/2027">Julho/2027</option>
+                                <option value="Agosto/2027">Agosto/2027</option>
+                                <option value="Setembro/2027">Setembro/2027</option>
+                                <option value="Outubro/2027">Outubro/2027</option>
+                                <option value="Novembro/2027">Novembro/2027</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filterLoanMember">Filtrar por Membro</label>
+                            <select id="filterLoanMember" class="form-select" onchange="renderLoansHistory()">
+                                <option value="all">Todos os Membros</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filterLoanSearch">Buscar Indicado</label>
+                            <input type="text" id="filterLoanSearch" class="form-input" placeholder="Nome do indicado..." oninput="renderLoansHistory()">
+                        </div>
+                        <div class="form-group">
+                            <label for="filterLoanStatus">Filtrar por Status</label>
+                            <select id="filterLoanStatus" class="form-select" onchange="renderLoansHistory()">
+                                <option value="all">Todos</option>
+                                <option value="ok">OK</option>
+                                <option value="pending">Pendente</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button type="button" class="btn-secondary" style="margin-top:0;" onclick="clearLoanFilters()">Limpar</button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="table-card">
                     <div class="table-responsive">
                         <table class="admin-users-table">
@@ -1322,6 +1495,13 @@
                 <div class="password-wrapper">
                     <input type="text" id="modalNewPwdInput" class="form-input" inputmode="numeric" maxlength="6" placeholder="Ex: 654321">
                 </div>
+            </div>
+
+            <div class="form-group" style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                <input type="checkbox" id="modalForceChangeCheckbox" style="width:16px; height:16px; cursor:pointer;">
+                <label for="modalForceChangeCheckbox" style="margin:0; font-size:12px; text-transform:none; letter-spacing:0; cursor:pointer;">
+                    Forçar usuário a trocar a senha no próximo login
+                </label>
             </div>
 
             <div class="modal-actions">
@@ -1396,9 +1576,9 @@
         const revealedPasswords = {};
         let jsonpTimeout = null;
         let paymentsHistory = [];
+        let loansHistory = [];
         let editingPaymentId = null;
-
-        // =========================================
+        let groupOverviewCache = { cols: [], rows: [], activeIdx: [] };
         // GERAÇÃO DE SENHA PADRÃO (PrimeiroNome + 123456*)
         // =========================================
         function getPrimeiroNome(nome) {
@@ -1469,6 +1649,46 @@
             } catch (e) {
                 showToast('Aviso: não foi possível salvar no localStorage deste navegador.');
             }
+        }
+
+        async function syncPasswordToSheet(userId, nome, rec) {
+            const url = (localStorage.getItem(APPS_SCRIPT_URL_KEY) || '').trim();
+            if (!url) return;
+            await sendToAppsScript({
+                tipo: 'salvar_senha',
+                userId,
+                nome: nome || userId,
+                password: rec.password,
+                isCustom: !!rec.isCustom,
+                mustChangePassword: !!rec.mustChangePassword
+            });
+        }
+
+        async function fetchPasswordsFromSheet() {
+            const url = (localStorage.getItem(APPS_SCRIPT_URL_KEY) || '').trim();
+            if (!url) return false;
+            try {
+                const resp = await fetch(`${url}?action=get_senhas&t=${Date.now()}`);
+                if (!resp.ok) return false;
+                const data = await resp.json();
+                if (data && data.ok && Array.isArray(data.senhas)) {
+                    const store = getPasswordStore();
+                    data.senhas.forEach(item => {
+                        if (item.userId && item.password) {
+                            store[item.userId] = {
+                                password: String(item.password),
+                                isCustom: !!item.isCustom,
+                                mustChangePassword: !!item.mustChangePassword
+                            };
+                        }
+                    });
+                    savePasswordStore(store);
+                    return true;
+                }
+            } catch (e) {
+                // Fallback silencioso para localStorage
+            }
+            return false;
         }
 
         function populateLoginDropdown() {
@@ -1565,8 +1785,8 @@
                 return;
             }
 
-            // Primeiro acesso ou após reset pelo Joabe (quando ainda está na senha padrão)
-            if (!record.isCustom || record.password === expectedDefault) {
+            // Primeiro acesso ou após reset/forçar troca pelo Joabe
+            if (!record.isCustom || record.mustChangePassword || record.password === expectedDefault) {
                 pendingFirstAccessUserId = userId;
                 document.getElementById('firstAccessUserText').innerText = `Olá, ${user.nome}! Defina sua nova senha de 6 dígitos para continuar.`;
                 document.getElementById('newPinInput').value = '';
@@ -1601,14 +1821,18 @@
             }
 
             const store = getPasswordStore();
-            store[pendingFirstAccessUserId] = { password: newPwd, isCustom: true };
+            const rec = { password: newPwd, isCustom: true, mustChangePassword: false };
+            store[pendingFirstAccessUserId] = rec;
             savePasswordStore(store);
+
+            const user = getParticipants().find(p => p.id === pendingFirstAccessUserId);
+            syncPasswordToSheet(pendingFirstAccessUserId, user ? user.nome : pendingFirstAccessUserId, rec);
 
             isAdminSession = false;
             currentUserId = pendingFirstAccessUserId;
             pendingFirstAccessUserId = null;
 
-            showToast('Senha pessoal salva com sucesso!');
+            showToast('Senha pessoal salva e sincronizada!');
             enterApplication();
         }
 
@@ -1707,12 +1931,12 @@
                 if (mobButtons[key]) mobButtons[key].classList.remove('active');
             });
 
-            if (tab !== 'dashboard' && !isAdminSession) tab = 'dashboard';
-            if (sections[tab]) sections[tab].style.display = 'block';
-            if (navButtons[tab]) navButtons[tab].classList.add('active');
-            if (mobButtons[tab]) mobButtons[tab].classList.add('active');
-
-            if (tab === 'users') renderAdminUsersTable();
+            if (tab === 'users') {
+                renderAdminUsersTable();
+                fetchPasswordsFromSheet().then(updated => {
+                    if (updated) renderAdminUsersTable();
+                });
+            }
             if (tab === 'groupOverview') loadGroupOverviewSheet();
             if (tab === 'payments' || tab === 'loans') populateAdminActionSelects();
         }
@@ -1725,10 +1949,15 @@
         function populateAdminActionSelects() {
             const participantes = getParticipants();
             const optionsHtml = participantes.map(p => `<option value="${p.nome}">${p.nome}</option>`).join('');
+            const filterOptionsHtml = `<option value="all">Todos os Membros</option>` + optionsHtml;
             const paySel = document.getElementById('payParticipant');
             const loanSel = document.getElementById('loanParticipant');
+            const filterPayMember = document.getElementById('filterPayMember');
+            const filterLoanMember = document.getElementById('filterLoanMember');
             if (paySel) paySel.innerHTML = optionsHtml;
             if (loanSel) loanSel.innerHTML = optionsHtml;
+            if (filterPayMember) filterPayMember.innerHTML = filterOptionsHtml;
+            if (filterLoanMember) filterLoanMember.innerHTML = filterOptionsHtml;
         }
 
         function loadGroupOverviewSheet() {
@@ -1754,42 +1983,99 @@
             document.getElementById('groupOverviewTime').innerText = `Atualizado em ${now.toLocaleDateString('pt-BR')} às ${now.toLocaleTimeString('pt-BR')}`;
 
             const activeIdx = [];
-            let headHtml = '<tr class="header-main-row">';
             cols.forEach((col, i) => {
                 if (col && (col.label || rows.some(r => r.c && r.c[i] && r.c[i].v !== null))) {
-                    headHtml += `<th>${(col.label || 'COL ' + (i + 1)).toUpperCase()}</th>`;
                     activeIdx.push(i);
                 }
             });
-            headHtml += '</tr>';
-            document.getElementById('groupOverviewHead').innerHTML = headHtml;
 
-            let bodyHtml = '';
-            rows.forEach(row => {
-                if (!row || !row.c) return;
-                const hasAny = activeIdx.some(i => row.c[i] && row.c[i].v !== null && row.c[i].v !== '');
-                if (!hasAny) return;
-                bodyHtml += '<tr>';
-                activeIdx.forEach(i => {
-                    const cell = row.c[i];
-                    const val = cell ? (cell.f || cell.v || '') : '';
-                    bodyHtml += `<td>${val}</td>`;
-                });
-                bodyHtml += '</tr>';
-            });
-            document.getElementById('groupOverviewBody').innerHTML = bodyHtml || '<tr><td colspan="10" style="padding:24px; color:#64748b;">Nenhum dado encontrado na aba geral.</td></tr>';
+            groupOverviewCache = { cols, rows, activeIdx };
+            renderGroupOverviewTable();
         };
 
-        function previewLoanCalc() {
-            const val = parseFloat(document.getElementById('loanAmount').value) || 0;
-            const juros = val * 0.30;
-            const total = val + juros;
-            const metade = juros / 2;
-            const el = document.getElementById('loanCalcPreview');
-            if (val > 0) {
-                el.innerText = `DEV com 30% (Juros): ${juros.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}  |  Total Emprestado: ${total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}  |  % Membro: ${metade.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}  |  % Administrador: ${metade.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
-            } else {
-                el.innerText = '';
+        function clearGroupOverviewFilters() {
+            document.getElementById('groupFilterSearch').value = '';
+            document.getElementById('groupFilterStatus').value = 'all';
+            renderGroupOverviewTable();
+        }
+
+        function renderGroupOverviewTable() {
+            const { cols, rows, activeIdx } = groupOverviewCache;
+            const search = (document.getElementById('groupFilterSearch')?.value || '').trim().toLowerCase();
+            const statusFilter = document.getElementById('groupFilterStatus')?.value || 'all';
+
+            let headHtml = '<tr class="header-main-row">';
+            activeIdx.forEach(i => {
+                const col = cols[i];
+                headHtml += `<th>${(col && col.label ? col.label : 'COL ' + (i + 1)).toUpperCase()}</th>`;
+            });
+            headHtml += '<th>DIAGNÓSTICO</th></tr>';
+            document.getElementById('groupOverviewHead').innerHTML = headHtml;
+
+            let totalCount = 0;
+            let activeCount = 0;
+            let pendingCount = 0;
+            let pendingNames = [];
+            let bodyHtml = '';
+
+            rows.forEach(row => {
+                if (!row || !row.c) return;
+                const rowText = activeIdx.map(i => {
+                    const cell = row.c[i];
+                    return cell ? String(cell.f || cell.v || '') : '';
+                });
+                const hasAny = rowText.some(t => t.trim() !== '');
+                if (!hasAny) return;
+
+                const numericValues = row.c
+                    .map(c => (c && typeof c.v === 'number') ? c.v : null)
+                    .filter(v => v !== null);
+                const isZeroOrEmpty = numericValues.length === 0 || numericValues.every(v => v <= 0);
+                const rowStatus = isZeroOrEmpty ? 'pending' : 'ok';
+
+                totalCount++;
+                if (rowStatus === 'ok') activeCount++;
+                else {
+                    pendingCount++;
+                    const labelName = rowText.find(t => t.trim() !== '' && !/^R\$\s?/i.test(t) && isNaN(Number(t)));
+                    if (labelName && pendingNames.length < 5) pendingNames.push(labelName);
+                }
+
+                if (search && !rowText.join(' ').toLowerCase().includes(search)) return;
+                if (statusFilter !== 'all' && rowStatus !== statusFilter) return;
+
+                const badge = rowStatus === 'ok'
+                    ? '<span class="status-badge custom">OK / Ativo</span>'
+                    : '<span class="status-badge pending">Atenção</span>';
+
+                bodyHtml += '<tr>';
+                rowText.forEach(val => { bodyHtml += `<td>${val}</td>`; });
+                bodyHtml += `<td>${badge}</td></tr>`;
+            });
+
+            document.getElementById('groupOverviewBody').innerHTML = bodyHtml || '<tr><td colspan="12" style="padding:24px; color:#64748b;">Nenhum registro encontrado para os filtros aplicados.</td></tr>';
+
+            const rate = totalCount > 0 ? Math.round((activeCount / totalCount) * 100) : 0;
+            document.getElementById('groupKpiTotalMembers').innerText = totalCount;
+            document.getElementById('groupKpiActive').innerText = activeCount;
+            document.getElementById('groupKpiPending').innerText = pendingCount;
+            document.getElementById('groupKpiRate').innerText = `${rate}%`;
+
+            const sugEl = document.getElementById('groupSuggestionsContent');
+            if (sugEl) {
+                let tips = [];
+                if (pendingCount > 0) {
+                    const listStr = pendingNames.length > 0 ? ` (ex: <strong>${pendingNames.join(', ')}</strong>)` : '';
+                    tips.push(`• <strong>${pendingCount}</strong> linha(s)/membro(s) estão sem movimentação ou zerados${listStr}. Vale enviar um lembrete rápido no grupo ou oferecer simulação de empréstimo.`);
+                }
+                if (rate >= 80 && totalCount > 0) {
+                    tips.push(`• Excelente engajamento! <strong>${rate}%</strong> do grupo está ativo. Reconheça os membros mais pontuais para manter a motivação alta.`);
+                } else if (totalCount > 0) {
+                    tips.push(`• Engajamento atual em <strong>${rate}%</strong>. Use a aba <em>Lançar Pagamentos</em> para registrar as parcelas pendentes e acompanhar o progresso por mês.`);
+                } else {
+                    tips.push('• Nenhum dado carregado ainda. Clique em <strong>Atualizar Dados</strong> para gerar o diagnóstico.');
+                }
+                sugEl.innerHTML = tips.join('<br>');
             }
         }
 
@@ -1831,7 +2117,14 @@
             if (editingPaymentId !== null) {
                 const idx = paymentsHistory.findIndex(p => p.id === editingPaymentId);
                 if (idx !== -1) {
-                    paymentsHistory[idx] = { id: editingPaymentId, mes, participante, tipoPagamento, valor, ok: res.ok };
+                    paymentsHistory[idx] = {
+                        ...paymentsHistory[idx],
+                        mes,
+                        participante,
+                        tipoPagamento,
+                        valor,
+                        ok: res.ok
+                    };
                 }
                 editingPaymentId = null;
                 const submitBtn = document.querySelector('#sectionPayments button[type="submit"]');
@@ -1849,20 +2142,49 @@
 
             renderPaymentsHistory();
             document.getElementById('payAmount').value = '';
-            if (res.ok) showToast(`Pagamento de ${participante} (${mes}) atualizado na planilha!`);
+            if (res.ok) showToast(`Pagamento de ${participante} (${mes}) salvo na planilha!`);
+        }
+
+        function clearPaymentFilters() {
+            document.getElementById('filterPayMonth').value = 'all';
+            document.getElementById('filterPayMember').value = 'all';
+            document.getElementById('filterPayType').value = 'all';
+            document.getElementById('filterPayStatus').value = 'all';
+            renderPaymentsHistory();
         }
 
         function renderPaymentsHistory() {
             const tbody = document.getElementById('paymentsLogBody');
             if (!tbody) return;
-            if (paymentsHistory.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b; padding:24px;">Nenhum pagamento lançado nesta sessão.</td></tr>';
+
+            const fMonth = document.getElementById('filterPayMonth')?.value || 'all';
+            const fMember = document.getElementById('filterPayMember')?.value || 'all';
+            const fType = document.getElementById('filterPayType')?.value || 'all';
+            const fStatus = document.getElementById('filterPayStatus')?.value || 'all';
+
+            const filtered = paymentsHistory.filter(item => {
+                if (fMonth !== 'all' && item.mes !== fMonth) return false;
+                if (fMember !== 'all' && item.participante !== fMember) return false;
+                if (fType !== 'all' && item.tipoPagamento !== fType) return false;
+                if (fStatus === 'ok' && !item.ok) return false;
+                if (fStatus === 'pending' && item.ok) return false;
+                return true;
+            });
+
+            const totalVal = filtered.reduce((sum, i) => sum + (Number(i.valor) || 0), 0);
+            const okCount = filtered.filter(i => i.ok).length;
+            if (document.getElementById('payKpiCount')) document.getElementById('payKpiCount').innerText = filtered.length;
+            if (document.getElementById('payKpiTotal')) document.getElementById('payKpiTotal').innerText = totalVal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            if (document.getElementById('payKpiOk')) document.getElementById('payKpiOk').innerText = okCount;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b; padding:24px;">Nenhum pagamento encontrado para os filtros selecionados.</td></tr>';
                 return;
             }
-            tbody.innerHTML = paymentsHistory.map(item => {
+            tbody.innerHTML = filtered.map(item => {
                 const tipoLabel = item.tipoPagamento === 'atraso' ? 'Em atraso' : 'Em dia';
                 const statusText = item.ok
-                    ? '<span class="status-badge custom">✅ Enviado</span>'
+                    ? '<span class="status-badge custom">✅ OK</span>'
                     : '<span class="status-badge pending">⏳ Pendente (configure URL)</span>';
                 return `
                     <tr>
@@ -1941,126 +2263,70 @@
                 vencimento
             });
 
-            const tbody = document.getElementById('loansLogBody');
-            if (tbody.innerText.includes('Nenhum empréstimo lançado')) tbody.innerHTML = '';
-            const statusText = res.ok ? '<span class="status-badge custom">✅ Enviado</span>' : '<span class="status-badge pending">⏳ Pendente (configure URL)</span>';
-            tbody.innerHTML = `<tr><td>${mes}</td><td><strong>${participante}</strong></td><td>${indicado}</td><td>${valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td><td>${vencimento}</td><td>${statusText}</td></tr>` + tbody.innerHTML;
+            loansHistory.unshift({
+                id: Date.now(),
+                mes,
+                participante,
+                indicado,
+                valor,
+                vencimento,
+                ok: res.ok
+            });
+            renderLoansHistory();
 
             document.getElementById('loanAmount').value = '';
             document.getElementById('loanCalcPreview').innerText = '';
             if (res.ok) showToast(`Empréstimo de ${participante} (${mes}) enviado para a planilha!`);
         }
 
-        // =========================================
-        // GERENCIAMENTO DE PAINÉIS E SENHAS (ADMIN JOABE)
-        // =========================================
-        function handleCreateParticipant(event) {
-            event.preventDefault();
-            const nome = document.getElementById('newPartName').value.trim();
-            const preposicao = document.getElementById('newPartPrep').value;
-            const gid = document.getElementById('newPartGid').value.trim();
-            const errorEl = document.getElementById('createPanelError');
-            const successBox = document.getElementById('createSuccessBox');
-            errorEl.style.display = 'none';
-            successBox.style.display = 'none';
-
-            if (!nome || !gid) {
-                errorEl.innerText = 'Preencha o Nome da Pessoa e o GID da planilha.';
-                errorEl.style.display = 'block';
-                return;
-            }
-
-            const participantes = getParticipants();
-            let id = slugifyId(nome);
-            if (participantes.some(p => p.id === id) || id === 'joabe') {
-                id = `${id}-${Math.floor(100 + Math.random() * 900)}`;
-            }
-
-            const newUser = { id, nome, preposicao, gid };
-            participantes.push(newUser);
-            saveParticipants(participantes);
-
-            const defaultPwd = getDefaultPassword(nome);
-            const store = getPasswordStore();
-            store[id] = { password: defaultPwd, isCustom: false };
-            savePasswordStore(store);
-
-            document.getElementById('newPartName').value = '';
-            document.getElementById('newPartGid').value = '';
-            populateLoginDropdown();
-            populateAdminSwitcher();
-            renderAdminUsersTable();
-
-            successBox.innerHTML = `<strong>Painel criado com sucesso!</strong><br>Participante: <strong>${nome}</strong> | GID: <code>${gid}</code><br>Senha inicial gerada (troca obrigatória no 1º acesso): <strong>${defaultPwd}</strong>`;
-            successBox.style.display = 'block';
-            showToast(`Painel de ${nome} criado!`);
+        function clearLoanFilters() {
+            document.getElementById('filterLoanMonth').value = 'all';
+            document.getElementById('filterLoanMember').value = 'all';
+            document.getElementById('filterLoanSearch').value = '';
+            document.getElementById('filterLoanStatus').value = 'all';
+            renderLoansHistory();
         }
 
-        function deletarPainel(userId) {
-            const participantes = getParticipants();
-            const user = participantes.find(p => p.id === userId);
-            if (!user) return;
+        function renderLoansHistory() {
+            const tbody = document.getElementById('loansLogBody');
+            if (!tbody) return;
 
-            if (!confirm(`Tem certeza que deseja deletar o painel de ${user.nome}? Esta ação remove o usuário da lista de login.`)) {
+            const fMonth = document.getElementById('filterLoanMonth')?.value || 'all';
+            const fMember = document.getElementById('filterLoanMember')?.value || 'all';
+            const fSearch = (document.getElementById('filterLoanSearch')?.value || '').trim().toLowerCase();
+            const fStatus = document.getElementById('filterLoanStatus')?.value || 'all';
+
+            const filtered = loansHistory.filter(item => {
+                if (fMonth !== 'all' && item.mes !== fMonth) return false;
+                if (fMember !== 'all' && item.participante !== fMember) return false;
+                if (fSearch && !String(item.indicado || '').toLowerCase().includes(fSearch)) return false;
+                if (fStatus === 'ok' && !item.ok) return false;
+                if (fStatus === 'pending' && item.ok) return false;
+                return true;
+            });
+
+            const totalVal = filtered.reduce((sum, i) => sum + (Number(i.valor) || 0), 0);
+            const totalReturn = totalVal * 1.30;
+            if (document.getElementById('loanKpiCount')) document.getElementById('loanKpiCount').innerText = filtered.length;
+            if (document.getElementById('loanKpiTotal')) document.getElementById('loanKpiTotal').innerText = totalVal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            if (document.getElementById('loanKpiReturn')) document.getElementById('loanKpiReturn').innerText = totalReturn.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b; padding:24px;">Nenhum empréstimo encontrado para os filtros selecionados.</td></tr>';
                 return;
             }
-
-            const updated = participantes.filter(p => p.id !== userId);
-            saveParticipants(updated);
-
-            const store = getPasswordStore();
-            delete store[userId];
-            savePasswordStore(store);
-
-            populateLoginDropdown();
-            populateAdminSwitcher();
-            renderAdminUsersTable();
-            showToast(`Painel de ${user.nome} deletado.`);
-        }
-
-        function renderAdminUsersTable() {
-            const store = getPasswordStore();
-            const participantes = getParticipants();
-            const tbody = document.getElementById('adminUsersTableBody');
-
-            if (participantes.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b; padding:28px;">Nenhum participante cadastrado. Use o formulário acima para criar um painel.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = participantes.map(p => {
-                const defaultPwd = getDefaultPassword(p.nome);
-                const rec = store[p.id] || { password: defaultPwd, isCustom: false };
-                const isRevealed = !!revealedPasswords[p.id];
-                const pwdDisplay = isRevealed ? rec.password : '••••••••';
-                const statusHTML = rec.isCustom
-                    ? `<span class="status-badge custom">✅ Personalizada</span>`
-                    : `<span class="status-badge pending">⏳ Padrão pendente</span>`;
-
+            tbody.innerHTML = filtered.map(item => {
+                const statusText = item.ok
+                    ? '<span class="status-badge custom">✅ OK</span>'
+                    : '<span class="status-badge pending">⏳ Pendente (configure URL)</span>';
                 return `
                     <tr>
-                        <td style="font-weight:700; color:#0f172a;">${p.nome}</td>
-                        <td style="font-family:monospace; color:#475569;">${p.gid}</td>
-                        <td>${statusHTML}</td>
-                        <td>
-                            <div class="pwd-cell-wrapper">
-                                <span class="pwd-code">${pwdDisplay}</span>
-                                <button type="button" class="icon-btn" onclick="toggleRevealRow('${p.id}')" title="Mostrar/ocultar senha">
-                                    ${isRevealed ? '🙈' : '👁️'}
-                                </button>
-                                <button type="button" class="icon-btn" onclick="copyPassword('${p.nome}', '${rec.password}')" title="Copiar senha">
-                                    📋
-                                </button>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="actions-group">
-                                <button type="button" class="btn-sm-primary" onclick="abrirModalSenha('${p.id}')">Alterar Senha</button>
-                                <button type="button" class="btn-sm-outline" onclick="abrirModalEditarUsuario('${p.id}')">Editar Dados</button>
-                                <button type="button" class="btn-sm-outline" onclick="verDashboardParticipante('${p.id}')">Ver Dashboard</button>
-                                <button type="button" class="btn-sm-danger" onclick="deletarPainel('${p.id}')">Deletar Painel</button>
-                            </div>
-                        </td>
+                        <td>${item.mes}</td>
+                        <td><strong>${item.participante}</strong></td>
+                        <td>${item.indicado}</td>
+                        <td>${item.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                        <td>${item.vencimento}</td>
+                        <td>${statusText}</td>
                     </tr>
                 `;
             }).join('');
@@ -2095,9 +2361,11 @@
         function abrirModalSenha(userId) {
             const user = getParticipants().find(p => p.id === userId);
             if (!user) return;
+            const rec = getPasswordStore()[userId] || {};
             modalEditingUserId = userId;
             document.getElementById('modalTitle').innerText = `Alterar Senha — ${user.nome}`;
             document.getElementById('modalNewPwdInput').value = '';
+            document.getElementById('modalForceChangeCheckbox').checked = !!rec.mustChangePassword;
             document.getElementById('modalError').style.display = 'none';
             document.getElementById('editPwdModal').classList.add('open');
             setTimeout(() => document.getElementById('modalNewPwdInput').focus(), 80);
@@ -2162,6 +2430,7 @@
         function salvarSenhaPeloAdmin() {
             if (!modalEditingUserId) return;
             const newPwd = document.getElementById('modalNewPwdInput').value.trim();
+            const forceChange = document.getElementById('modalForceChangeCheckbox').checked;
             const errorEl = document.getElementById('modalError');
             errorEl.style.display = 'none';
 
@@ -2174,15 +2443,21 @@
             const store = getPasswordStore();
             const user = getParticipants().find(p => p.id === modalEditingUserId);
             if (!user) return;
-            store[modalEditingUserId] = {
+            const rec = {
                 password: newPwd,
-                isCustom: true
+                isCustom: !forceChange,
+                mustChangePassword: forceChange
             };
+            store[modalEditingUserId] = rec;
             savePasswordStore(store);
+            syncPasswordToSheet(modalEditingUserId, user.nome, rec);
 
             fecharModalSenha();
             renderAdminUsersTable();
-            showToast(`Senha de ${user.nome} atualizada com sucesso!`);
+            showToast(forceChange
+                ? `Senha de ${user.nome} atualizada (troca obrigatória no próximo login).`
+                : `Senha de ${user.nome} atualizada com sucesso!`
+            );
         }
 
         function resetarSenhaPadraoAdmin() {
@@ -2191,8 +2466,10 @@
             const user = getParticipants().find(p => p.id === modalEditingUserId);
             if (!user) return;
             const defaultPwd = getDefaultPassword(user.nome);
-            store[modalEditingUserId] = { password: defaultPwd, isCustom: false };
+            const rec = { password: defaultPwd, isCustom: false, mustChangePassword: true };
+            store[modalEditingUserId] = rec;
             savePasswordStore(store);
+            syncPasswordToSheet(modalEditingUserId, user.nome, rec);
 
             fecharModalSenha();
             renderAdminUsersTable();
@@ -2438,6 +2715,7 @@
         // Inicializa o dropdown de login e o simulador
         populateLoginDropdown();
         runSimulation();
+        fetchPasswordsFromSheet();
     </script>
 </body>
 </html>
