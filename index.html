@@ -935,7 +935,7 @@
         // =========================================
         // CONFIGURAÇÕES PRINCIPAIS
         // =========================================
-        const SPREADSHEET_ID = '1V_2sJ1B74n-1xG5Y47F1N39jQ0qS_r9s4r2q9G0yN6k'; // Planilha Google
+        const SPREADSHEET_ID = '1xVMd-4WTkNVUKI0dIdTnA9Xd061y0M8HTS1uFnXVZ5o'; // Planilha Google REAL (CONTROLE CAIXINHA2027)
         const GID_GROUP_OVERVIEW = '1484817366';
         const GID_PAYMENTS = '1193249988';
         const GID_LOANS = '2046538494';
@@ -1115,335 +1115,105 @@
         }
 
         // =========================================
-        // LOGIN E LOGOUT
-        // =========================================
-        function handleLogin(event) {
-            event.preventDefault();
-            const userId = document.getElementById('loginUser').value;
-            const pass = document.getElementById('loginPass').value;
-            const errEl = document.getElementById('loginError');
-
-            const user = usersList.find(u => u.id === userId);
-            if (!user) {
-                errEl.innerText = 'Selecione um usuário válido.';
-                errEl.style.display = 'block';
-                return;
-            }
-            const record = passwordsMap[user.id] || { password: getDefaultPassword(user.nome), isCustom: false, mustChangePassword: false };
-            if (pass !== record.password) {
-                errEl.innerText = 'Senha incorreta. Tente novamente.';
-                errEl.style.display = 'block';
-                return;
-            }
-
-            errEl.style.display = 'none';
-            currentUser = user;
-            isAdminSession = !!user.isAdmin;
-
-            if (record.mustChangePassword) {
-                modalTargetUserId = user.id;
-                modalIsForcedSelf = true;
-                document.getElementById('modalPassTitle').innerText = 'Defina sua nova senha';
-                document.getElementById('modalPassSub').innerText = 'O administrador solicitou que você crie uma nova senha para continuar.';
-                document.getElementById('modalNewPass').value = '';
-                document.getElementById('modalForceWrap').style.display = 'none';
-                document.getElementById('modalCancelBtn').style.display = 'none';
-                document.getElementById('modalPassword').style.display = 'flex';
-                return;
-            }
-
-            openApp();
-        }
-
-        function openApp() {
-            document.getElementById('loginScreen').style.display = 'none';
-            document.getElementById('appShell').style.display = 'block';
-            document.getElementById('sidebarUserBadge').innerText = isAdminSession ? `👑 ${currentUser.nome} (Admin)` : `👤 ${currentUser.nome}`;
-
-            const adminItems = ['navUsers', 'navGroupOverview', 'navPayments', 'navLoans', 'mobUsers', 'mobGroupOverview', 'mobPayments', 'mobLoans', 'adminSwitcher'];
-            adminItems.forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.style.display = isAdminSession ? (id === 'adminSwitcher' ? 'flex' : '') : 'none';
-            });
-
-            populateMemberSelects();
-            if (isAdminSession) {
-                switchAdminTab('groupOverview');
-            } else {
-                switchAdminTab('dashboard');
-                carregarDashboard(currentUser.id);
-            }
-        }
-
-        function logout() {
-            currentUser = null;
-            isAdminSession = false;
-            document.getElementById('appShell').style.display = 'none';
-            document.getElementById('loginScreen').style.display = 'flex';
-            document.getElementById('loginPass').value = '';
-            document.getElementById('loginError').style.display = 'none';
-            populateLoginDropdown();
-        }
-
-        function switchAdminTab(tab) {
-            if (tab !== 'dashboard' && !isAdminSession) tab = 'dashboard';
-            const sections = {
-                dashboard: document.getElementById('sectionDashboard'),
-                users: document.getElementById('sectionUsers'),
-                groupOverview: document.getElementById('sectionGroupOverview'),
-                payments: document.getElementById('sectionPayments'),
-                loans: document.getElementById('sectionLoans')
-            };
-            const navBtns = {
-                dashboard: document.getElementById('navDashboard'),
-                users: document.getElementById('navUsers'),
-                groupOverview: document.getElementById('navGroupOverview'),
-                payments: document.getElementById('navPayments'),
-                loans: document.getElementById('navLoans')
-            };
-            const mobBtns = {
-                dashboard: document.getElementById('mobDashboard'),
-                users: document.getElementById('mobUsers'),
-                groupOverview: document.getElementById('mobGroupOverview'),
-                payments: document.getElementById('mobPayments'),
-                loans: document.getElementById('mobLoans')
-            };
-
-            Object.keys(sections).forEach(k => {
-                if (sections[k]) sections[k].style.display = 'none';
-                if (navBtns[k]) navBtns[k].classList.remove('active');
-                if (mobBtns[k]) mobBtns[k].classList.remove('active');
-            });
-
-            if (sections[tab]) sections[tab].style.display = 'block';
-            if (navBtns[tab]) navBtns[tab].classList.add('active');
-            if (mobBtns[tab]) mobBtns[tab].classList.add('active');
-
-            if (tab === 'users') {
-                renderAdminUsersTable();
-                fetchPasswordsFromSheet(false);
-            } else if (tab === 'groupOverview') {
-                loadGroupOverviewSheet();
-            } else if (tab === 'payments') {
-                loadPaymentsFromSheet();
-            } else if (tab === 'loans') {
-                loadLoansFromSheet();
-            } else if (tab === 'dashboard' && currentUser) {
-                const targetId = isAdminSession ? (document.getElementById('adminParticipantSelect')?.value || currentUser.id) : currentUser.id;
-                carregarDashboard(targetId);
-            }
-        }
-
-        function carregarDashboard(userId) {
-            const user = usersList.find(u => u.id === userId) || currentUser;
-            if (!user) return;
-            document.getElementById('dashboardTitle').innerText = `Gestão Financeira - ${user.nome}`;
-            document.getElementById('dashboardUpdateTime').innerText = `ÚLTIMA ATUALIZAÇÃO DO SEU CAIXINHA: ${new Date().toLocaleDateString('pt-BR')} ${new Date().toLocaleTimeString('pt-BR')}`;
-
-            const headTop = document.getElementById('tableHeadTop');
-            const bodyTop = document.getElementById('tableBodyTop');
-            const headBottom = document.getElementById('tableHeadBottom');
-            const bodyBottom = document.getElementById('tableBodyBottom');
-
-            if (headTop) headTop.innerHTML = '<tr><th>VALOR PRA TRANSFERÊNCIA</th><th>DEP MENSAL (R$150)</th><th>QUANTIDADE DE PARCELAS PAGAS</th><th>VALOR DOS JUROS DE EMPRESTIMO POR MEMBRO</th><th>SEU PAGAMENTO DE R$1.100 SERÁ EM OUTUBRO</th></tr>';
-            const userPays = paymentsHistory.filter(p => normalizeText(p.participante).includes(normalizeText(user.nome)));
-            const totalDep = userPays.reduce((s, p) => s + (Number(p.valor) || 0), 0);
-            const lateCount = userPays.filter(p => p.tipoPagamento === 'atraso').length;
-            const userLoans = loansHistory.filter(l => normalizeText(l.participante).includes(normalizeText(user.nome)));
-            const totalBonus = userLoans.reduce((s, l) => s + ((Number(l.valor) || 0) * 0.15), 0);
-            const totalTransfer = totalDep + totalBonus;
-
-            if (bodyTop) {
-                bodyTop.innerHTML = `<tr>
-                    <td><strong>${totalTransfer.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong></td>
-                    <td>${totalDep.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
-                    <td>${userPays.length}</td>
-                    <td>${totalBonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
-                    <td></td>
-                </tr>`;
-            }
-
-            document.getElementById('kpiTotalDeposited').innerText = totalTransfer.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            document.getElementById('kpiForecast').innerText = 'Seu pagamento de R$1.100 Será em Outubro';
-
-            if (headBottom) headBottom.innerHTML = '<tr><th>DESCRIÇÃO</th><th style="text-align:center;">DESCONTO</th><th style="text-align:center;">GANHO</th></tr>';
-            if (bodyBottom) {
-                bodyBottom.innerHTML = `
-                    <tr><td><strong>PAGAMENTO ANTECIPADO - R$1.100</strong></td><td style="text-align:center;">R$ 0,00</td><td style="text-align:center;">R$ 0,00</td></tr>
-                    <tr><td><strong>PAGAMENTO FINAL DE DEPOSITO NOVEMBRO</strong></td><td style="text-align:center;">R$ 0,00</td><td style="text-align:center;">${totalDep.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>
-                    <tr><td><strong>VALOR GANHO DE MULTA POR MEMBRO</strong></td><td style="text-align:center;">R$ 0,00</td><td style="text-align:center;">R$ 0,00</td></tr>
-                    <tr><td><strong>VALOR GANHO DE EMPRESTIMO</strong></td><td style="text-align:center;">R$ 0,00</td><td style="text-align:center;">${totalBonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>
-                `;
-            }
-
-            // Dicas personalizadas conforme o comportamento real do participante
-            const tipsEl = document.getElementById('personalizedTipsList');
-            if (tipsEl) {
-                const tips = [];
-                if (userPays.length === 0) {
-                    tips.push('<strong>Dê o primeiro passo:</strong> assim que seu primeiro depósito de R$ 150,00 for registrado, seu saldo começa a render no caixinha.');
-                } else if (lateCount > 0) {
-                    tips.push(`<strong>Atenção aos atrasos (${lateCount}):</strong> manter as parcelas em dia evita a multa de 20% e garante seu ganho cheio no final.`);
-                } else {
-                    tips.push(`<strong>Parabéns, ${user.nome}!</strong> Você está com <strong>${userPays.length} parcela(s) em dia</strong> e zero atrasos. Continue assim!`);
-                }
-                if (userLoans.length === 0) {
-                    tips.push('<strong>Oportunidade de lucro:</strong> você ainda não fez nenhum empréstimo este ano. Que tal simular um valor acima? Metade dos 30% de juros (15%) volta como bônus direto pro seu caixinha!');
-                } else {
-                    tips.push(`<strong>Ótima movimentação!</strong> Seus empréstimos já acumularam <strong>${totalBonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong> de bônus (15%). Indicar conhecidos de confiança multiplica esse ganho!`);
-                }
-                tips.push('<strong>Use o Simulador acima</strong> para planejar seus próximos ganhos até Outubro/Novembro de 2027.');
-                tipsEl.innerHTML = tips.map(t => `<li>${t}</li>`).join('');
-            }
-        }
-
-        function updateSimulator() {
-            const val = parseFloat(document.getElementById('simAmount')?.value) || 0;
-            const repay = val * 1.30;
-            const bonus = val * 0.15;
-            const elRec = document.getElementById('simReceive');
-            if (elRec) elRec.innerText = val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            document.getElementById('simRepay').innerText = repay.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            document.getElementById('simBonus').innerText = bonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        }
-
-        // =========================================
-        // SEÇÃO B: GERENCIAR PAINÉIS E SENHAS
-        // =========================================
-        function renderAdminUsersTable() {
-            const tbody = document.getElementById('adminUsersTableBody');
-            if (!tbody) return;
-            tbody.innerHTML = usersList.map(u => {
-                const rec = passwordsMap[u.id] || { password: getDefaultPassword(u.nome), isCustom: false, mustChangePassword: false };
-                const statusBadge = rec.mustChangePassword
-                    ? '<span class="status-badge pending">Troca pendente</span>'
-                    : (rec.isCustom ? '<span class="status-badge custom">Personalizada</span>' : '<span class="status-badge default">Padrão</span>');
-                return `
-                    <tr>
-                        <td><strong>${u.nome}</strong>${u.isAdmin ? ' 👑' : ''}</td>
-                        <td>${u.gid}</td>
-                        <td><code>${rec.password}</code></td>
-                        <td>${statusBadge}</td>
-                        <td>
-                            <div class="actions-group">
-                                <button type="button" class="btn-sm-outline" onclick="openEditUserModal('${u.id}')">Editar Dados</button>
-                                <button type="button" class="btn-sm-outline" onclick="openChangePasswordModal('${u.id}')">Alterar Senha</button>
-                                <button type="button" class="btn-sm-outline" onclick="viewUserDashboard('${u.id}')">Ver Dashboard</button>
-                                ${u.isAdmin ? '' : `<button type="button" class="btn-sm-danger" onclick="deleteParticipant('${u.id}')">Deletar</button>`}
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function handleCreateParticipant(event) {
-            event.preventDefault();
-            const nome = document.getElementById('newUserName').value.trim();
-            const preposicao = document.getElementById('newUserPrep').value;
-            const gid = document.getElementById('newUserGid').value.trim();
-            if (!nome || !gid) return;
-            const id = normalizeText(nome).replace(/\s+/g, '_') + '_' + Date.now().toString().slice(-4);
-            usersList.push({ id, nome, preposicao, gid, isAdmin: false });
-            passwordsMap[id] = { password: getDefaultPassword(nome), isCustom: false, mustChangePassword: false };
-            saveUsers();
-            savePasswords();
-            populateMemberSelects();
-            populateLoginDropdown();
-            renderAdminUsersTable();
-            document.getElementById('newUserName').value = '';
-            document.getElementById('newUserGid').value = '';
-            showToast(`Participante ${nome} criado com sucesso!`);
-        }
-
-        function openEditUserModal(userId) {
-            const u = usersList.find(x => x.id === userId);
-            if (!u) return;
-            editTargetUserId = userId;
-            document.getElementById('editUserName').value = u.nome;
-            document.getElementById('editUserPrep').value = u.preposicao || 'da';
-            document.getElementById('editUserGid').value = u.gid;
-            document.getElementById('modalEditUser').style.display = 'flex';
-        }
-
-        function confirmEditUser() {
-            const u = usersList.find(x => x.id === editTargetUserId);
-            if (!u) return;
-            u.nome = document.getElementById('editUserName').value.trim() || u.nome;
-            u.preposicao = document.getElementById('editUserPrep').value;
-            u.gid = document.getElementById('editUserGid').value.trim() || u.gid;
-            saveUsers();
-            populateMemberSelects();
-            populateLoginDropdown();
-            renderAdminUsersTable();
-            closeModal('modalEditUser');
-            showToast(`Dados de ${u.nome} atualizados!`);
-        }
-
-        function openChangePasswordModal(userId) {
-            const u = usersList.find(x => x.id === userId);
-            if (!u) return;
-            modalTargetUserId = userId;
-            modalIsForcedSelf = false;
-            const rec = passwordsMap[userId] || {};
-            document.getElementById('modalPassTitle').innerText = `Alterar Senha — ${u.nome}`;
-            document.getElementById('modalPassSub').innerText = 'Defina a nova senha e escolha se deseja forçar a troca no próximo login.';
-            document.getElementById('modalNewPass').value = rec.password || getDefaultPassword(u.nome);
-            document.getElementById('modalForceChange').checked = !!rec.mustChangePassword;
-            document.getElementById('modalForceWrap').style.display = 'flex';
-            document.getElementById('modalCancelBtn').style.display = 'inline-block';
-            document.getElementById('modalPassword').style.display = 'flex';
-        }
-
-        async function confirmPasswordChange() {
-            const newPass = document.getElementById('modalNewPass').value.trim();
-            if (!newPass) { showToast('Digite uma senha válida.'); return; }
-            const u = usersList.find(x => x.id === modalTargetUserId);
-            if (!u) return;
-            const forceNext = modalIsForcedSelf ? false : document.getElementById('modalForceChange').checked;
-            passwordsMap[u.id] = { password: newPass, isCustom: true, mustChangePassword: forceNext };
-            savePasswords();
-            await sendToAppsScript({
-                tipo: 'salvar_senha',
-                userId: u.id,
-                nome: u.nome,
-                password: newPass,
-                isCustom: true,
-                mustChangePassword: forceNext
-            });
-            closeModal('modalPassword');
-            if (modalIsForcedSelf) {
-                modalIsForcedSelf = false;
-                openApp();
-                showToast('Sua nova senha foi salva!');
-            } else {
-                renderAdminUsersTable();
-                showToast(`Senha de ${u.nome} atualizada!`);
-            }
-        }
-
-        function viewUserDashboard(userId) {
-            switchAdminTab('dashboard');
-            const sel = document.getElementById('adminParticipantSelect');
-            if (sel) sel.value = userId;
-            carregarDashboard(userId);
-        }
-
-        function deleteParticipant(userId) {
-            const u = usersList.find(x => x.id === userId);
-            if (!u || u.isAdmin) return;
-            usersList = usersList.filter(x => x.id !== userId);
-            saveUsers();
-            populateMemberSelects();
-            populateLoginDropdown();
-            renderAdminUsersTable();
-            showToast(`Participante ${u.nome} removido.`);
-        }
-
-        // =========================================
-        // SEÇÃO C: VISÃO GERAL DO GRUPO
+        // SEÇÃO C: VISÃO GERAL DO GRUPO (gid=1484817366)
         // =========================================
         function loadGroupOverviewSheet() {
+            const statusEl = document.getElementById('groupOverviewTime');
+            if (statusEl) statusEl.innerText = 'Sincronizando aba Visão Global (gid=1484817366)...';
+            const old = document.getElementById('jsonp-group-overview');
+            if (old) old.remove();
+            const script = document.createElement('script');
+            script.id = 'jsonp-group-overview';
+            script.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?gid=${GID_GROUP_OVERVIEW}&tqx=responseHandler:processGroupOverviewSheet&t=${Date.now()}`;
+            script.onerror = () => {
+                if (statusEl) statusEl.innerText = 'Modo offline: exibindo resumo local.';
+                renderGroupOverviewLocal();
+            };
+            document.body.appendChild(script);
+        }
+
+        window.processGroupOverviewSheet = function (res) {
+            try {
+                const rows = res?.table?.rows || [];
+                const parsedMembers = [];
+                rows.forEach((row) => {
+                    const c = row.c || [];
+                    const transferRaw = (c[0]?.f || c[0]?.v || '').toString().trim();
+                    const nome = (c[1]?.f || c[1]?.v || '').toString().trim();
+                    const depRaw = (c[2]?.f || c[2]?.v || '').toString().trim();
+                    const jurosRaw = (c[3]?.f || c[3]?.v || '').toString().trim();
+                    if (!nome || /membros/i.test(nome) || /total/i.test(nome)) return;
+                    const depNum = typeof c[2]?.v === 'number' ? c[2].v : (parseFloat(depRaw.replace(/[^\d.,-]/g, '').replace(',', '.')) || 0);
+                    const transferNum = typeof c[0]?.v === 'number' ? c[0].v : (parseFloat(transferRaw.replace(/[^\d.,-]/g, '').replace(',', '.')) || 0);
+                    const jurosNum = typeof c[3]?.v === 'number' ? c[3].v : (parseFloat(jurosRaw.replace(/[^\d.,-]/g, '').replace(',', '.')) || 0);
+                    parsedMembers.push({
+                        nome,
+                        transferencia: transferNum,
+                        depMensal: depNum,
+                        juros: jurosNum
+                    });
+                });
+
+                if (parsedMembers.length === 0) {
+                    renderGroupOverviewLocal();
+                    return;
+                }
+
+                const statusEl = document.getElementById('groupOverviewTime');
+                if (statusEl) statusEl.innerText = `Sincronizado da aba Visão Global (gid=1484817366) em ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR')}`;
+
+                const activeCount = parsedMembers.filter(m => m.depMensal > 0 || m.transferencia > 0).length;
+                const pendingCount = parsedMembers.length - activeCount;
+                const health = parsedMembers.length ? Math.round((activeCount / parsedMembers.length) * 100) : 0;
+
+                document.getElementById('grpKpiTotal').innerText = parsedMembers.length;
+                document.getElementById('grpKpiActive').innerText = activeCount;
+                document.getElementById('grpKpiPending').innerText = pendingCount;
+                document.getElementById('grpKpiHealth').innerText = `${health}%`;
+
+                document.getElementById('groupOverviewHead').innerHTML = '<tr><th>Membro (Col. B)</th><th>Transferência (Col. A)</th><th>Dep. Mensal (Col. C)</th><th>Juros Empréstimo (Col. D)</th><th>Status</th><th>Diagnóstico</th></tr>';
+                document.getElementById('groupOverviewBody').innerHTML = parsedMembers.map(m => {
+                    const ok = m.depMensal > 0 || m.transferencia > 0;
+                    return `
+                        <tr>
+                            <td><strong>${m.nome}</strong></td>
+                            <td>${m.transferencia.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                            <td>${m.depMensal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                            <td>${m.juros.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                            <td><span class="status-badge ${ok ? 'custom' : 'pending'}">${ok ? '✅ Ativo' : '⏳ Pendente'}</span></td>
+                            <td>${ok ? 'Manter ritmo e incentivar empréstimo (+15% bônus).' : 'Enviar lembrete amigável no WhatsApp.'}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                const labels = parsedMembers.map(m => m.nome.split(' ')[0]);
+                const totals = parsedMembers.map(m => m.depMensal || m.transferencia);
+                if (typeof Chart !== 'undefined') {
+                    const barCtx = document.getElementById('groupBarChart')?.getContext('2d');
+                    if (barCtx) {
+                        if (groupBarChartInstance) groupBarChartInstance.destroy();
+                        groupBarChartInstance = new Chart(barCtx, {
+                            type: 'bar',
+                            data: { labels, datasets: [{ label: 'Depósito Mensal (R$)', data: totals, backgroundColor: '#2563eb', borderRadius: 6 }] },
+                            options: { responsive: true, maintainAspectRatio: false }
+                        });
+                    }
+                    const doughCtx = document.getElementById('groupDoughnutChart')?.getContext('2d');
+                    if (doughCtx) {
+                        if (groupDoughnutChartInstance) groupDoughnutChartInstance.destroy();
+                        groupDoughnutChartInstance = new Chart(doughCtx, {
+                            type: 'doughnut',
+                            data: { labels: ['Ativos / OK', 'Pendentes'], datasets: [{ data: [activeCount, pendingCount], backgroundColor: ['#16a34a', '#f59e0b'] }] },
+                            options: { responsive: true, maintainAspectRatio: false }
+                        });
+                    }
+                }
+            } catch (e) {
+                renderGroupOverviewLocal();
+            }
+        };
+
+        function renderGroupOverviewLocal() {
             document.getElementById('groupOverviewTime').innerText = `Atualizado em ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR')}`;
             const labels = usersList.map(u => u.nome.split(' ')[0]);
             const totals = usersList.map(u => paymentsHistory
