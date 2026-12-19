@@ -238,7 +238,7 @@
         .tips-card h3 { font-size: 16px; font-weight: 800; color: #1e3a8a; margin-bottom: 10px; }
         .tips-card ul { padding-left: 18px; font-size: 13px; color: #1e293b; line-height: 1.7; }
 
-        /* SIMULADOR INTELIGENTE (ESTILO ORIGINAL RESTAURADO) */
+        /* SIMULADOR INTELIGENTE */
         .sim-smart-card {
             background: #fffbeb;
             border: 2px solid #f59e0b;
@@ -402,13 +402,6 @@
             <button type="button" id="mobUsers" onclick="switchAdminTab('users')" style="display:none;">Painéis/Senhas</button>
             <button type="button" id="mobDashboard" class="active" onclick="switchAdminTab('dashboard')">Visão Geral</button>
         </div>
-        <div class="mobile-nav" id="mobileNav">
-            <button type="button" id="mobDashboard" class="active" onclick="switchAdminTab('dashboard')">Visão Geral</button>
-            <button type="button" id="mobUsers" onclick="switchAdminTab('users')" style="display:none;">Painéis/Senhas</button>
-            <button type="button" id="mobGroupOverview" onclick="switchAdminTab('groupOverview')" style="display:none;">Grupo</button>
-            <button type="button" id="mobPayments" onclick="switchAdminTab('payments')" style="display:none;">Pagamentos</button>
-            <button type="button" id="mobLoans" onclick="switchAdminTab('loans')" style="display:none;">Empréstimos</button>
-        </div>
 
         <main class="main-content">
 
@@ -435,7 +428,7 @@
                 </div>
 
                 <div id="dashboardContent">
-                    <!-- 2 CARDS PRINCIPAIS (ESTILO ORIGINAL) -->
+                    <!-- 2 CARDS PRINCIPAIS -->
                     <div class="kpi-grid-section" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
                         <div class="kpi-card blue-top">
                             <span class="kpi-label">Total Ganho no Caixinha Este Ano</span>
@@ -447,7 +440,7 @@
                         </div>
                     </div>
 
-                    <!-- SIMULADOR DE EMPRÉSTIMO INTELIGENTE (ESTILO ORIGINAL) -->
+                    <!-- SIMULADOR DE EMPRÉSTIMO INTELIGENTE -->
                     <div class="sim-smart-card">
                         <h3>🚀 Simulador de Empréstimo Inteligente</h3>
                         <p class="sub">Quanto mais você pede, melhor! Você acumula patrimônio enquanto movimenta seu crédito.</p>
@@ -472,7 +465,7 @@
                         </div>
                     </div>
 
-                    <!-- TABELA SUPERIOR (5 COLUNAS ORIGINAIS) -->
+                    <!-- TABELA SUPERIOR -->
                     <div class="table-card">
                         <div class="table-responsive">
                             <table>
@@ -482,7 +475,7 @@
                         </div>
                     </div>
 
-                    <!-- TABELA DESCONTOS E GANHOS (ORIGINAL) -->
+                    <!-- TABELA DESCONTOS E GANHOS -->
                     <div class="table-card">
                         <div class="table-header-blue">Descontos e Ganhos</div>
                         <div class="table-responsive">
@@ -493,7 +486,7 @@
                         </div>
                     </div>
 
-                    <!-- DICAS PERSONALIZADAS BASEADAS NO COMPORTAMENTO DO MEMBRO -->
+                    <!-- DICAS PERSONALIZADAS -->
                     <div class="tips-card" id="personalizedTipsCard">
                         <h3>💡 Dicas Personalizadas para Turbinar seu Caixinha</h3>
                         <ul id="personalizedTipsList"></ul>
@@ -753,7 +746,7 @@
                     </div>
                 </div>
 
-                <!-- Métricas de Empréstimos (estilo Visão Geral do Grupo) -->
+                <!-- Métricas de Empréstimos -->
                 <div class="kpi-grid-section">
                     <div class="kpi-card blue-top">
                         <span class="kpi-label">Total de Empréstimos</span>
@@ -935,7 +928,7 @@
         // =========================================
         // CONFIGURAÇÕES PRINCIPAIS
         // =========================================
-        const SPREADSHEET_ID = '1xVMd-4WTkNVUKI0dIdTnA9Xd061y0M8HTS1uFnXVZ5o'; // Planilha Google REAL (CONTROLE CAIXINHA2027)
+        const SPREADSHEET_ID = '1xVMd-4WTkNVUKI0dIdTnA9Xd061y0M8HTS1uFnXVZ5o';
         const GID_GROUP_OVERVIEW = '1484817366';
         const GID_PAYMENTS = '1193249988';
         const GID_LOANS = '2046538494';
@@ -1060,14 +1053,10 @@
             if (urlInput && savedUrl) urlInput.value = savedUrl;
         }
 
-        function saveUsers() {
-            localStorage.setItem(LS_USERS, JSON.stringify(usersList));
-        }
-        function savePasswords() {
-            localStorage.setItem(LS_PASSWORDS, JSON.stringify(passwordsMap));
-        }
+        function saveUsers() { localStorage.setItem(LS_USERS, JSON.stringify(usersList)); }
+        function savePasswords() { localStorage.setItem(LS_PASSWORDS, JSON.stringify(passwordsMap)); }
 
-        // Sincronizar senhas do Apps Script (aba Senhas)
+        // Sincronizar senhas do Apps Script
         async function fetchPasswordsFromSheet(notify = false) {
             const url = getAppsScriptUrl();
             if (!url) {
@@ -1075,7 +1064,7 @@
                 return;
             }
             try {
-                const res = await fetch(`${url}?action=get_senhas`);
+                const res = await fetch(`${url}?action=get_senhas&t=${Date.now()}`);
                 const data = await res.json();
                 if (data && data.ok && Array.isArray(data.senhas)) {
                     data.senhas.forEach(item => {
@@ -1091,7 +1080,7 @@
                     if (notify) showToast('Senhas sincronizadas da planilha!');
                 }
             } catch (e) {
-                if (notify) showToast('Não foi possível ler as senhas agora (verifique a implantação do Apps Script).');
+                if (notify) showToast('Não foi possível ler as senhas agora.');
             }
         }
 
@@ -1115,18 +1104,375 @@
         }
 
         // =========================================
+        // LOGIN / LOGOUT / NAVEGAÇÃO
+        // =========================================
+        function handleLogin(event) {
+            event.preventDefault();
+            const userId = document.getElementById('loginUser').value;
+            const pass = document.getElementById('loginPass').value;
+            const errEl = document.getElementById('loginError');
+            errEl.style.display = 'none';
+
+            const user = usersList.find(u => u.id === userId);
+            if (!user) {
+                errEl.innerText = 'Selecione um usuário válido.';
+                errEl.style.display = 'block';
+                return;
+            }
+            const record = passwordsMap[user.id] || { password: getDefaultPassword(user.nome), isCustom: false, mustChangePassword: false };
+            if (pass !== record.password) {
+                errEl.innerText = 'Senha incorreta. Tente novamente.';
+                errEl.style.display = 'block';
+                return;
+            }
+
+            currentUser = user;
+            isAdminSession = !!user.isAdmin;
+
+            if (record.mustChangePassword) {
+                modalTargetUserId = user.id;
+                modalIsForcedSelf = true;
+                document.getElementById('modalPassTitle').innerText = 'Troca de Senha Obrigatória';
+                document.getElementById('modalPassSub').innerText = 'Por segurança, defina uma nova senha pessoal para continuar.';
+                document.getElementById('modalNewPass').value = '';
+                document.getElementById('modalForceWrap').style.display = 'none';
+                document.getElementById('modalCancelBtn').style.display = 'none';
+                document.getElementById('modalPassword').style.display = 'flex';
+                return;
+            }
+
+            openApp();
+        }
+
+        function openApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appShell').style.display = 'block';
+            document.getElementById('sidebarUserBadge').innerText = isAdminSession ? `${currentUser.nome} (Admin)` : currentUser.nome;
+
+            const adminIds = ['navGroupOverview', 'navPayments', 'navLoans', 'navUsers', 'mobGroupOverview', 'mobPayments', 'mobLoans', 'mobUsers'];
+            adminIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = isAdminSession ? (id.startsWith('mob') ? 'inline-block' : 'flex') : 'none';
+            });
+            document.getElementById('adminSwitcher').style.display = isAdminSession ? 'flex' : 'none';
+
+            populateMemberSelects();
+            if (isAdminSession) {
+                fetchPasswordsFromSheet(false);
+                switchAdminTab('groupOverview');
+            } else {
+                switchAdminTab('dashboard');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            isAdminSession = false;
+            document.getElementById('appShell').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('loginPass').value = '';
+            populateLoginDropdown();
+        }
+
+        function switchAdminTab(tab) {
+            if (tab !== 'dashboard' && !isAdminSession) tab = 'dashboard';
+            const sections = {
+                dashboard: document.getElementById('sectionDashboard'),
+                users: document.getElementById('sectionUsers'),
+                groupOverview: document.getElementById('sectionGroupOverview'),
+                payments: document.getElementById('sectionPayments'),
+                loans: document.getElementById('sectionLoans')
+            };
+            const navButtons = {
+                dashboard: document.getElementById('navDashboard'),
+                users: document.getElementById('navUsers'),
+                groupOverview: document.getElementById('navGroupOverview'),
+                payments: document.getElementById('navPayments'),
+                loans: document.getElementById('navLoans')
+            };
+            const mobButtons = {
+                dashboard: document.getElementById('mobDashboard'),
+                users: document.getElementById('mobUsers'),
+                groupOverview: document.getElementById('mobGroupOverview'),
+                payments: document.getElementById('mobPayments'),
+                loans: document.getElementById('mobLoans')
+            };
+
+            Object.keys(sections).forEach(k => {
+                if (sections[k]) sections[k].style.display = 'none';
+                if (navButtons[k]) navButtons[k].classList.remove('active');
+                if (mobButtons[k]) mobButtons[k].classList.remove('active');
+            });
+
+            if (sections[tab]) sections[tab].style.display = 'block';
+            if (navButtons[tab]) navButtons[tab].classList.add('active');
+            if (mobButtons[tab]) mobButtons[tab].classList.add('active');
+
+            if (tab === 'dashboard') {
+                const targetId = isAdminSession ? (document.getElementById('adminParticipantSelect')?.value || currentUser.id) : currentUser.id;
+                carregarDashboard(targetId);
+            } else if (tab === 'users') {
+                renderAdminUsersTable();
+            } else if (tab === 'groupOverview') {
+                loadGroupOverviewSheet();
+            } else if (tab === 'payments') {
+                loadPaymentsFromSheet();
+            } else if (tab === 'loans') {
+                loadLoansFromSheet();
+            }
+        }
+
+        // =========================================
+        // SEÇÃO A: VISÃO GERAL (PARTICIPANTES)
+        // =========================================
+        function updateSimulator() {
+            const val = parseFloat(document.getElementById('simAmount')?.value) || 0;
+            const repay = val * 1.30;
+            const bonus = val * 0.15;
+            document.getElementById('simReceive').innerText = val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('simRepay').innerText = repay.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('simBonus').innerText = bonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        async function carregarDashboard(userId) {
+            const user = usersList.find(u => u.id === userId) || currentUser;
+            if (!user) return;
+
+            document.getElementById('dashboardTitle').innerText = `Gestão Financeira - ${user.nome}`;
+            document.getElementById('dashboardUpdateTime').innerText = `ÚLTIMA ATUALIZAÇÃO DO SEU CAIXINHA: ${new Date().toLocaleDateString('pt-BR')} ${new Date().toLocaleTimeString('pt-BR')}`;
+
+            const memberPayments = paymentsHistory.filter(p => normalizeText(p.participante).includes(normalizeText(user.nome)));
+            const memberLoans = loansHistory.filter(l => normalizeText(l.participante).includes(normalizeText(user.nome)));
+
+            const totalDeposited = memberPayments.reduce((s, p) => s + (Number(p.valor) || 0), 0);
+            const parcelasPagas = memberPayments.length;
+            const totalLoanBonus = memberLoans.reduce((s, l) => s + ((Number(l.valor) || 0) * 0.15), 0);
+            const totalGanho = totalDeposited + totalLoanBonus;
+
+            document.getElementById('kpiTotalDeposited').innerText = totalGanho.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+            document.getElementById('tableHeadTop').innerHTML = `
+                <tr>
+                    <th>VALOR PRA TRANSFERÊNCIA</th>
+                    <th>DEP MENSAL (R$150)</th>
+                    <th>QUANTIDADE DE PARCELAS PAGAS</th>
+                    <th>VALOR DOS JUROS DE EMPRESTIMO POR MEMBRO</th>
+                    <th>MÊS DO PAGAMENTO</th>
+                </tr>
+            `;
+            document.getElementById('tableBodyTop').innerHTML = `
+                <tr>
+                    <td><strong>${totalDeposited.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong></td>
+                    <td>${totalDeposited.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                    <td>${parcelasPagas}</td>
+                    <td>${totalLoanBonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                    <td>Outubro</td>
+                </tr>
+            `;
+
+            document.getElementById('tableHeadBottom').innerHTML = `
+                <tr>
+                    <th>DESCRIÇÃO</th>
+                    <th>DESCONTO</th>
+                    <th>GANHO</th>
+                </tr>
+            `;
+            document.getElementById('tableBodyBottom').innerHTML = `
+                <tr><td><strong>PAGAMENTO ANTECIPADO - R$1.100</strong></td><td>R$ 0,00</td><td>R$ 0,00</td></tr>
+                <tr><td><strong>PAGAMENTO FINAL DE DEPOSITO NOVEMBRO</strong></td><td>R$ 0,00</td><td>${totalDeposited.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>
+                <tr><td><strong>VALOR GANHO DE MULTA POR MEMBRO</strong></td><td>R$ 0,00</td><td>R$ 0,00</td></tr>
+                <tr><td><strong>VALOR GANHO DE EMPRESTIMO</strong></td><td>R$ 0,00</td><td>${totalLoanBonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>
+            `;
+
+            // Dicas personalizadas baseadas no comportamento
+            const tips = [];
+            if (totalDeposited <= 0) {
+                tips.push('<strong>Dê o primeiro passo:</strong> assim que seu primeiro depósito de R$ 150,00 for registrado, seu saldo começa a render no caixinha.');
+            } else {
+                tips.push(`<strong>Parabéns pela disciplina!</strong> Você já acumulou ${totalDeposited.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} em depósitos.`);
+            }
+            if (memberLoans.length === 0) {
+                tips.push('<strong>Oportunidade de lucro:</strong> você ainda não fez nenhum empréstimo este ano. Que tal simular um valor acima? Metade dos 30% de juros (15%) volta como bônus direto pro seu caixinha!');
+            } else {
+                tips.push(`<strong>Excelente movimentação:</strong> você já tem ${memberLoans.length} empréstimo(s) registrado(s) e está gerando bônus de ${totalLoanBonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} para o seu caixinha.`);
+            }
+            tips.push('<strong>Use o Simulador acima</strong> para planejar seus próximos ganhos até Outubro/Novembro de 2027.');
+            document.getElementById('personalizedTipsList').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
+        }
+
+        // =========================================
+        // SEÇÃO B: GERENCIAR PAINÉIS E SENHAS
+        // =========================================
+        function renderAdminUsersTable() {
+            const tbody = document.getElementById('adminUsersTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = usersList.map(u => {
+                const rec = passwordsMap[u.id] || { password: getDefaultPassword(u.nome), isCustom: false, mustChangePassword: false };
+                return `
+                    <tr>
+                        <td><strong>${u.nome}</strong>${u.isAdmin ? ' 👑' : ''}</td>
+                        <td>${u.gid}</td>
+                        <td><code>${rec.password}</code></td>
+                        <td>
+                            <span class="status-badge ${rec.isCustom ? 'custom' : 'default'}">${rec.isCustom ? 'Personalizada' : 'Padrão'}</span>
+                            ${rec.mustChangePassword ? '<span class="status-badge pending" style="margin-left:4px;">Troca obrigatória</span>' : ''}
+                        </td>
+                        <td>
+                            <div class="actions-group">
+                                <button type="button" class="btn-sm-outline" onclick="openEditUserModal('${u.id}')">Editar</button>
+                                <button type="button" class="btn-sm-outline" onclick="openAdminPasswordModal('${u.id}')">Alterar Senha</button>
+                                ${u.isAdmin ? '' : `<button type="button" class="btn-sm-danger" onclick="deleteParticipant('${u.id}')">Excluir</button>`}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function handleCreateParticipant(event) {
+            event.preventDefault();
+            const nome = document.getElementById('newUserName').value.trim();
+            const preposicao = document.getElementById('newUserPrep').value;
+            const gid = document.getElementById('newUserGid').value.trim();
+            if (!nome || !gid) return;
+            const id = normalizeText(nome).replace(/\s+/g, '_') + '_' + Date.now().toString().slice(-4);
+            usersList.push({ id, nome, preposicao, gid, isAdmin: false });
+            passwordsMap[id] = { password: getDefaultPassword(nome), isCustom: false, mustChangePassword: false };
+            saveUsers();
+            savePasswords();
+            populateLoginDropdown();
+            populateMemberSelects();
+            renderAdminUsersTable();
+            document.getElementById('newUserName').value = '';
+            document.getElementById('newUserGid').value = '';
+            showToast(`Participante ${nome} criado!`);
+        }
+
+        function openEditUserModal(userId) {
+            const u = usersList.find(x => x.id === userId);
+            if (!u) return;
+            editTargetUserId = userId;
+            document.getElementById('editUserName').value = u.nome;
+            document.getElementById('editUserPrep').value = u.preposicao || 'da';
+            document.getElementById('editUserGid').value = u.gid;
+            document.getElementById('modalEditUser').style.display = 'flex';
+        }
+
+        function confirmEditUser() {
+            const u = usersList.find(x => x.id === editTargetUserId);
+            if (!u) return;
+            u.nome = document.getElementById('editUserName').value.trim() || u.nome;
+            u.preposicao = document.getElementById('editUserPrep').value;
+            u.gid = document.getElementById('editUserGid').value.trim() || u.gid;
+            saveUsers();
+            populateLoginDropdown();
+            populateMemberSelects();
+            renderAdminUsersTable();
+            closeModal('modalEditUser');
+            showToast('Dados atualizados!');
+        }
+
+        function deleteParticipant(userId) {
+            const u = usersList.find(x => x.id === userId);
+            if (!u || u.isAdmin) return;
+            usersList = usersList.filter(x => x.id !== userId);
+            delete passwordsMap[userId];
+            saveUsers();
+            savePasswords();
+            populateLoginDropdown();
+            populateMemberSelects();
+            renderAdminUsersTable();
+            showToast(`Participante ${u.nome} removido.`);
+        }
+
+        function openAdminPasswordModal(userId) {
+            const u = usersList.find(x => x.id === userId);
+            if (!u) return;
+            modalTargetUserId = userId;
+            modalIsForcedSelf = false;
+            document.getElementById('modalPassTitle').innerText = `Alterar Senha — ${u.nome}`;
+            document.getElementById('modalPassSub').innerText = 'Defina uma nova senha e escolha se deseja forçar a troca no próximo login.';
+            document.getElementById('modalNewPass').value = passwordsMap[userId]?.password || getDefaultPassword(u.nome);
+            document.getElementById('modalForceChange').checked = !!passwordsMap[userId]?.mustChangePassword;
+            document.getElementById('modalForceWrap').style.display = 'flex';
+            document.getElementById('modalCancelBtn').style.display = 'inline-block';
+            document.getElementById('modalPassword').style.display = 'flex';
+        }
+
+        async function confirmPasswordChange() {
+            const newPass = document.getElementById('modalNewPass').value.trim();
+            if (!newPass) { showToast('Digite uma senha válida.'); return; }
+            const u = usersList.find(x => x.id === modalTargetUserId);
+            if (!u) return;
+
+            const mustChange = modalIsForcedSelf ? false : document.getElementById('modalForceChange').checked;
+            passwordsMap[u.id] = {
+                password: newPass,
+                isCustom: true,
+                mustChangePassword: mustChange
+            };
+            savePasswords();
+
+            await sendToAppsScript({
+                tipo: 'salvar_senha',
+                userId: u.id,
+                nome: u.nome,
+                password: newPass,
+                isCustom: true,
+                mustChangePassword: mustChange
+            });
+
+            closeModal('modalPassword');
+            if (modalIsForcedSelf) {
+                modalIsForcedSelf = false;
+                openApp();
+                showToast('Senha atualizada com sucesso!');
+            } else {
+                renderAdminUsersTable();
+                showToast(`Senha de ${u.nome} salva e sincronizada!`);
+            }
+        }
+
+        // =========================================
         // SEÇÃO C: VISÃO GERAL DO GRUPO (gid=1484817366)
         // =========================================
-        function loadGroupOverviewSheet() {
+        async function fetchSheetViaAppsScript(gid) {
+            const url = getAppsScriptUrl();
+            if (!url) return null;
+            try {
+                const res = await fetch(`${url}?action=get_planilha&gid=${encodeURIComponent(gid)}&t=${Date.now()}`);
+                const data = await res.json();
+                if (data && data.ok && Array.isArray(data.rows)) {
+                    return data.rows;
+                }
+            } catch (e) {
+                console.warn('Apps Script get_planilha indisponível, tentando gviz:', e);
+            }
+            return null;
+        }
+
+        async function loadGroupOverviewSheet() {
             const statusEl = document.getElementById('groupOverviewTime');
             if (statusEl) statusEl.innerText = 'Sincronizando aba Visão Global (gid=1484817366)...';
+
+            const scriptRows = await fetchSheetViaAppsScript(GID_GROUP_OVERVIEW);
+            if (scriptRows && scriptRows.length) {
+                const gvizLike = {
+                    table: {
+                        rows: scriptRows.map(r => ({ c: r.map(val => ({ v: val, f: String(val ?? '') })) }))
+                    }
+                };
+                window.processGroupOverviewSheet(gvizLike);
+                return;
+            }
+
             const old = document.getElementById('jsonp-group-overview');
             if (old) old.remove();
             const script = document.createElement('script');
             script.id = 'jsonp-group-overview';
             script.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?gid=${GID_GROUP_OVERVIEW}&tqx=responseHandler:processGroupOverviewSheet&t=${Date.now()}`;
             script.onerror = () => {
-                if (statusEl) statusEl.innerText = 'Modo offline: exibindo resumo local.';
+                if (statusEl) statusEl.innerText = 'Modo offline: verifique se o Apps Script foi atualizado (Nova versão) ou se a planilha está pública.';
                 renderGroupOverviewLocal();
             };
             document.body.appendChild(script);
@@ -1146,12 +1492,7 @@
                     const depNum = typeof c[2]?.v === 'number' ? c[2].v : (parseFloat(depRaw.replace(/[^\d.,-]/g, '').replace(',', '.')) || 0);
                     const transferNum = typeof c[0]?.v === 'number' ? c[0].v : (parseFloat(transferRaw.replace(/[^\d.,-]/g, '').replace(',', '.')) || 0);
                     const jurosNum = typeof c[3]?.v === 'number' ? c[3].v : (parseFloat(jurosRaw.replace(/[^\d.,-]/g, '').replace(',', '.')) || 0);
-                    parsedMembers.push({
-                        nome,
-                        transferencia: transferNum,
-                        depMensal: depNum,
-                        juros: jurosNum
-                    });
+                    parsedMembers.push({ nome, transferencia: transferNum, depMensal: depNum, juros: jurosNum });
                 });
 
                 if (parsedMembers.length === 0) {
@@ -1268,16 +1609,28 @@
         // =========================================
         // SEÇÃO D: LANÇAR PAGAMENTOS (gid=1193249988)
         // =========================================
-        function loadPaymentsFromSheet() {
+        async function loadPaymentsFromSheet() {
             const statusEl = document.getElementById('paymentsSheetStatus');
             if (statusEl) statusEl.innerText = 'Sincronizando pagamentos da planilha (gid=1193249988)...';
+
+            const scriptRows = await fetchSheetViaAppsScript(GID_PAYMENTS);
+            if (scriptRows && scriptRows.length) {
+                const gvizLike = {
+                    table: {
+                        rows: scriptRows.map(r => ({ c: r.map(val => ({ v: val, f: String(val ?? '') })) }))
+                    }
+                };
+                window.processPaymentsSheet(gvizLike);
+                return;
+            }
+
             const old = document.getElementById('jsonp-payments');
             if (old) old.remove();
             const script = document.createElement('script');
             script.id = 'jsonp-payments';
             script.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?gid=${GID_PAYMENTS}&tqx=responseHandler:processPaymentsSheet&t=${Date.now()}`;
             script.onerror = () => {
-                if (statusEl) statusEl.innerText = 'Modo offline: exibindo lançamentos locais.';
+                if (statusEl) statusEl.innerText = 'Modo offline: verifique se o Apps Script foi atualizado (Nova versão) ou se a planilha está pública.';
                 renderPaymentsHistory();
             };
             document.body.appendChild(script);
@@ -1426,16 +1779,28 @@
         // =========================================
         // SEÇÃO E: LANÇAR EMPRÉSTIMOS (gid=2046538494)
         // =========================================
-        function loadLoansFromSheet() {
+        async function loadLoansFromSheet() {
             const statusEl = document.getElementById('loansUpdateTime');
             if (statusEl) statusEl.innerText = 'Sincronizando empréstimos da planilha (gid=2046538494)...';
+
+            const scriptRows = await fetchSheetViaAppsScript(GID_LOANS);
+            if (scriptRows && scriptRows.length) {
+                const gvizLike = {
+                    table: {
+                        rows: scriptRows.map(r => ({ c: r.map(val => ({ v: val, f: String(val ?? '') })) }))
+                    }
+                };
+                window.processLoansSheet(gvizLike);
+                return;
+            }
+
             const old = document.getElementById('jsonp-loans');
             if (old) old.remove();
             const script = document.createElement('script');
             script.id = 'jsonp-loans';
             script.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?gid=${GID_LOANS}&tqx=responseHandler:processLoansSheet&t=${Date.now()}`;
             script.onerror = () => {
-                if (statusEl) statusEl.innerText = 'Modo offline: exibindo lançamentos locais.';
+                if (statusEl) statusEl.innerText = 'Modo offline: verifique se o Apps Script foi atualizado (Nova versão) ou se a planilha está pública.';
                 renderLoansHistory();
             };
             document.body.appendChild(script);
