@@ -238,6 +238,77 @@
         .tips-card h3 { font-size: 16px; font-weight: 800; color: #1e3a8a; margin-bottom: 10px; }
         .tips-card ul { padding-left: 18px; font-size: 13px; color: #1e293b; line-height: 1.7; }
 
+        /* SIMULADOR INTELIGENTE (ESTILO ORIGINAL RESTAURADO) */
+        .sim-smart-card {
+            background: #fffbeb;
+            border: 2px solid #f59e0b;
+            border-radius: 16px;
+            padding: 20px 22px;
+            margin-bottom: 20px;
+        }
+        .sim-smart-card h3 { font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+        .sim-smart-card p.sub { font-size: 12px; color: #475569; margin-bottom: 14px; }
+        .sim-smart-grid {
+            display: grid;
+            grid-template-columns: minmax(190px, 1.3fr) repeat(3, 1fr);
+            gap: 12px;
+            align-items: stretch;
+        }
+        .sim-box {
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+        }
+        .sim-box.repay { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+        .sim-box.bonus { background: #f0fdf4; border-color: #86efac; color: #16a34a; }
+        .sim-box-badge {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #16a34a;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .sim-box-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }
+        .sim-box-val { font-size: 18px; font-weight: 800; margin-top: 4px; }
+        .table-header-blue {
+            background: #2563eb;
+            color: #fff;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            padding: 10px;
+            text-transform: uppercase;
+        }
+        .filter-bar-aligned {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(130px, 1fr)) auto;
+            gap: 12px;
+            align-items: end;
+        }
+        .filter-actions-aligned {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            height: 42px;
+        }
+        @media (max-width: 900px) {
+            .sim-smart-grid, .filter-bar-aligned { grid-template-columns: 1fr; }
+            .filter-actions-aligned { height: auto; }
+        }
+
         .loader-box {
             background: #fff; border: 1px solid var(--border-color); border-radius: 14px;
             padding: 48px 20px; text-align: center; color: #64748b; margin-bottom: 20px;
@@ -310,11 +381,11 @@
             <div class="sidebar-brand">💰 Meu caixinha 2027</div>
             <div class="sidebar-badge" id="sidebarUserBadge">Usuário</div>
             <nav class="nav-menu">
-                <button type="button" class="nav-btn active" id="navDashboard" onclick="switchAdminTab('dashboard')">📊 Visão Geral (Participantes)</button>
-                <button type="button" class="nav-btn" id="navUsers" onclick="switchAdminTab('users')" style="display:none;">🔑 Gerenciar Painéis e Senhas</button>
                 <button type="button" class="nav-btn" id="navGroupOverview" onclick="switchAdminTab('groupOverview')" style="display:none;">👥 Visão Geral do Grupo</button>
                 <button type="button" class="nav-btn" id="navPayments" onclick="switchAdminTab('payments')" style="display:none;">💸 Lançar Pagamentos</button>
                 <button type="button" class="nav-btn" id="navLoans" onclick="switchAdminTab('loans')" style="display:none;">🤝 Lançar Empréstimos</button>
+                <button type="button" class="nav-btn" id="navUsers" onclick="switchAdminTab('users')" style="display:none;">🔑 Gerenciar Painéis e Senhas</button>
+                <button type="button" class="nav-btn active" id="navDashboard" onclick="switchAdminTab('dashboard')">📊 Visão Geral (Participantes)</button>
             </nav>
             <button type="button" class="logout-btn" onclick="logout()">🚪 Sair da conta</button>
         </aside>
@@ -323,6 +394,13 @@
         <div class="mobile-topbar">
             <strong>💰 Meu caixinha 2027</strong>
             <button type="button" class="btn-sm-outline" style="background:transparent; color:#fff; border-color:rgba(255,255,255,0.25);" onclick="logout()">Sair</button>
+        </div>
+        <div class="mobile-nav" id="mobileNav">
+            <button type="button" id="mobGroupOverview" onclick="switchAdminTab('groupOverview')" style="display:none;">Grupo</button>
+            <button type="button" id="mobPayments" onclick="switchAdminTab('payments')" style="display:none;">Pagamentos</button>
+            <button type="button" id="mobLoans" onclick="switchAdminTab('loans')" style="display:none;">Empréstimos</button>
+            <button type="button" id="mobUsers" onclick="switchAdminTab('users')" style="display:none;">Painéis/Senhas</button>
+            <button type="button" id="mobDashboard" class="active" onclick="switchAdminTab('dashboard')">Visão Geral</button>
         </div>
         <div class="mobile-nav" id="mobileNav">
             <button type="button" id="mobDashboard" class="active" onclick="switchAdminTab('dashboard')">Visão Geral</button>
@@ -357,25 +435,44 @@
                 </div>
 
                 <div id="dashboardContent">
-                    <div class="kpi-grid-section">
+                    <!-- 2 CARDS PRINCIPAIS (ESTILO ORIGINAL) -->
+                    <div class="kpi-grid-section" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
                         <div class="kpi-card blue-top">
-                            <span class="kpi-label">Total Depositado</span>
+                            <span class="kpi-label">Total Ganho no Caixinha Este Ano</span>
                             <div class="kpi-value blue" id="kpiTotalDeposited">R$ 0,00</div>
                         </div>
                         <div class="kpi-card green-top">
-                            <span class="kpi-label">Previsão de Recebimento</span>
-                            <div class="kpi-value green" id="kpiForecast">R$ 0,00</div>
-                        </div>
-                        <div class="kpi-card">
-                            <span class="kpi-label">Parcelas / Meses Pagos</span>
-                            <div class="kpi-value" id="kpiPaidMonths">0</div>
-                        </div>
-                        <div class="kpi-card">
-                            <span class="kpi-label">Bônus Empréstimos (15%)</span>
-                            <div class="kpi-value" style="color:#4f46e5;" id="kpiBonus">R$ 0,00</div>
+                            <span class="kpi-label">Mês de Recebimento Programado</span>
+                            <div class="kpi-value green" id="kpiForecast" style="font-size:20px;">Seu pagamento de R$1.100 Será em Outubro</div>
                         </div>
                     </div>
 
+                    <!-- SIMULADOR DE EMPRÉSTIMO INTELIGENTE (ESTILO ORIGINAL) -->
+                    <div class="sim-smart-card">
+                        <h3>🚀 Simulador de Empréstimo Inteligente</h3>
+                        <p class="sub">Quanto mais você pede, melhor! Você acumula patrimônio enquanto movimenta seu crédito.</p>
+                        <div class="sim-smart-grid">
+                            <div class="form-group" style="margin:0;">
+                                <label for="simAmount" style="color:#92400e;">Valor Solicitado</label>
+                                <input type="number" id="simAmount" class="form-input" placeholder="R$ Simule aqui seu empréstimo" oninput="updateSimulator()">
+                            </div>
+                            <div class="sim-box">
+                                <span class="sim-box-label">Você Recebe</span>
+                                <span class="sim-box-val" id="simReceive">R$ 0,00</span>
+                            </div>
+                            <div class="sim-box repay">
+                                <span class="sim-box-label">Devolve (+30%)</span>
+                                <span class="sim-box-val" id="simRepay">R$ 0,00</span>
+                            </div>
+                            <div class="sim-box bonus">
+                                <span class="sim-box-badge">METADE É SEU!</span>
+                                <span class="sim-box-label">Acumula pra Você</span>
+                                <span class="sim-box-val" id="simBonus">R$ 0,00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TABELA SUPERIOR (5 COLUNAS ORIGINAIS) -->
                     <div class="table-card">
                         <div class="table-responsive">
                             <table>
@@ -385,7 +482,9 @@
                         </div>
                     </div>
 
+                    <!-- TABELA DESCONTOS E GANHOS (ORIGINAL) -->
                     <div class="table-card">
+                        <div class="table-header-blue">Descontos e Ganhos</div>
                         <div class="table-responsive">
                             <table id="tableBottomExport">
                                 <thead id="tableHeadBottom"></thead>
@@ -394,34 +493,10 @@
                         </div>
                     </div>
 
-                    <!-- SIMULADOR DE EMPRÉSTIMO -->
-                    <div class="admin-create-card">
-                        <h3>🧮 Simulador de Empréstimo</h3>
-                        <p class="sub">Simule quanto você devolve (+30% de juros) e quanto volta como bônus para o seu próprio caixinha (metade dos juros = 15%).</p>
-                        <div class="create-form-grid">
-                            <div class="form-group">
-                                <label for="simAmount">Valor do Empréstimo (R$)</label>
-                                <input type="number" id="simAmount" class="form-input" placeholder="Ex: 500" oninput="updateSimulator()">
-                            </div>
-                            <div class="form-group">
-                                <label>Total a Devolver (+30%)</label>
-                                <div class="form-input" style="background:#f8fafc; font-weight:700;" id="simRepay">R$ 0,00</div>
-                            </div>
-                            <div class="form-group">
-                                <label>Seu Bônus (+15%)</label>
-                                <div class="form-input" style="background:#f0fdf4; color:#15803d; font-weight:700;" id="simBonus">R$ 0,00</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- DICAS PARA TURBINAR SEU CAIXINHA -->
-                    <div class="tips-card">
-                        <h3>💡 Dicas para Turbinar seu Caixinha</h3>
-                        <ul>
-                            <li><strong>Mantenha seus pagamentos em dia:</strong> evitar atrasos protege seu rendimento e elimina a multa de 20%.</li>
-                            <li><strong>Aproveite os empréstimos com inteligência:</strong> metade dos 30% de juros (15%) volta direto como bônus para o seu próprio caixinha! Quanto mais você movimenta (com segurança), maior seu retorno no final de 2027.</li>
-                            <li><strong>Indique pessoas de confiança:</strong> emprestar para conhecidos responsáveis faz o dinheiro girar e multiplica o ganho de todo o grupo.</li>
-                        </ul>
+                    <!-- DICAS PERSONALIZADAS BASEADAS NO COMPORTAMENTO DO MEMBRO -->
+                    <div class="tips-card" id="personalizedTipsCard">
+                        <h3>💡 Dicas Personalizadas para Turbinar seu Caixinha</h3>
+                        <ul id="personalizedTipsList"></ul>
                     </div>
                 </div>
             </section>
@@ -597,10 +672,10 @@
                     </form>
                 </div>
 
-                <!-- Filtros Pagamentos com botão OK -->
+                <!-- Filtros Pagamentos com botão OK alinhado -->
                 <div class="admin-create-card" style="padding:18px 20px;">
-                    <div class="create-form-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
-                        <div class="form-group">
+                    <div class="filter-bar-aligned">
+                        <div class="form-group" style="margin:0;">
                             <label for="filterPayMonth">Filtrar por Mês</label>
                             <select id="filterPayMonth" class="form-select">
                                 <option value="all">Todos os Meses</option>
@@ -618,11 +693,11 @@
                                 <option value="Novembro/2027">Novembro/2027</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="form-group" style="margin:0;">
                             <label for="filterPayMember">Filtrar por Membro</label>
                             <select id="filterPayMember" class="form-select"><option value="all">Todos os Membros</option></select>
                         </div>
-                        <div class="form-group">
+                        <div class="form-group" style="margin:0;">
                             <label for="filterPayType">Filtrar por Tipo</label>
                             <select id="filterPayType" class="form-select">
                                 <option value="all">Todos</option>
@@ -630,7 +705,7 @@
                                 <option value="atraso">Em atraso</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="form-group" style="margin:0;">
                             <label for="filterPayStatus">Filtrar por Status</label>
                             <select id="filterPayStatus" class="form-select">
                                 <option value="all">Todos</option>
@@ -638,9 +713,9 @@
                                 <option value="pending">Pendente</option>
                             </select>
                         </div>
-                        <div style="display:flex; gap:8px;">
-                            <button type="button" class="btn-primary" style="margin-top:0;" onclick="applyPaymentFilters()">OK</button>
-                            <button type="button" class="btn-secondary" style="margin-top:0;" onclick="clearPaymentFilters()">Limpar</button>
+                        <div class="filter-actions-aligned">
+                            <button type="button" class="btn-sm-primary" style="height:40px; padding:0 18px;" onclick="applyPaymentFilters()">OK</button>
+                            <button type="button" class="btn-sm-outline" style="height:40px; padding:0 14px;" onclick="clearPaymentFilters()">Limpar</button>
                         </div>
                     </div>
                 </div>
@@ -742,10 +817,10 @@
                     <div id="loanCalcPreview" style="margin-top:10px; font-size:12px; color:#2563eb; font-weight:600;"></div>
                 </div>
 
-                <!-- Filtros Empréstimos com botão OK -->
+                <!-- Filtros Empréstimos com botão OK alinhado -->
                 <div class="admin-create-card" style="padding:18px 20px;">
-                    <div class="create-form-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
-                        <div class="form-group">
+                    <div class="filter-bar-aligned">
+                        <div class="form-group" style="margin:0;">
                             <label for="filterLoanMonth">Filtrar por Mês</label>
                             <select id="filterLoanMonth" class="form-select">
                                 <option value="all">Todos os Meses</option>
@@ -763,15 +838,15 @@
                                 <option value="Novembro/2027">Novembro/2027</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="form-group" style="margin:0;">
                             <label for="filterLoanMember">Filtrar por Membro</label>
                             <select id="filterLoanMember" class="form-select"><option value="all">Todos os Membros</option></select>
                         </div>
-                        <div class="form-group">
+                        <div class="form-group" style="margin:0;">
                             <label for="filterLoanSearch">Buscar Indicado</label>
                             <input type="text" id="filterLoanSearch" class="form-input" placeholder="Nome do indicado...">
                         </div>
-                        <div class="form-group">
+                        <div class="form-group" style="margin:0;">
                             <label for="filterLoanStatus">Filtrar por Status</label>
                             <select id="filterLoanStatus" class="form-select">
                                 <option value="all">Todos</option>
@@ -779,9 +854,9 @@
                                 <option value="pending">Pendente</option>
                             </select>
                         </div>
-                        <div style="display:flex; gap:8px;">
-                            <button type="button" class="btn-primary" style="margin-top:0;" onclick="applyLoanFilters()">OK</button>
-                            <button type="button" class="btn-secondary" style="margin-top:0;" onclick="clearLoanFilters()">Limpar</button>
+                        <div class="filter-actions-aligned">
+                            <button type="button" class="btn-sm-primary" style="height:40px; padding:0 18px;" onclick="applyLoanFilters()">OK</button>
+                            <button type="button" class="btn-sm-outline" style="height:40px; padding:0 14px;" onclick="clearLoanFilters()">Limpar</button>
                         </div>
                     </div>
                 </div>
@@ -1092,8 +1167,12 @@
             });
 
             populateMemberSelects();
-            switchAdminTab('dashboard');
-            carregarDashboard(currentUser.id);
+            if (isAdminSession) {
+                switchAdminTab('groupOverview');
+            } else {
+                switchAdminTab('dashboard');
+                carregarDashboard(currentUser.id);
+            }
         }
 
         function logout() {
@@ -1102,10 +1181,10 @@
             document.getElementById('appShell').style.display = 'none';
             document.getElementById('loginScreen').style.display = 'flex';
             document.getElementById('loginPass').value = '';
+            document.getElementById('loginError').style.display = 'none';
             populateLoginDropdown();
         }
 
-        // Navegação entre abas
         function switchAdminTab(tab) {
             if (tab !== 'dashboard' && !isAdminSession) tab = 'dashboard';
             const sections = {
@@ -1115,14 +1194,14 @@
                 payments: document.getElementById('sectionPayments'),
                 loans: document.getElementById('sectionLoans')
             };
-            const navButtons = {
+            const navBtns = {
                 dashboard: document.getElementById('navDashboard'),
                 users: document.getElementById('navUsers'),
                 groupOverview: document.getElementById('navGroupOverview'),
                 payments: document.getElementById('navPayments'),
                 loans: document.getElementById('navLoans')
             };
-            const mobButtons = {
+            const mobBtns = {
                 dashboard: document.getElementById('mobDashboard'),
                 users: document.getElementById('mobUsers'),
                 groupOverview: document.getElementById('mobGroupOverview'),
@@ -1130,13 +1209,15 @@
                 loans: document.getElementById('mobLoans')
             };
 
-            Object.keys(sections).forEach(k => { if (sections[k]) sections[k].style.display = 'none'; });
-            Object.keys(navButtons).forEach(k => { if (navButtons[k]) navButtons[k].classList.remove('active'); });
-            Object.keys(mobButtons).forEach(k => { if (mobButtons[k]) mobButtons[k].classList.remove('active'); });
+            Object.keys(sections).forEach(k => {
+                if (sections[k]) sections[k].style.display = 'none';
+                if (navBtns[k]) navBtns[k].classList.remove('active');
+                if (mobBtns[k]) mobBtns[k].classList.remove('active');
+            });
 
             if (sections[tab]) sections[tab].style.display = 'block';
-            if (navButtons[tab]) navButtons[tab].classList.add('active');
-            if (mobButtons[tab]) mobButtons[tab].classList.add('active');
+            if (navBtns[tab]) navBtns[tab].classList.add('active');
+            if (mobBtns[tab]) mobBtns[tab].classList.add('active');
 
             if (tab === 'users') {
                 renderAdminUsersTable();
@@ -1147,56 +1228,72 @@
                 loadPaymentsFromSheet();
             } else if (tab === 'loans') {
                 loadLoansFromSheet();
+            } else if (tab === 'dashboard' && currentUser) {
+                const targetId = isAdminSession ? (document.getElementById('adminParticipantSelect')?.value || currentUser.id) : currentUser.id;
+                carregarDashboard(targetId);
             }
         }
 
-        // =========================================
-        // SEÇÃO A: VISÃO GERAL (PARTICIPANTES)
-        // =========================================
         function carregarDashboard(userId) {
-            const user = usersList.find(u => u.id === userId) || usersList[0];
+            const user = usersList.find(u => u.id === userId) || currentUser;
             if (!user) return;
             document.getElementById('dashboardTitle').innerText = `Gestão Financeira - ${user.nome}`;
-            const now = new Date();
-            document.getElementById('dashboardUpdateTime').innerText = `ÚLTIMA ATUALIZAÇÃO DO SEU CAIXINHA: ${now.toLocaleDateString('pt-BR')} ${now.toLocaleTimeString('pt-BR')}`;
+            document.getElementById('dashboardUpdateTime').innerText = `ÚLTIMA ATUALIZAÇÃO DO SEU CAIXINHA: ${new Date().toLocaleDateString('pt-BR')} ${new Date().toLocaleTimeString('pt-BR')}`;
 
-            const loader = document.getElementById('dashboardLoader');
-            const content = document.getElementById('dashboardContent');
-            if (loader) loader.style.display = 'none';
-            if (content) content.style.display = 'block';
-
-            // Preenche com resumo base (e atualiza se a aba da planilha responder)
             const headTop = document.getElementById('tableHeadTop');
             const bodyTop = document.getElementById('tableBodyTop');
             const headBottom = document.getElementById('tableHeadBottom');
             const bodyBottom = document.getElementById('tableBodyBottom');
 
-            if (headTop) headTop.innerHTML = '<tr><th>Participante</th><th>Parcela Mensal</th><th>Status</th></tr>';
-            if (bodyTop) bodyTop.innerHTML = `<tr><td><strong>${user.nome}</strong></td><td>R$ 150,00</td><td><span class="status-badge custom">Ativo</span></td></tr>`;
-
-            if (headBottom) headBottom.innerHTML = '<tr><th>Mês</th><th>Depósito</th><th>Situação</th></tr>';
+            if (headTop) headTop.innerHTML = '<tr><th>VALOR PRA TRANSFERÊNCIA</th><th>DEP MENSAL (R$150)</th><th>QUANTIDADE DE PARCELAS PAGAS</th><th>VALOR DOS JUROS DE EMPRESTIMO POR MEMBRO</th><th>SEU PAGAMENTO DE R$1.100 SERÁ EM OUTUBRO</th></tr>';
             const userPays = paymentsHistory.filter(p => normalizeText(p.participante).includes(normalizeText(user.nome)));
             const totalDep = userPays.reduce((s, p) => s + (Number(p.valor) || 0), 0);
+            const lateCount = userPays.filter(p => p.tipoPagamento === 'atraso').length;
             const userLoans = loansHistory.filter(l => normalizeText(l.participante).includes(normalizeText(user.nome)));
             const totalBonus = userLoans.reduce((s, l) => s + ((Number(l.valor) || 0) * 0.15), 0);
+            const totalTransfer = totalDep + totalBonus;
 
-            document.getElementById('kpiTotalDeposited').innerText = totalDep.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            document.getElementById('kpiForecast').innerText = (totalDep + totalBonus).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            document.getElementById('kpiPaidMonths').innerText = userPays.length;
-            document.getElementById('kpiBonus').innerText = totalBonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            if (bodyTop) {
+                bodyTop.innerHTML = `<tr>
+                    <td><strong>${totalTransfer.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong></td>
+                    <td>${totalDep.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                    <td>${userPays.length}</td>
+                    <td>${totalBonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                    <td></td>
+                </tr>`;
+            }
 
+            document.getElementById('kpiTotalDeposited').innerText = totalTransfer.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('kpiForecast').innerText = 'Seu pagamento de R$1.100 Será em Outubro';
+
+            if (headBottom) headBottom.innerHTML = '<tr><th>DESCRIÇÃO</th><th style="text-align:center;">DESCONTO</th><th style="text-align:center;">GANHO</th></tr>';
             if (bodyBottom) {
+                bodyBottom.innerHTML = `
+                    <tr><td><strong>PAGAMENTO ANTECIPADO - R$1.100</strong></td><td style="text-align:center;">R$ 0,00</td><td style="text-align:center;">R$ 0,00</td></tr>
+                    <tr><td><strong>PAGAMENTO FINAL DE DEPOSITO NOVEMBRO</strong></td><td style="text-align:center;">R$ 0,00</td><td style="text-align:center;">${totalDep.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>
+                    <tr><td><strong>VALOR GANHO DE MULTA POR MEMBRO</strong></td><td style="text-align:center;">R$ 0,00</td><td style="text-align:center;">R$ 0,00</td></tr>
+                    <tr><td><strong>VALOR GANHO DE EMPRESTIMO</strong></td><td style="text-align:center;">R$ 0,00</td><td style="text-align:center;">${totalBonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>
+                `;
+            }
+
+            // Dicas personalizadas conforme o comportamento real do participante
+            const tipsEl = document.getElementById('personalizedTipsList');
+            if (tipsEl) {
+                const tips = [];
                 if (userPays.length === 0) {
-                    bodyBottom.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#64748b; padding:18px;">Nenhum pagamento sincronizado para este participante ainda.</td></tr>';
+                    tips.push('<strong>Dê o primeiro passo:</strong> assim que seu primeiro depósito de R$ 150,00 for registrado, seu saldo começa a render no caixinha.');
+                } else if (lateCount > 0) {
+                    tips.push(`<strong>Atenção aos atrasos (${lateCount}):</strong> manter as parcelas em dia evita a multa de 20% e garante seu ganho cheio no final.`);
                 } else {
-                    bodyBottom.innerHTML = userPays.map(p => `
-                        <tr>
-                            <td>${p.mes}</td>
-                            <td>${(Number(p.valor) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
-                            <td><span class="status-badge custom">${p.tipoPagamento === 'atraso' ? 'Em atraso' : 'Em dia'}</span></td>
-                        </tr>
-                    `).join('');
+                    tips.push(`<strong>Parabéns, ${user.nome}!</strong> Você está com <strong>${userPays.length} parcela(s) em dia</strong> e zero atrasos. Continue assim!`);
                 }
+                if (userLoans.length === 0) {
+                    tips.push('<strong>Oportunidade de lucro:</strong> você ainda não fez nenhum empréstimo este ano. Que tal simular um valor acima? Metade dos 30% de juros (15%) volta como bônus direto pro seu caixinha!');
+                } else {
+                    tips.push(`<strong>Ótima movimentação!</strong> Seus empréstimos já acumularam <strong>${totalBonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong> de bônus (15%). Indicar conhecidos de confiança multiplica esse ganho!`);
+                }
+                tips.push('<strong>Use o Simulador acima</strong> para planejar seus próximos ganhos até Outubro/Novembro de 2027.');
+                tipsEl.innerHTML = tips.map(t => `<li>${t}</li>`).join('');
             }
         }
 
@@ -1204,6 +1301,8 @@
             const val = parseFloat(document.getElementById('simAmount')?.value) || 0;
             const repay = val * 1.30;
             const bonus = val * 0.15;
+            const elRec = document.getElementById('simReceive');
+            if (elRec) elRec.innerText = val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
             document.getElementById('simRepay').innerText = repay.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
             document.getElementById('simBonus').innerText = bonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         }
