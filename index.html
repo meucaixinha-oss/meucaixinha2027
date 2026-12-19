@@ -1120,6 +1120,14 @@
 
                     <div class="table-card">
                         <div class="table-responsive">
+                            <table class="top-table">
+                                <thead id="tableHeadTop"></thead>
+                                <tbody id="tableBodyTop"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="table-card">
                             <table class="bottom-table">
                                 <thead>
                                     <tr>
@@ -1275,6 +1283,126 @@
 
                 <div class="table-card">
                     <div class="table-responsive">
+                        <table class="top-table">
+                            <thead id="groupOverviewHead"></thead>
+                            <tbody id="groupOverviewBody">
+                                <tr><td style="padding:24px; color:#64748b;">Clique em <strong>Atualizar Dados</strong> para carregar a visão geral do grupo.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEÇÃO D: LANÇAR PAGAMENTOS MENSAIS (gid=1193249988) -->
+            <section id="sectionPayments" style="display: none;">
+                <div class="header-row">
+                    <div class="header-actions">
+                        <h1>Lançar Pagamentos Mensais</h1>
+                        <div class="last-update-text" id="paymentsSheetStatus">Os lançamentos são enviados direto para a planilha (gid=1193249988) via Google Apps Script</div>
+                    </div>
+                    <button type="button" class="btn-sm-primary" onclick="loadPaymentsFromSheet()">🔄 Atualizar da Planilha</button>
+                </div>
+
+                <div class="admin-create-card">
+                    <h3>💸 Novo Pagamento Mensal</h3>
+                    <p>Configure a URL do seu Web App do Google Apps Script abaixo uma única vez para ativar o envio automático.</p>
+
+                    <div class="form-group">
+                        <label for="appsScriptUrlInput">URL do Google Apps Script (Web App)</label>
+                        <input type="url" id="appsScriptUrlInput" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveAppsScriptUrl(this.value)">
+                    </div>
+
+                    <form onsubmit="handleSubmitPayment(event)">
+                        <div class="create-form-grid" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+                            <div class="form-group">
+                                <label for="payMonth">Mês (Col. A)</label>
+                                <select id="payMonth" class="form-select" required>
+                                    <option value="Dezembro/2026">Dezembro/2026</option>
+                                    <option value="Janeiro/2027" selected>Janeiro/2027</option>
+                                    <option value="Fevereiro/2027">Fevereiro/2027</option>
+                                    <option value="Março/2027">Março/2027</option>
+                                    <option value="Abril/2027">Abril/2027</option>
+                                    <option value="Maio/2027">Maio/2027</option>
+                                    <option value="Junho/2027">Junho/2027</option>
+                                    <option value="Julho/2027">Julho/2027</option>
+                                    <option value="Agosto/2027">Agosto/2027</option>
+                                    <option value="Setembro/2027">Setembro/2027</option>
+                                    <option value="Outubro/2027">Outubro/2027</option>
+                                    <option value="Novembro/2027">Novembro/2027</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="payParticipant">Membro (Col. C)</label>
+                                <select id="payParticipant" class="form-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="payType">Tipo</label>
+                                <select id="payType" class="form-select" required>
+                                    <option value="em_dia">Em dia (Col. D)</option>
+                                    <option value="atraso">Em atraso (Col. E)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="payAmount">Valor (R$)</label>
+                                <input type="number" step="0.01" min="0" id="payAmount" class="form-input" placeholder="Ex: 150.00" required>
+                            </div>
+                            <div>
+                                <button type="submit" class="btn-primary" style="margin-top:0; white-space:nowrap;">Lançar Pagamento</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="admin-create-card" style="padding: 18px 20px; margin-bottom: 18px;">
+                    <div class="create-form-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end;">
+                        <div class="form-group">
+                            <label for="filterPayMonth">Filtrar por Mês</label>
+                            <select id="filterPayMonth" class="form-select" onchange="renderPaymentsHistory()">
+                                <option value="all">Todos os Meses</option>
+                                <option value="Dezembro/2026">Dezembro/2026</option>
+                                <option value="Janeiro/2027">Janeiro/2027</option>
+                                <option value="Fevereiro/2027">Fevereiro/2027</option>
+                                <option value="Março/2027">Março/2027</option>
+                                <option value="Abril/2027">Abril/2027</option>
+                                <option value="Maio/2027">Maio/2027</option>
+                                <option value="Junho/2027">Junho/2027</option>
+                                <option value="Julho/2027">Julho/2027</option>
+                                <option value="Agosto/2027">Agosto/2027</option>
+                                <option value="Setembro/2027">Setembro/2027</option>
+                                <option value="Outubro/2027">Outubro/2027</option>
+                                <option value="Novembro/2027">Novembro/2027</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filterPayMember">Filtrar por Membro</label>
+                            <select id="filterPayMember" class="form-select" onchange="renderPaymentsHistory()">
+                                <option value="all">Todos os Membros</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filterPayType">Filtrar por Tipo</label>
+                            <select id="filterPayType" class="form-select" onchange="renderPaymentsHistory()">
+                                <option value="all">Todos</option>
+                                <option value="em_dia">Em dia</option>
+                                <option value="atraso">Em atraso</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filterPayStatus">Filtrar por Status</label>
+                            <select id="filterPayStatus" class="form-select" onchange="renderPaymentsHistory()">
+                                <option value="all">Todos</option>
+                                <option value="ok">OK</option>
+                                <option value="pending">Pendente</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button type="button" class="btn-secondary" style="margin-top:0;" onclick="clearPaymentFilters()">Limpar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-responsive">
                         <table class="admin-users-table">
                             <thead>
                                 <tr>
@@ -1349,22 +1477,6 @@
                         </div>
                         <div id="loanCalcPreview" style="margin-top:12px; font-size:13px; color:#475569; font-weight:600;"></div>
                     </form>
-                </div>
-
-                <!-- Filtros e Resumo de Empréstimos -->
-                <div class="kpi-grid-section" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 18px;">
-                    <div class="kpi-card blue-top" style="padding: 16px 20px;">
-                        <span class="kpi-label">Empréstimos Filtrados</span>
-                        <div class="kpi-value blue" style="font-size: 22px;" id="loanKpiCount">0</div>
-                    </div>
-                    <div class="kpi-card green-top" style="padding: 16px 20px;">
-                        <span class="kpi-label">Total Emprestado (Filtro)</span>
-                        <div class="kpi-value green" style="font-size: 22px;" id="loanKpiTotal">R$ 0,00</div>
-                    </div>
-                    <div class="kpi-card" style="padding: 16px 20px; border-top: 4px solid #f59e0b;">
-                        <span class="kpi-label">Retorno c/ Juros (+30%)</span>
-                        <div class="kpi-value" style="font-size: 22px; color: #d97706;" id="loanKpiReturn">R$ 0,00</div>
-                    </div>
                 </div>
 
                 <div class="admin-create-card" style="padding: 18px 20px; margin-bottom: 18px;">
@@ -1899,6 +2011,7 @@
             }
             if (tab === 'groupOverview') loadGroupOverviewSheet();
             if (tab === 'payments' || tab === 'loans') populateAdminActionSelects();
+            if (tab === 'payments') loadPaymentsFromSheet();
             if (tab === 'loans') loadLoansFromSheet();
         }
 
