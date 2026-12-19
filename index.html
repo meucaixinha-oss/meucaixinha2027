@@ -1141,6 +1141,15 @@
         const LS_SCRIPT_URL = 'caixinha_2027_script_url_v2';
         const LS_PAID_1100 = 'caixinha_2027_paid_1100_v1';
         const LS_PAID_TRANSFER = 'caixinha_2027_paid_transfer_v1';
+        const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwgBHIdt7EYgSsjDM207s11C2wE5G2zQ7zHevRXporofx0eKe7N8oSr8sezCXbxWDzvpw/exec';
+
+        function normalizeText(str) {
+            return String(str || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim()
+                .toLowerCase();
+        }
 
         const DEFAULT_USERS = [
             { id: 'inaiara', nome: 'Inaiara', preposicao: 'da', gid: '1223202634', isAdmin: false },
@@ -1274,7 +1283,7 @@
         }
 
         function getAppsScriptUrl() {
-            return localStorage.getItem(LS_SCRIPT_URL) || document.getElementById('appsScriptUrlInput')?.value?.trim() || '';
+            return localStorage.getItem(LS_SCRIPT_URL) || document.getElementById('appsScriptUrlInput')?.value?.trim() || DEFAULT_APPS_SCRIPT_URL;
         }
 
         function saveAppsScriptUrl(url) {
@@ -1326,7 +1335,7 @@
                     };
                 }
             });
-            const savedUrl = localStorage.getItem(LS_SCRIPT_URL) || '';
+            const savedUrl = localStorage.getItem(LS_SCRIPT_URL) || DEFAULT_APPS_SCRIPT_URL;
             const urlInput = document.getElementById('appsScriptUrlInput');
             if (urlInput && savedUrl) urlInput.value = savedUrl;
         }
@@ -2388,6 +2397,7 @@
             loadLocalState();
             populateLoginDropdown();
             populateMemberSelects();
+            fetchPasswordsFromSheet(false);
         };
     </script>
 </body>
