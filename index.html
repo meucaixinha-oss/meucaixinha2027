@@ -1072,6 +1072,55 @@
         </div>
     </div>
 
+    <!-- MODAL: EDITAR PARTICIPANTE -->
+    <div id="modalEditUser" class="modal-backdrop">
+        <div class="modal-card">
+            <h2>Editar Participante</h2>
+            <p>Atualize o nome, preposição e o GID da aba na planilha.</p>
+            <div class="form-group">
+                <label for="editUserName">Nome</label>
+                <input type="text" id="editUserName" class="form-input">
+            </div>
+            <div class="form-group">
+                <label for="editUserPrep">Preposição</label>
+                <select id="editUserPrep" class="form-select">
+                    <option value="da">da</option>
+                    <option value="do">do</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="editUserGid">GID da Planilha</label>
+                <input type="text" id="editUserGid" class="form-input">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeModal('modalEditUser')">Cancelar</button>
+                <button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="confirmEditUser()">Salvar Alterações</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ALTERAR SENHA -->
+    <div id="modalPassword" class="modal-backdrop">
+        <div class="modal-card">
+            <h2 id="modalPassTitle">Alterar Senha</h2>
+            <p id="modalPassSub">Defina uma nova senha para o participante.</p>
+            <div class="form-group">
+                <label for="modalNewPass">Nova Senha</label>
+                <div class="password-wrapper">
+                    <input type="text" id="modalNewPass" class="form-input" placeholder="Digite a nova senha">
+                </div>
+            </div>
+            <div id="modalForceWrap" class="form-group" style="display:flex; align-items:center; gap:8px; margin-top:8px;">
+                <input type="checkbox" id="modalForceChange" style="width:16px; height:16px;">
+                <label for="modalForceChange" style="margin:0; text-transform:none; font-size:13px; color:#334155;">Forçar usuário a trocar a senha no próximo login</label>
+            </div>
+            <div class="modal-actions">
+                <button type="button" id="modalCancelBtn" class="btn-secondary" onclick="closeModal('modalPassword')">Cancelar</button>
+                <button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="confirmPasswordChange()">Salvar Senha</button>
+            </div>
+        </div>
+    </div>
+
     <div id="toast" class="toast"></div>
 
     <script>
@@ -1116,6 +1165,14 @@
         let paid1100Map = {};
         try { paid1100Map = JSON.parse(localStorage.getItem(LS_PAID_1100) || '{}') || {}; } catch (e) { paid1100Map = {}; }
         let revealedPasswordsMap = {};
+
+        function normalizeText(val) {
+            return String(val || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim()
+                .toLowerCase();
+        }
 
         function toggleSelfPasswordVisibility() {
             if (!currentUser) return;
@@ -1433,12 +1490,28 @@
             document.getElementById('dashboardTitle').innerText = `Gestão Financeira - ${user.nome}`;
             document.getElementById('dashboardUpdateTime').innerText = `ÚLTIMA ATUALIZAÇÃO DO SEU CAIXINHA: ${new Date().toLocaleDateString('pt-BR')} ${new Date().toLocaleTimeString('pt-BR')}`;
 
+            const loader = document.getElementById('dashboardLoader');
+            const content = document.getElementById('dashboardContent');
+            if (paymentsHistory.length === 0 || loansHistory.length === 0 || groupOverviewMembersCache.length === 0) {
+                if (loader) loader.style.display = 'block';
+                if (content) content.style.opacity = '0.5';
+                await Promise.all([
+                    paymentsHistory.length === 0 ? loadPaymentsFromSheet() : Promise.resolve(),
+                    loansHistory.length === 0 ? loadLoansFromSheet() : Promise.resolve(),
+                    groupOverviewMembersCache.length === 0 ? loadGroupOverviewSheet() : Promise.resolve()
+                ]);
+                if (loader) loader.style.display = 'none';
+                if (content) content.style.opacity = '1';
+            }
+
             const memberPayments = paymentsHistory.filter(p => normalizeText(p.participante).includes(normalizeText(user.nome)));
             const memberLoans = loansHistory.filter(l => normalizeText(l.participante).includes(normalizeText(user.nome)));
+            const globalRow = groupOverviewMembersCache.find(m => normalizeText(m.nome).includes(normalizeText(user.nome)));
 
-            const totalDeposited = memberPayments.reduce((s, p) => s + (Number(p.valor) || 0), 0);
-            const parcelasPagas = memberPayments.length;
-            const totalLoanBonus = memberLoans.reduce((s, l) => s + ((Number(l.valor) || 0) * 0.15), 0);
+            const totalDeposited = memberPayments.reduce((s, p) => s + (Number(p.valor) || 0), 0) || (globalRow ? globalRow.depMensal : 0);
+            const parcelasPagas = memberPayments.length || (totalDeposited > 0 ? 1 : 0);
+            const totalLoanBonus = memberLoans.reduce((s, l) => s + ((Number(l.valor) || 0) * 0.15), 0) || (globalRow ? globalRow.juros : 0);
+            const transferVal = (globalRow && globalRow.transferencia > 0) ? globalRow.transferencia : totalDeposited;
             const totalGanho = totalDeposited + totalLoanBonus;
 
             document.getElementById('kpiTotalDeposited').innerText = totalGanho.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -1454,7 +1527,7 @@
             `;
             document.getElementById('tableBodyTop').innerHTML = `
                 <tr>
-                    <td><strong>${totalDeposited.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong></td>
+                    <td><strong>${transferVal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong></td>
                     <td>${totalDeposited.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
                     <td>${parcelasPagas}</td>
                     <td>${totalLoanBonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
@@ -1483,10 +1556,10 @@
             } else {
                 tips.push(`<strong>Parabéns pela disciplina!</strong> Você já acumulou ${totalDeposited.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} em depósitos.`);
             }
-            if (memberLoans.length === 0) {
+            if (memberLoans.length === 0 && totalLoanBonus <= 0) {
                 tips.push('<strong>Oportunidade de lucro:</strong> você ainda não fez nenhum empréstimo este ano. Que tal simular um valor acima? Metade dos 30% de juros (15%) volta como bônus direto pro seu caixinha!');
             } else {
-                tips.push(`<strong>Excelente movimentação:</strong> você já tem ${memberLoans.length} empréstimo(s) registrado(s) e está gerando bônus de ${totalLoanBonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} para o seu caixinha.`);
+                tips.push(`<strong>Excelente movimentação:</strong> você já tem ${memberLoans.length || 1} empréstimo(s) ativo(s) e está gerando bônus de ${totalLoanBonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} para o seu caixinha.`);
             }
             tips.push('<strong>Use o Simulador acima</strong> para planejar seus próximos ganhos até Outubro/Novembro de 2027.');
             document.getElementById('personalizedTipsList').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
