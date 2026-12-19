@@ -1697,7 +1697,8 @@
             const prev = sel.value;
             const participantes = getParticipants();
 
-            let html = participantes
+            let html = `<option value="" disabled selected>Selecione seu usuário...</option>`;
+            html += participantes
                 .map(p => `<option value="${p.id}">${p.nome}</option>`)
                 .join('');
             html += `<option value="joabe">Joabe (Administrador)</option>`;
@@ -1705,8 +1706,8 @@
 
             if (prev && Array.from(sel.options).some(o => o.value === prev)) {
                 sel.value = prev;
-            } else if (participantes.some(p => p.id === 'inaiara')) {
-                sel.value = 'inaiara';
+            } else {
+                sel.value = '';
             }
         }
 
@@ -1930,6 +1931,11 @@
                 if (navButtons[key]) navButtons[key].classList.remove('active');
                 if (mobButtons[key]) mobButtons[key].classList.remove('active');
             });
+
+            if (tab !== 'dashboard' && !isAdminSession) tab = 'dashboard';
+            if (sections[tab]) sections[tab].style.display = 'block';
+            if (navButtons[tab]) navButtons[tab].classList.add('active');
+            if (mobButtons[tab]) mobButtons[tab].classList.add('active');
 
             if (tab === 'users') {
                 renderAdminUsersTable();
