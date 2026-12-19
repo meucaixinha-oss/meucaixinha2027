@@ -972,6 +972,9 @@
                                         <th>MEMBRO</th>
                                         <th>NOME DO INDICADO</th>
                                         <th>EMPRESTIMO SEM MULTA</th>
+                                        <th>DEV com 30%</th>
+                                        <th>Multa de 20%</th>
+                                        <th>SOMA COM MULTA</th>
                                         <th>Data Vencimento</th>
                                         <th>Status</th>
                                         <th>Ações</th>
@@ -1141,6 +1144,7 @@
         const LS_SCRIPT_URL = 'caixinha_2027_script_url_v2';
         const LS_PAID_1100 = 'caixinha_2027_paid_1100_v1';
         const LS_PAID_TRANSFER = 'caixinha_2027_paid_transfer_v1';
+        const LS_LOAN_PAID = 'caixinha_2027_loan_paid_v1';
         const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwgBHIdt7EYgSsjDM207s11C2wE5G2zQ7zHevRXporofx0eKe7N8oSr8sezCXbxWDzvpw/exec';
 
         function normalizeText(str) {
@@ -1181,6 +1185,8 @@
         try { paid1100Map = JSON.parse(localStorage.getItem(LS_PAID_1100) || '{}') || {}; } catch (e) { paid1100Map = {}; }
         let paidTransferMap = {};
         try { paidTransferMap = JSON.parse(localStorage.getItem(LS_PAID_TRANSFER) || '{}') || {}; } catch (e) { paidTransferMap = {}; }
+        let paidLoansMap = {};
+        try { paidLoansMap = JSON.parse(localStorage.getItem(LS_LOAN_PAID) || '{}') || {}; } catch (e) { paidLoansMap = {}; }
         let revealedPasswordsMap = {};
         async function togglePaid1100(nome) {
             const key = normalizeText(nome);
@@ -2024,139 +2030,141 @@
             if (res.ok) showToast(`Pagamento de ${participante} (${mes}) enviado para a planilha!`);
         }
 
-        function editarPagamento(id) {
-            const item = paymentsHistory.find(p => String(p.id) === String(id));
-            if (!item) return;
-            editingPaymentId = item.id;
-            document.getElementById('editPayMonth').value = item.mes;
-            document.getElementById('editPayMember').value = item.participante;
-            document.getElementById('editPayType').value = item.tipoPagamento;
-            document.getElementById('editPayAmount').value = item.valor;
-            document.getElementById('modalEditPayment').style.display = 'flex';
-        }
-
-        async function confirmEditPayment() {
-            const mes = document.getElementById('editPayMonth').value;
-            const participante = document.getElementById('editPayMember').value.trim();
-            const tipoPagamento = document.getElementById('editPayType').value;
-            const valor = parseFloat(document.getElementById('editPayAmount').value) || 0;
-            if (!participante) { showToast('Informe o nome do membro.'); return; }
-
-            const res = await sendToAppsScript({
-                tipo: 'pagamento',
-                gid: GID_PAYMENTS,
-                mes,
-                participante,
-                tipoPagamento,
-                valor
-            });
-
-            const idx = paymentsHistory.findIndex(p => String(p.id) === String(editingPaymentId));
-            if (idx !== -1) {
-                paymentsHistory[idx] = { ...paymentsHistory[idx], mes, participante, tipoPagamento, valor, ok: res.ok };
+        function parsePtBrDate(dateStr) {
+            if (!dateStr) return null;
+            const s = String(dateStr).trim().toLowerCase();
+            // Formato YYYY-MM-DD
+            if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+                const [y, m, d] = s.slice(0, 10).split('-').map(Number);
+                return new Date(y, m - 1, d);
             }
-            editingPaymentId = null;
-            closeModal('modalEditPayment');
-            renderPaymentsHistory();
-            showToast(`Pagamento de ${participante} (${mes}) atualizado na planilha!`);
+            // Formato DD/MM/YYYY
+            if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(s)) {
+                const [d, m, y] = s.split('/').map(Number);
+                return new Date(y, m - 1, d);
+            }
+            // Formato "21 de jan. de 2027"
+            const mesesMap = { jan: 0, fev: 1, mar: 2, abr: 3, mai: 4, jun: 5, jul: 6, ago: 7, set: 8, out: 9, nov: 10, dez: 11 };
+            const match = s.match(/(\d{1,2})\s+de\s+([a-z]{3})[a-z.]*\s+de\s+(\d{4})/);
+            if (match) {
+                const d = Number(match[1]);
+                const m = mesesMap[match[2]] ?? 0;
+                const y = Number(match[3]);
+                return new Date(y, m, d);
+            }
+            return null;
         }
 
-        async function excluirPagamento(id) {
-            const item = paymentsHistory.find(p => String(p.id) === String(id));
+        function getLoanKey(item) {
+            return `${normalizeText(item.mes)}|${normalizeText(item.participante)}|${Number(item.valor) || 0}|${normalizeText(item.vencimento)}`;
+        }
+
+        function getLoanStatusInfo(item) {
+            const key = getLoanKey(item);
+            if (item.pago === true || paidLoansMap[key] === true) {
+                return { code: 'ok', label: '✅ OK (Pago)', badgeClass: 'custom' };
+            }
+            const due = parsePtBrDate(item.vencimento);
+            if (due) {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                due.setHours(0, 0, 0, 0);
+                if (today > due) {
+                    return { code: 'vencido', label: '🔴 Vencido', badgeClass: 'overdue' };
+                }
+            }
+            return { code: 'pending', label: '⏳ Pendente', badgeClass: 'pending' };
+        }
+
+        async function toggleLoanPaid(id) {
+            const item = loansHistory.find(l => String(l.id) === String(id));
             if (!item) return;
+            const key = getLoanKey(item);
+            const newPaid = !(item.pago === true || paidLoansMap[key] === true);
+            paidLoansMap[key] = newPaid;
+            item.pago = newPaid;
+            localStorage.setItem(LS_LOAN_PAID, JSON.stringify(paidLoansMap));
+            renderLoansHistory();
+
+            const dev30 = (Number(item.valor) || 0) * 1.30;
+            const statusInfo = getLoanStatusInfo(item);
+            const multa20 = statusInfo.code === 'vencido' ? dev30 * 0.20 : 0;
+            const totalPago = newPaid ? (dev30 + multa20) : 0;
+
             await sendToAppsScript({
-                tipo: 'excluir_pagamento',
-                gid: GID_PAYMENTS,
+                tipo: 'status_emprestimo',
+                gid: GID_LOANS,
                 mes: item.mes,
                 participante: item.participante,
-                tipoPagamento: item.tipoPagamento
+                indicado: item.indicado,
+                valor: Number(item.valor) || 0,
+                vencimento: item.vencimento,
+                pago: newPaid,
+                valorPago: totalPago
             });
-            paymentsHistory = paymentsHistory.filter(p => String(p.id) !== String(id));
-            renderPaymentsHistory();
-            showToast(`Pagamento de ${item.participante} (${item.mes}) excluído.`);
+            showToast(`${item.participante}: Empréstimo marcado como ${newPaid ? 'OK / PAGO ✅ (enviado à planilha)' : 'PENDENTE ⏳'}.`);
         }
 
-        function clearPaymentFilters() {
-            document.getElementById('filterPayMonth').value = 'all';
-            document.getElementById('filterPayMember').value = 'all';
-            document.getElementById('filterPayType').value = 'all';
-            document.getElementById('filterPayStatus').value = 'all';
-            renderPaymentsHistory();
-        }
-
-        function applyPaymentFilters() {
-            const count = renderPaymentsHistory();
-            showToast(`Filtro aplicado: ${count} pagamento(s) encontrado(s).`);
-        }
-
-        function renderPaymentsHistory() {
-            const tbody = document.getElementById('paymentsLogBody');
+        function renderLoansHistory() {
+            const tbody = document.getElementById('loansLogBody');
             if (!tbody) return 0;
-            const fMonth = document.getElementById('filterPayMonth')?.value || 'all';
-            const fMember = document.getElementById('filterPayMember')?.value || 'all';
-            const fType = document.getElementById('filterPayType')?.value || 'all';
-            const fStatus = document.getElementById('filterPayStatus')?.value || 'all';
+            const fMonth = document.getElementById('filterLoanMonth')?.value || 'all';
+            const fMember = document.getElementById('filterLoanMember')?.value || 'all';
+            const fSearch = (document.getElementById('filterLoanSearch')?.value || '').trim().toLowerCase();
+            const fStatus = document.getElementById('filterLoanStatus')?.value || 'all';
 
             const normMonth = normalizeText(fMonth);
             const normMember = normalizeText(fMember);
 
-            // Monta a lista completa: quem já pagou + todos os membros pendentes do mês filtrado
-            const baseList = [];
-            const matchedPayments = paymentsHistory.filter(item => {
+            const filtered = loansHistory.filter(item => {
                 if (fMonth !== 'all' && normalizeText(item.mes) !== normMonth) return false;
                 if (fMember !== 'all' && !normalizeText(item.participante).includes(normMember)) return false;
-                if (fType !== 'all' && item.tipoPagamento !== fType) return false;
+                if (fSearch && !String(item.indicado || '').toLowerCase().includes(fSearch)) return false;
+                const st = getLoanStatusInfo(item);
+                if (fStatus === 'ok' && st.code !== 'ok') return false;
+                if (fStatus === 'pending' && st.code !== 'pending') return false;
+                if (fStatus === 'vencido' && st.code !== 'vencido') return false;
                 return true;
             });
-            matchedPayments.forEach(p => baseList.push(p));
 
-            // Adiciona como Pendente quem ainda não tem pagamento no mês filtrado
-            if (fMonth !== 'all') {
-                usersList.forEach(u => {
-                    if (fMember !== 'all' && !normalizeText(u.nome).includes(normMember)) return;
-                    const alreadyHas = matchedPayments.some(p => normalizeText(p.participante).includes(normalizeText(u.nome)));
-                    if (!alreadyHas) {
-                        baseList.push({
-                            id: null,
-                            mes: fMonth,
-                            participante: u.nome,
-                            tipoPagamento: 'em_dia',
-                            valor: 0,
-                            ok: false,
-                            isPlaceholder: true
-                        });
-                    }
-                });
-            }
-
-            const filtered = baseList.filter(item => {
-                if (fStatus === 'ok' && !item.ok) return false;
-                if (fStatus === 'pending' && item.ok) return false;
-                return true;
-            });
+            const totalLoaned = filtered.reduce((s, i) => s + (Number(i.valor) || 0), 0);
+            document.getElementById('loanKpiCount').innerText = filtered.length;
+            document.getElementById('loanKpiTotal').innerText = totalLoaned.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('loanKpiReturn').innerText = (totalLoaned * 1.30).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('loanKpiBonus').innerText = (totalLoaned * 0.15).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
             if (filtered.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b; padding:24px;">Nenhum pagamento encontrado para os filtros selecionados.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#64748b; padding:24px;">Nenhum empréstimo encontrado para os filtros selecionados.</td></tr>';
                 return 0;
             }
-            tbody.innerHTML = filtered.map(item => `
-                <tr>
-                    <td>${item.mes}</td>
-                    <td><strong>${item.participante}</strong></td>
-                    <td>${item.isPlaceholder ? '--' : (item.tipoPagamento === 'atraso' ? 'Em atraso' : 'Em dia')}</td>
-                    <td>${item.isPlaceholder ? 'R$ 0,00' : (Number(item.valor) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
-                    <td><span class="status-badge ${item.ok ? 'custom' : 'pending'}">${item.ok ? '✅ OK' : '⏳ Pendente'}</span></td>
-                    <td>
-                        ${item.isPlaceholder
-                            ? `<button type="button" class="btn-sm-primary" onclick="quickLaunchPayment('${item.mes}', '${item.participante.replace(/'/g, "\\'")}')">Lançar</button>`
-                            : `<div class="actions-group">
-                                <button type="button" class="btn-sm-outline" onclick="editarPagamento('${item.id}')">Editar</button>
-                                <button type="button" class="btn-sm-danger" onclick="excluirPagamento('${item.id}')">Excluir</button>
-                               </div>`
-                        }
-                    </td>
-                </tr>
-            `).join('');
+            const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            tbody.innerHTML = filtered.map(item => {
+                const base = Number(item.valor) || 0;
+                const dev30 = base * 1.30;
+                const multa20 = dev30 * 0.20;
+                const somaComMulta = dev30 + multa20;
+                const st = getLoanStatusInfo(item);
+                const badgeStyle = st.code === 'vencido' ? 'background:#fee2e2; color:#b91c1c;' : '';
+                return `
+                    <tr>
+                        <td>${item.mes}</td>
+                        <td><strong>${item.participante}</strong></td>
+                        <td>${item.indicado || '********'}</td>
+                        <td>${fmt(base)}</td>
+                        <td>${fmt(dev30)}</td>
+                        <td style="color:#d97706;">${fmt(multa20)}</td>
+                        <td style="color:#dc2626; font-weight:700;">${fmt(somaComMulta)}</td>
+                        <td>${item.vencimento || '--'}</td>
+                        <td><span class="status-badge ${st.badgeClass}" style="${badgeStyle}">${st.label}</span></td>
+                        <td>
+                            <div class="actions-group">
+                                <button type="button" class="btn-sm-outline" style="${st.code === 'ok' ? 'background:#dcfce7; border-color:#86efac; color:#166534;' : ''}" onclick="toggleLoanPaid('${item.id}')">${st.code === 'ok' ? 'Desfazer OK' : '✅ OK'}</button>
+                                <button type="button" class="btn-sm-outline" onclick="editarEmprestimo('${item.id}')">Editar</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
             return filtered.length;
         }
 
