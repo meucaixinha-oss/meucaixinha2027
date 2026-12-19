@@ -2030,6 +2030,142 @@
             if (res.ok) showToast(`Pagamento de ${participante} (${mes}) enviado para a planilha!`);
         }
 
+        function applyPaymentFilters() {
+            const count = renderPaymentsHistory();
+            showToast(`Filtro aplicado: ${count} registro(s) exibido(s).`);
+        }
+
+        function clearPaymentFilters() {
+            document.getElementById('filterPayMonth').value = 'all';
+            document.getElementById('filterPayMember').value = 'all';
+            document.getElementById('filterPayType').value = 'all';
+            document.getElementById('filterPayStatus').value = 'all';
+            renderPaymentsHistory();
+        }
+
+        function renderPaymentsHistory() {
+            const tbody = document.getElementById('paymentsLogBody');
+            if (!tbody) return 0;
+            const fMonth = document.getElementById('filterPayMonth')?.value || 'all';
+            const fMember = document.getElementById('filterPayMember')?.value || 'all';
+            const fType = document.getElementById('filterPayType')?.value || 'all';
+            const fStatus = document.getElementById('filterPayStatus')?.value || 'all';
+
+            const normMonth = normalizeText(fMonth);
+            const normMember = normalizeText(fMember);
+
+            let rows = [];
+            if (fMonth !== 'all') {
+                // Lista TODOS os membros para o mês filtrado (quem não pagou aparece como Pendente)
+                usersList.forEach(u => {
+                    const match = paymentsHistory.filter(p =>
+                        normalizeText(p.mes) === normMonth &&
+                        normalizeText(p.participante).includes(normalizeText(u.nome))
+                    );
+                    if (match.length > 0) {
+                        match.forEach(m => rows.push(m));
+                    } else {
+                        rows.push({
+                            id: `pend-${normMonth}-${u.id}`,
+                            mes: fMonth,
+                            participante: u.nome,
+                            tipoPagamento: 'em_dia',
+                            valor: 0,
+                            ok: false,
+                            isPendingPlaceholder: true
+                        });
+                    }
+                });
+            } else {
+                rows = [...paymentsHistory];
+            }
+
+            const filtered = rows.filter(item => {
+                if (fMember !== 'all' && !normalizeText(item.participante).includes(normMember)) return false;
+                if (fType !== 'all' && item.tipoPagamento !== fType) return false;
+                if (fStatus === 'ok' && !item.ok) return false;
+                if (fStatus === 'pending' && item.ok) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b; padding:24px;">Nenhum pagamento encontrado para os filtros selecionados.</td></tr>';
+                return 0;
+            }
+
+            const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            tbody.innerHTML = filtered.map(item => `
+                <tr>
+                    <td>${item.mes}</td>
+                    <td><strong>${item.participante}</strong></td>
+                    <td>${item.tipoPagamento === 'atraso' ? 'Em atraso' : 'Em dia'}</td>
+                    <td>${item.isPendingPlaceholder ? 'R$ 0,00' : fmt(item.valor)}</td>
+                    <td><span class="status-badge ${item.ok ? 'custom' : 'pending'}">${item.ok ? '✅ OK' : '⏳ Pendente'}</span></td>
+                    <td>
+                        <div class="actions-group">
+                            ${item.isPendingPlaceholder
+                                ? `<button type="button" class="btn-sm-primary" onclick="quickLaunchPayment('${item.mes}', '${item.participante.replace(/'/g, "\\'")}')">Lançar</button>`
+                                : `<button type="button" class="btn-sm-outline" onclick="editarPagamento('${item.id}')">Editar</button>
+                                   <button type="button" class="btn-sm-danger" onclick="excluirPagamento('${item.id}')">Excluir</button>`
+                            }
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            return filtered.length;
+        }
+
+        function editarPagamento(id) {
+            const item = paymentsHistory.find(p => String(p.id) === String(id));
+            if (!item) return;
+            editingPaymentId = item.id;
+            document.getElementById('editPayMonth').value = item.mes;
+            document.getElementById('editPayMember').value = item.participante;
+            document.getElementById('editPayType').value = item.tipoPagamento || 'em_dia';
+            document.getElementById('editPayAmount').value = item.valor;
+            document.getElementById('modalEditPayment').style.display = 'flex';
+        }
+
+        async function confirmEditPayment() {
+            const mes = document.getElementById('editPayMonth').value;
+            const participante = document.getElementById('editPayMember').value.trim();
+            const tipoPagamento = document.getElementById('editPayType').value;
+            const valor = parseFloat(document.getElementById('editPayAmount').value) || 0;
+
+            const res = await sendToAppsScript({
+                tipo: 'pagamento',
+                gid: GID_PAYMENTS,
+                mes,
+                participante,
+                tipoPagamento,
+                valor
+            });
+
+            const idx = paymentsHistory.findIndex(p => String(p.id) === String(editingPaymentId));
+            if (idx !== -1) {
+                paymentsHistory[idx] = { ...paymentsHistory[idx], mes, participante, tipoPagamento, valor, ok: res.ok };
+            }
+            editingPaymentId = null;
+            closeModal('modalEditPayment');
+            renderPaymentsHistory();
+            showToast(`Pagamento de ${participante} (${mes}) atualizado na planilha!`);
+        }
+
+        async function excluirPagamento(id) {
+            const item = paymentsHistory.find(p => String(p.id) === String(id));
+            if (!item) return;
+            await sendToAppsScript({
+                tipo: 'excluir_pagamento',
+                gid: GID_PAYMENTS,
+                mes: item.mes,
+                participante: item.participante,
+                tipoPagamento: item.tipoPagamento
+            });
+            paymentsHistory = paymentsHistory.filter(p => String(p.id) !== String(id));
+            renderPaymentsHistory();
+            showToast(`Pagamento de ${item.participante} (${item.mes}) removido.`);
+        }
+
         function parsePtBrDate(dateStr) {
             if (!dateStr) return null;
             const s = String(dateStr).trim().toLowerCase();
@@ -2273,50 +2409,6 @@
         function applyLoanFilters() {
             const count = renderLoansHistory();
             showToast(`Filtro aplicado: ${count} empréstimo(s) encontrado(s).`);
-        }
-
-        function renderLoansHistory() {
-            const tbody = document.getElementById('loansLogBody');
-            if (!tbody) return 0;
-            const fMonth = document.getElementById('filterLoanMonth')?.value || 'all';
-            const fMember = document.getElementById('filterLoanMember')?.value || 'all';
-            const fSearch = (document.getElementById('filterLoanSearch')?.value || '').trim().toLowerCase();
-            const fStatus = document.getElementById('filterLoanStatus')?.value || 'all';
-
-            const normMonth = normalizeText(fMonth);
-            const normMember = normalizeText(fMember);
-
-            const filtered = loansHistory.filter(item => {
-                if (fMonth !== 'all' && normalizeText(item.mes) !== normMonth) return false;
-                if (fMember !== 'all' && !normalizeText(item.participante).includes(normMember)) return false;
-                if (fSearch && !String(item.indicado || '').toLowerCase().includes(fSearch)) return false;
-                if (fStatus === 'ok' && !item.ok) return false;
-                if (fStatus === 'pending' && item.ok) return false;
-                return true;
-            });
-
-            const totalLoaned = filtered.reduce((s, i) => s + (Number(i.valor) || 0), 0);
-            document.getElementById('loanKpiCount').innerText = filtered.length;
-            document.getElementById('loanKpiTotal').innerText = totalLoaned.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            document.getElementById('loanKpiReturn').innerText = (totalLoaned * 1.30).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            document.getElementById('loanKpiBonus').innerText = (totalLoaned * 0.15).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b; padding:24px;">Nenhum empréstimo encontrado para os filtros selecionados.</td></tr>';
-                return 0;
-            }
-            tbody.innerHTML = filtered.map(item => `
-                <tr>
-                    <td>${item.mes}</td>
-                    <td><strong>${item.participante}</strong></td>
-                    <td>${item.indicado || '********'}</td>
-                    <td>${(Number(item.valor) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
-                    <td>${item.vencimento || '--'}</td>
-                    <td><span class="status-badge ${item.ok ? 'custom' : 'pending'}">${item.ok ? '✅ OK' : '⏳ Pendente'}</span></td>
-                    <td><button type="button" class="btn-sm-outline" onclick="editarEmprestimo('${item.id}')">Editar</button></td>
-                </tr>
-            `).join('');
-            return filtered.length;
         }
 
         function editarEmprestimo(id) {
