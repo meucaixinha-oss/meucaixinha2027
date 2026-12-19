@@ -1232,14 +1232,6 @@
             renderAdminUsersTable();
         }
 
-        function togglePaid1100(nome) {
-            const key = normalizeText(nome);
-            paid1100Map[key] = !paid1100Map[key];
-            localStorage.setItem(LS_PAID_1100, JSON.stringify(paid1100Map));
-            renderGroupOverviewTable();
-            showToast(`${nome}: R$ 1.100 marcado como ${paid1100Map[key] ? 'PAGO ✅' : 'FALTA PAGAR ⏳'}.`);
-        }
-
         function clearGroupFilters() {
             document.getElementById('filterGrpMember').value = '';
             document.getElementById('filterGrpStatus').value = 'all';
@@ -1581,7 +1573,8 @@
                 </tr>
             `;
             document.getElementById('tableBodyBottom').innerHTML = `
-                <tr><td><strong>PAGAMENTO ANTECIPADO - R$1.100</strong></td><td>R$ 0,00</td><td>R$ 0,00</td></tr>
+                <tr><td><strong>PAGAMENTO ANTECIPADO - R$1.100</strong></td><td>R$ 0,00</td><td>${paid1100Map[normalizeText(user.nome)] ? '<strong>R$ 1.100,00 (✅ Pago)</strong>' : 'R$ 0,00 (⏳ Falta Pagar)'}</td></tr>
+                <tr><td><strong>STATUS DA TRANSFERÊNCIA</strong></td><td>R$ 0,00</td><td>${paidTransferMap[normalizeText(user.nome)] ? `<strong>${transferVal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} (✅ Paga)</strong>` : `${transferVal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} (⏳ Pendente)`}</td></tr>
                 <tr><td><strong>PAGAMENTO FINAL DE DEPOSITO NOVEMBRO</strong></td><td>R$ 0,00</td><td>${totalDeposited.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>
                 <tr><td><strong>VALOR GANHO DE MULTA POR MEMBRO</strong></td><td>R$ 0,00</td><td>R$ 0,00</td></tr>
                 <tr><td><strong>VALOR GANHO DE EMPRESTIMO</strong></td><td>R$ 0,00</td><td>${totalLoanBonus.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>
