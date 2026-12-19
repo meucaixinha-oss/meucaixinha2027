@@ -442,9 +442,15 @@
                             <label for="adminParticipantSelect">Ver painel de:</label>
                             <select id="adminParticipantSelect" onchange="carregarDashboard(this.value)"></select>
                         </div>
+                        <button type="button" class="btn-sm-outline" onclick="toggleSelfPasswordVisibility()" title="Ver minha senha">👁️ Minha Senha</button>
                         <button type="button" class="btn-sm-outline" onclick="exportTableToExcel('tableBottomExport', 'meu-caixinha-participante')">📊 Excel</button>
                         <button type="button" class="btn-sm-outline" onclick="exportSectionToPDF('Relatório Individual - Meu Caixinha 2027', 'tableBottomExport')">📄 PDF</button>
                     </div>
+                </div>
+                <div id="selfPasswordBanner" style="display:none; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px 14px; margin-bottom:16px; font-size:13px; color:#1e3a8a; align-items:center; justify-content:space-between;">
+                    <span>🔑 Sua senha atual: <strong id="selfPasswordValue">••••••••</strong></span>
+                    <button type="button" class="btn-sm-outline" onclick="document.getElementById('selfPasswordBanner').style.display='none'">Ocultar</button>
+                </div>
                 </div>
 
                 <div id="dashboardLoader" class="loader-box" style="display:none;">
@@ -590,6 +596,30 @@
                     </div>
                 </div>
 
+                <!-- KPIs principais do projeto inteiro (Visão Global) -->
+                <div class="kpi-grid-section">
+                    <div class="kpi-card blue-top">
+                        <span class="kpi-label">Total Geral do Caixinha</span>
+                        <div class="kpi-value blue" id="grpKpiTotalGeral">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-card green-top">
+                        <span class="kpi-label">Total Emprestado no Projeto</span>
+                        <div class="kpi-value green" id="grpKpiEmprestado">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-card" style="border-top:4px solid #dc2626;">
+                        <span class="kpi-label">Empréstimo Fora do Caixa</span>
+                        <div class="kpi-value" style="color:#dc2626;" id="grpKpiForaCaixa">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-card" style="border-top:4px solid #eab308;">
+                        <span class="kpi-label">Total de Multa 20%</span>
+                        <div class="kpi-value" style="color:#ca8a04;" id="grpKpiMulta">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-card" style="border-top:4px solid #16a34a;">
+                        <span class="kpi-label">Falta Pagar R$ 1.100 Antecip.</span>
+                        <div class="kpi-value" style="color:#15803d;" id="grpKpiFalta1100">R$ 0,00</div>
+                    </div>
+                </div>
+
                 <div class="kpi-grid-section">
                     <div class="kpi-card blue-top">
                         <span class="kpi-label">Total de Membros</span>
@@ -606,6 +636,36 @@
                     <div class="kpi-card" style="border-top:4px solid #6366f1;">
                         <span class="kpi-label">Saúde do Grupo</span>
                         <div class="kpi-value" style="color:#4f46e5;" id="grpKpiHealth">0%</div>
+                    </div>
+                </div>
+
+                <!-- Filtros da Visão Geral do Grupo -->
+                <div class="admin-create-card" style="padding:18px 20px;">
+                    <div class="filter-bar-aligned" style="grid-template-columns: repeat(3, minmax(150px, 1fr)) auto;">
+                        <div class="form-group" style="margin:0;">
+                            <label for="filterGrpMember">Membro</label>
+                            <input type="text" id="filterGrpMember" class="form-input" placeholder="Buscar membro...">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label for="filterGrpStatus">Status</label>
+                            <select id="filterGrpStatus" class="form-select">
+                                <option value="all">Todos</option>
+                                <option value="ativo">Ativo / OK</option>
+                                <option value="pendente">Pendente</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label for="filterGrp1100">R$ 1.100 Antecipado</label>
+                            <select id="filterGrp1100" class="form-select">
+                                <option value="all">Todos</option>
+                                <option value="pago">Pago</option>
+                                <option value="pendente">Falta Pagar</option>
+                            </select>
+                        </div>
+                        <div class="filter-actions-aligned">
+                            <button type="button" class="btn-sm-primary" style="height:40px; padding:0 18px;" onclick="renderGroupOverviewTable()">OK</button>
+                            <button type="button" class="btn-sm-outline" style="height:40px; padding:0 14px;" onclick="clearGroupFilters()">Limpar</button>
+                        </div>
                     </div>
                 </div>
 
@@ -921,107 +981,9 @@
                 </div>
             </section>
 
-            <!-- SEÇÃO E: LANÇAR EMPRÉSTIMOS (gid=2046538494) -->
-            <section id="sectionLoans" style="display:none;">
-                <div class="header-row">
-                    <div class="header-actions">
-                        <h1>Lançar Empréstimos</h1>
-                        <div class="last-update-text" id="loansUpdateTime">Os empréstimos registrados são enviados para as colunas A–E da planilha (gid=2046538494) preservando suas fórmulas</div>
-                    </div>
-                    <div class="actions-group">
-                        <button type="button" class="btn-sm-outline" onclick="exportTableToExcel('loansTableExport', 'emprestimos-caixinha-2027')">📊 Excel</button>
-                        <button type="button" class="btn-sm-outline" onclick="exportSectionToPDF('Empréstimos - Meu Caixinha 2027', 'loansTableExport')">📄 PDF</button>
-                        <button type="button" class="btn-sm-primary" onclick="loadLoansFromSheet()">🔄 Atualizar da Planilha</button>
-                    </div>
-                </div>
+        </main>
+    </div>
 
-                <!-- Métricas de Empréstimos -->
-                <div class="kpi-grid-section">
-                    <div class="kpi-card blue-top">
-                        <span class="kpi-label">Total de Empréstimos</span>
-                        <div class="kpi-value blue" id="loanKpiCount">0</div>
-                    </div>
-                    <div class="kpi-card green-top">
-                        <span class="kpi-label">Total Emprestado</span>
-                        <div class="kpi-value green" id="loanKpiTotal">R$ 0,00</div>
-                    </div>
-                    <div class="kpi-card" style="border-top:4px solid #f59e0b;">
-                        <span class="kpi-label">Retorno c/ Juros (+30%)</span>
-                        <div class="kpi-value" style="color:#d97706;" id="loanKpiReturn">R$ 0,00</div>
-                    </div>
-                    <div class="kpi-card" style="border-top:4px solid #6366f1;">
-                        <span class="kpi-label">Bônus aos Membros (15%)</span>
-                        <div class="kpi-value" style="color:#4f46e5;" id="loanKpiBonus">R$ 0,00</div>
-                    </div>
-                </div>
-
-                <div class="admin-create-card">
-                    <h3>🤝 Novo Empréstimo</h3>
-                    <p class="sub">Preencha os campos na mesma ordem da sua planilha. As colunas de juros (+30%) e bônus (15%) são calculadas automaticamente pela planilha.</p>
-                    <form class="create-form-grid" onsubmit="handleSubmitLoan(event)">
-                        <div class="form-group">
-                            <label for="loanMonth">Mês (Col. A)</label>
-                            <select id="loanMonth" class="form-select">
-                                <option value="Dezembro/2026">Dezembro/2026</option>
-                                <option value="Janeiro/2027" selected>Janeiro/2027</option>
-                                <option value="Fevereiro/2027">Fevereiro/2027</option>
-                                <option value="Março/2027">Março/2027</option>
-                                <option value="Abril/2027">Abril/2027</option>
-                                <option value="Maio/2027">Maio/2027</option>
-                                <option value="Junho/2027">Junho/2027</option>
-                                <option value="Julho/2027">Julho/2027</option>
-                                <option value="Agosto/2027">Agosto/2027</option>
-                                <option value="Setembro/2027">Setembro/2027</option>
-                                <option value="Outubro/2027">Outubro/2027</option>
-                                <option value="Novembro/2027">Novembro/2027</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="loanParticipant">Membro (Col. B)</label>
-                            <select id="loanParticipant" class="form-select"></select>
-                        </div>
-                        <div class="form-group">
-                            <label for="loanIndicado">Indicado (Col. C)</label>
-                            <input type="text" id="loanIndicado" class="form-input" placeholder="********">
-                        </div>
-                        <div class="form-group">
-                            <label for="loanAmount">Valor (Col. D)</label>
-                            <input type="number" step="0.01" id="loanAmount" class="form-input" placeholder="Ex: 500" oninput="previewLoanCalc()" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="loanVencimento">Vencimento (Col. E)</label>
-                            <input type="date" id="loanVencimento" class="form-input" required>
-                        </div>
-                        <div>
-                            <button type="submit" class="btn-primary" style="margin-top:0;">Lançar Empréstimo</button>
-                        </div>
-                    </form>
-                    <div id="loanCalcPreview" style="margin-top:10px; font-size:12px; color:#2563eb; font-weight:600;"></div>
-                </div>
-
-                <!-- Filtros Empréstimos com botão OK alinhado -->
-                <div class="admin-create-card" style="padding:18px 20px;">
-                    <div class="filter-bar-aligned">
-                        <div class="form-group" style="margin:0;">
-                            <label for="filterLoanMonth">Filtrar por Mês</label>
-                            <select id="filterLoanMonth" class="form-select">
-                                <option value="all">Todos os Meses</option>
-                                <option value="Dezembro/2026">Dezembro/2026</option>
-                                <option value="Janeiro/2027">Janeiro/2027</option>
-                                <option value="Fevereiro/2027">Fevereiro/2027</option>
-                                <option value="Março/2027">Março/2027</option>
-                                <option value="Abril/2027">Abril/2027</option>
-                                <option value="Maio/2027">Maio/2027</option>
-                                <option value="Junho/2027">Junho/2027</option>
-                                <option value="Julho/2027">Julho/2027</option>
-                                <option value="Agosto/2027">Agosto/2027</option>
-                                <option value="Setembro/2027">Setembro/2027</option>
-                                <option value="Outubro/2027">Outubro/2027</option>
-                                <option value="Novembro/2027">Novembro/2027</option>
-                            </select>
-                        </div>
-                        <div class="form-group" style="margin:0;">
-                            <label for="filterLoanMember">Filtrar por Membro</label>
     <!-- MODAL: EDITAR PAGAMENTO -->
     <div id="modalEditPayment" class="modal-backdrop">
         <div class="modal-card">
@@ -1125,7 +1087,7 @@
         const LS_USERS = 'caixinha_2027_users_v2';
         const LS_PASSWORDS = 'caixinha_2027_passwords_v2';
         const LS_SCRIPT_URL = 'caixinha_2027_script_url_v2';
-
+        const LS_PAID_1100 = 'caixinha_2027_paid_1100_v1';
         const DEFAULT_USERS = [
             { id: 'inaiara', nome: 'Inaiara', preposicao: 'da', gid: '1223202634', isAdmin: false },
             { id: 'claudia', nome: 'Claudia', preposicao: 'da', gid: '1223202634', isAdmin: false },
@@ -1150,15 +1112,56 @@
         let editTargetUserId = null;
         let groupBarChartInstance = null;
         let groupDoughnutChartInstance = null;
+        let groupOverviewMembersCache = [];
+        let groupGlobalSummary = { totalGeral: 0, emprestado: 0, foraCaixa: 0, multa: 0, falta1100: 0 };
+        let paid1100Map = {};
+        try { paid1100Map = JSON.parse(localStorage.getItem(LS_PAID_1100) || '{}') || {}; } catch (e) { paid1100Map = {}; }
+        let revealedPasswordsMap = {};
 
-        // Utilitários
-        function normalizeText(val) {
-            if (!val) return '';
-            return String(val)
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .trim()
-                .toLowerCase();
+        function toggleSelfPasswordVisibility() {
+            if (!currentUser) return;
+            const banner = document.getElementById('selfPasswordBanner');
+            const valEl = document.getElementById('selfPasswordValue');
+            if (!banner || !valEl) return;
+            const isHidden = banner.style.display === 'none' || !banner.style.display;
+            if (isHidden) {
+                const rec = passwordsMap[currentUser.id] || { password: getDefaultPassword(currentUser.nome) };
+                valEl.innerText = rec.password;
+                banner.style.display = 'flex';
+            } else {
+                banner.style.display = 'none';
+            }
+        }
+
+        function toggleAdminRowPassword(userId) {
+            revealedPasswordsMap[userId] = !revealedPasswordsMap[userId];
+            renderAdminUsersTable();
+        }
+
+        function togglePaid1100(nome) {
+            const key = normalizeText(nome);
+            paid1100Map[key] = !paid1100Map[key];
+            localStorage.setItem(LS_PAID_1100, JSON.stringify(paid1100Map));
+            renderGroupOverviewTable();
+            showToast(`${nome}: R$ 1.100 marcado como ${paid1100Map[key] ? 'PAGO ✅' : 'FALTA PAGAR ⏳'}.`);
+        }
+
+        function clearGroupFilters() {
+            document.getElementById('filterGrpMember').value = '';
+            document.getElementById('filterGrpStatus').value = 'all';
+            document.getElementById('filterGrp1100').value = 'all';
+            renderGroupOverviewTable();
+        }
+
+        function quickLaunchPayment(mes, nome) {
+            switchPaymentSubTab('new');
+            if (mes && mes !== 'all') document.getElementById('payMonth').value = mes;
+            const sel = document.getElementById('payParticipant');
+            if (sel) {
+                const opt = Array.from(sel.options).find(o => normalizeText(o.value) === normalizeText(nome) || normalizeText(o.text).includes(normalizeText(nome)));
+                if (opt) sel.value = opt.value;
+            }
+            document.getElementById('payAmount').focus();
         }
 
         function getDefaultPassword(nome) {
@@ -1498,11 +1501,15 @@
             if (!tbody) return;
             tbody.innerHTML = usersList.map(u => {
                 const rec = passwordsMap[u.id] || { password: getDefaultPassword(u.nome), isCustom: false, mustChangePassword: false };
+                const isRevealed = !!revealedPasswordsMap[u.id];
                 return `
                     <tr>
                         <td><strong>${u.nome}</strong>${u.isAdmin ? ' 👑' : ''}</td>
                         <td>${u.gid}</td>
-                        <td><code>${rec.password}</code></td>
+                        <td>
+                            <code style="margin-right:8px;">${isRevealed ? rec.password : '••••••••'}</code>
+                            <button type="button" class="btn-sm-outline" style="padding:3px 7px;" onclick="toggleAdminRowPassword('${u.id}')" title="${isRevealed ? 'Ocultar' : 'Mostrar'}">${isRevealed ? '🙈' : '👁️'}</button>
+                        </td>
                         <td>
                             <span class="status-badge ${rec.isCustom ? 'custom' : 'default'}">${rec.isCustom ? 'Personalizada' : 'Padrão'}</span>
                             ${rec.mustChangePassword ? '<span class="status-badge pending" style="margin-left:4px;">Troca obrigatória</span>' : ''}
@@ -1672,16 +1679,35 @@
             try {
                 const rows = res?.table?.rows || [];
                 const parsedMembers = [];
-                rows.forEach((row) => {
+                let summary = { totalGeral: 0, emprestado: 0, foraCaixa: 0, multa: 0, falta1100: 0 };
+
+                const parseNum = (cell) => {
+                    if (!cell) return 0;
+                    if (typeof cell.v === 'number') return cell.v;
+                    const str = String(cell.f || cell.v || '').replace(/[^\d.,-]/g, '').replace(/\./g, '').replace(',', '.');
+                    return parseFloat(str) || 0;
+                };
+
+                rows.forEach((row, rIdx) => {
                     const c = row.c || [];
-                    const transferRaw = (c[0]?.f || c[0]?.v || '').toString().trim();
+                    // Linha de resumo (linha 2 da aba Visão Global)
+                    if (rIdx <= 2) {
+                        const fMulta = parseNum(c[5]);
+                        const gTotal = parseNum(c[6]);
+                        const hEmp = parseNum(c[7]);
+                        const iFora = parseNum(c[8]);
+                        const eFalta = parseNum(c[4]);
+                        if (gTotal > 0) summary.totalGeral = gTotal;
+                        if (hEmp > 0) summary.emprestado = hEmp;
+                        if (iFora > 0) summary.foraCaixa = iFora;
+                        if (fMulta > 0) summary.multa = fMulta;
+                        if (eFalta > 0) summary.falta1100 = eFalta;
+                    }
+                    const transferNum = parseNum(c[0]);
                     const nome = (c[1]?.f || c[1]?.v || '').toString().trim();
-                    const depRaw = (c[2]?.f || c[2]?.v || '').toString().trim();
-                    const jurosRaw = (c[3]?.f || c[3]?.v || '').toString().trim();
+                    const depNum = parseNum(c[2]);
+                    const jurosNum = parseNum(c[3]);
                     if (!nome || /membros/i.test(nome) || /total/i.test(nome)) return;
-                    const depNum = typeof c[2]?.v === 'number' ? c[2].v : (parseFloat(depRaw.replace(/[^\d.,-]/g, '').replace(',', '.')) || 0);
-                    const transferNum = typeof c[0]?.v === 'number' ? c[0].v : (parseFloat(transferRaw.replace(/[^\d.,-]/g, '').replace(',', '.')) || 0);
-                    const jurosNum = typeof c[3]?.v === 'number' ? c[3].v : (parseFloat(jurosRaw.replace(/[^\d.,-]/g, '').replace(',', '.')) || 0);
                     parsedMembers.push({ nome, transferencia: transferNum, depMensal: depNum, juros: jurosNum });
                 });
 
@@ -1690,97 +1716,94 @@
                     return;
                 }
 
+                groupOverviewMembersCache = parsedMembers;
+                groupGlobalSummary = summary;
+
                 const statusEl = document.getElementById('groupOverviewTime');
                 if (statusEl) statusEl.innerText = `Sincronizado da aba Visão Global (gid=1484817366) em ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR')}`;
 
-                const activeCount = parsedMembers.filter(m => m.depMensal > 0 || m.transferencia > 0).length;
-                const pendingCount = parsedMembers.length - activeCount;
-                const health = parsedMembers.length ? Math.round((activeCount / parsedMembers.length) * 100) : 0;
-
-                document.getElementById('grpKpiTotal').innerText = parsedMembers.length;
-                document.getElementById('grpKpiActive').innerText = activeCount;
-                document.getElementById('grpKpiPending').innerText = pendingCount;
-                document.getElementById('grpKpiHealth').innerText = `${health}%`;
-
-                document.getElementById('groupOverviewHead').innerHTML = '<tr><th>Membro (Col. B)</th><th>Transferência (Col. A)</th><th>Dep. Mensal (Col. C)</th><th>Juros Empréstimo (Col. D)</th><th>Status</th><th>Diagnóstico</th></tr>';
-                document.getElementById('groupOverviewBody').innerHTML = parsedMembers.map(m => {
-                    const ok = m.depMensal > 0 || m.transferencia > 0;
-                    return `
-                        <tr>
-                            <td><strong>${m.nome}</strong></td>
-                            <td>${m.transferencia.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
-                            <td>${m.depMensal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
-                            <td>${m.juros.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
-                            <td><span class="status-badge ${ok ? 'custom' : 'pending'}">${ok ? '✅ Ativo' : '⏳ Pendente'}</span></td>
-                            <td>${ok ? 'Manter ritmo e incentivar empréstimo (+15% bônus).' : 'Enviar lembrete amigável no WhatsApp.'}</td>
-                        </tr>
-                    `;
-                }).join('');
-
-                const labels = parsedMembers.map(m => m.nome.split(' ')[0]);
-                const totals = parsedMembers.map(m => m.depMensal || m.transferencia);
-                if (typeof Chart !== 'undefined') {
-                    const barCtx = document.getElementById('groupBarChart')?.getContext('2d');
-                    if (barCtx) {
-                        if (groupBarChartInstance) groupBarChartInstance.destroy();
-                        groupBarChartInstance = new Chart(barCtx, {
-                            type: 'bar',
-                            data: { labels, datasets: [{ label: 'Depósito Mensal (R$)', data: totals, backgroundColor: '#2563eb', borderRadius: 6 }] },
-                            options: { responsive: true, maintainAspectRatio: false }
-                        });
-                    }
-                    const doughCtx = document.getElementById('groupDoughnutChart')?.getContext('2d');
-                    if (doughCtx) {
-                        if (groupDoughnutChartInstance) groupDoughnutChartInstance.destroy();
-                        groupDoughnutChartInstance = new Chart(doughCtx, {
-                            type: 'doughnut',
-                            data: { labels: ['Ativos / OK', 'Pendentes'], datasets: [{ data: [activeCount, pendingCount], backgroundColor: ['#16a34a', '#f59e0b'] }] },
-                            options: { responsive: true, maintainAspectRatio: false }
-                        });
-                    }
-                }
+                renderGroupOverviewTable();
             } catch (e) {
                 renderGroupOverviewLocal();
             }
         };
 
-        function renderGroupOverviewLocal() {
-            document.getElementById('groupOverviewTime').innerText = `Atualizado em ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR')}`;
-            const labels = usersList.map(u => u.nome.split(' ')[0]);
-            const totals = usersList.map(u => paymentsHistory
-                .filter(p => normalizeText(p.participante).includes(normalizeText(u.nome)))
-                .reduce((s, p) => s + (Number(p.valor) || 0), 0));
+        function renderGroupOverviewTable() {
+            const members = groupOverviewMembersCache.length
+                ? groupOverviewMembersCache
+                : usersList.map(u => {
+                    const total = paymentsHistory
+                        .filter(p => normalizeText(p.participante).includes(normalizeText(u.nome)))
+                        .reduce((s, p) => s + (Number(p.valor) || 0), 0);
+                    return { nome: u.nome, transferencia: total, depMensal: total, juros: 0 };
+                });
 
-            const activeCount = totals.filter(v => v > 0).length;
-            const pendingCount = usersList.length - activeCount;
-            const health = usersList.length ? Math.round((activeCount / usersList.length) * 100) : 0;
+            const fSearch = normalizeText(document.getElementById('filterGrpMember')?.value || '');
+            const fStatus = document.getElementById('filterGrpStatus')?.value || 'all';
+            const f1100 = document.getElementById('filterGrp1100')?.value || 'all';
 
-            document.getElementById('grpKpiTotal').innerText = usersList.length;
+            const filtered = members.filter(m => {
+                const isAtivo = m.depMensal > 0 || m.transferencia > 0;
+                const isPago1100 = !!paid1100Map[normalizeText(m.nome)];
+                if (fSearch && !normalizeText(m.nome).includes(fSearch)) return false;
+                if (fStatus === 'ativo' && !isAtivo) return false;
+                if (fStatus === 'pendente' && isAtivo) return false;
+                if (f1100 === 'pago' && !isPago1100) return false;
+                if (f1100 === 'pendente' && isPago1100) return false;
+                return true;
+            });
+
+            const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const elTotalGeral = document.getElementById('grpKpiTotalGeral');
+            if (elTotalGeral) elTotalGeral.innerText = fmt(groupGlobalSummary.totalGeral);
+            const elEmp = document.getElementById('grpKpiEmprestado');
+            if (elEmp) elEmp.innerText = fmt(groupGlobalSummary.emprestado);
+            const elFora = document.getElementById('grpKpiForaCaixa');
+            if (elFora) elFora.innerText = fmt(groupGlobalSummary.foraCaixa);
+            const elMulta = document.getElementById('grpKpiMulta');
+            if (elMulta) elMulta.innerText = fmt(groupGlobalSummary.multa);
+            const elFalta = document.getElementById('grpKpiFalta1100');
+            if (elFalta) elFalta.innerText = fmt(groupGlobalSummary.falta1100);
+
+            const activeCount = filtered.filter(m => m.depMensal > 0 || m.transferencia > 0).length;
+            const pendingCount = filtered.length - activeCount;
+            const health = filtered.length ? Math.round((activeCount / filtered.length) * 100) : 0;
+
+            document.getElementById('grpKpiTotal').innerText = filtered.length;
             document.getElementById('grpKpiActive').innerText = activeCount;
             document.getElementById('grpKpiPending').innerText = pendingCount;
             document.getElementById('grpKpiHealth').innerText = `${health}%`;
 
-            document.getElementById('groupOverviewHead').innerHTML = '<tr><th>Membro</th><th>Total Pago</th><th>Status</th><th>Diagnóstico</th></tr>';
-            document.getElementById('groupOverviewBody').innerHTML = usersList.map((u, i) => {
-                const v = totals[i];
-                const ok = v > 0;
+            document.getElementById('groupOverviewHead').innerHTML = '<tr><th>Membro</th><th>Transferência</th><th>Dep. Mensal</th><th>Juros Empréstimo</th><th>R$ 1.100 Antecipado</th><th>Status</th><th>Diagnóstico</th></tr>';
+            document.getElementById('groupOverviewBody').innerHTML = filtered.map(m => {
+                const ok = m.depMensal > 0 || m.transferencia > 0;
+                const pago1100 = !!paid1100Map[normalizeText(m.nome)];
                 return `
                     <tr>
-                        <td><strong>${u.nome}</strong></td>
-                        <td>${v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                        <td><strong>${m.nome}</strong></td>
+                        <td>${fmt(m.transferencia)}</td>
+                        <td>${fmt(m.depMensal)}</td>
+                        <td>${fmt(m.juros)}</td>
+                        <td>
+                            <button type="button" class="btn-sm-outline" style="${pago1100 ? 'background:#dcfce7; border-color:#86efac; color:#166534;' : ''}" onclick="togglePaid1100('${m.nome.replace(/'/g, "\\'")}')">
+                                ${pago1100 ? '✅ Pago' : '⏳ Falta Pagar'}
+                            </button>
+                        </td>
                         <td><span class="status-badge ${ok ? 'custom' : 'pending'}">${ok ? '✅ Ativo' : '⏳ Pendente'}</span></td>
                         <td>${ok ? 'Manter ritmo e incentivar empréstimo (+15% bônus).' : 'Enviar lembrete amigável no WhatsApp.'}</td>
                     </tr>
                 `;
             }).join('');
 
+            const labels = filtered.map(m => m.nome.split(' ')[0]);
+            const totals = filtered.map(m => m.depMensal || m.transferencia);
             if (typeof Chart !== 'undefined') {
                 const barCtx = document.getElementById('groupBarChart')?.getContext('2d');
                 if (barCtx) {
                     if (groupBarChartInstance) groupBarChartInstance.destroy();
                     groupBarChartInstance = new Chart(barCtx, {
                         type: 'bar',
-                        data: { labels, datasets: [{ label: 'Total Pago (R$)', data: totals, backgroundColor: '#2563eb', borderRadius: 6 }] },
+                        data: { labels, datasets: [{ label: 'Depósito Mensal (R$)', data: totals, backgroundColor: '#2563eb', borderRadius: 6 }] },
                         options: { responsive: true, maintainAspectRatio: false }
                     });
                 }
@@ -1976,10 +1999,36 @@
             const normMonth = normalizeText(fMonth);
             const normMember = normalizeText(fMember);
 
-            const filtered = paymentsHistory.filter(item => {
+            // Monta a lista completa: quem já pagou + todos os membros pendentes do mês filtrado
+            const baseList = [];
+            const matchedPayments = paymentsHistory.filter(item => {
                 if (fMonth !== 'all' && normalizeText(item.mes) !== normMonth) return false;
                 if (fMember !== 'all' && !normalizeText(item.participante).includes(normMember)) return false;
                 if (fType !== 'all' && item.tipoPagamento !== fType) return false;
+                return true;
+            });
+            matchedPayments.forEach(p => baseList.push(p));
+
+            // Adiciona como Pendente quem ainda não tem pagamento no mês filtrado
+            if (fMonth !== 'all') {
+                usersList.forEach(u => {
+                    if (fMember !== 'all' && !normalizeText(u.nome).includes(normMember)) return;
+                    const alreadyHas = matchedPayments.some(p => normalizeText(p.participante).includes(normalizeText(u.nome)));
+                    if (!alreadyHas) {
+                        baseList.push({
+                            id: null,
+                            mes: fMonth,
+                            participante: u.nome,
+                            tipoPagamento: 'em_dia',
+                            valor: 0,
+                            ok: false,
+                            isPlaceholder: true
+                        });
+                    }
+                });
+            }
+
+            const filtered = baseList.filter(item => {
                 if (fStatus === 'ok' && !item.ok) return false;
                 if (fStatus === 'pending' && item.ok) return false;
                 return true;
@@ -1993,14 +2042,17 @@
                 <tr>
                     <td>${item.mes}</td>
                     <td><strong>${item.participante}</strong></td>
-                    <td>${item.tipoPagamento === 'atraso' ? 'Em atraso' : 'Em dia'}</td>
-                    <td>${(Number(item.valor) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                    <td>${item.isPlaceholder ? '--' : (item.tipoPagamento === 'atraso' ? 'Em atraso' : 'Em dia')}</td>
+                    <td>${item.isPlaceholder ? 'R$ 0,00' : (Number(item.valor) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
                     <td><span class="status-badge ${item.ok ? 'custom' : 'pending'}">${item.ok ? '✅ OK' : '⏳ Pendente'}</span></td>
                     <td>
-                        <div class="actions-group">
-                            <button type="button" class="btn-sm-outline" onclick="editarPagamento('${item.id}')">Editar</button>
-                            <button type="button" class="btn-sm-danger" onclick="excluirPagamento('${item.id}')">Excluir</button>
-                        </div>
+                        ${item.isPlaceholder
+                            ? `<button type="button" class="btn-sm-primary" onclick="quickLaunchPayment('${item.mes}', '${item.participante.replace(/'/g, "\\'")}')">Lançar</button>`
+                            : `<div class="actions-group">
+                                <button type="button" class="btn-sm-outline" onclick="editarPagamento('${item.id}')">Editar</button>
+                                <button type="button" class="btn-sm-danger" onclick="excluirPagamento('${item.id}')">Excluir</button>
+                               </div>`
+                        }
                     </td>
                 </tr>
             `).join('');
