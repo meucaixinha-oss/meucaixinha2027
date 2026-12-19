@@ -597,6 +597,10 @@
 
                 <!-- KPIs principais do projeto inteiro (Visão Global) -->
                 <div class="kpi-grid-section">
+                    <div class="kpi-card" style="border-top:4px solid #9333ea;">
+                        <span class="kpi-label">Total para Transferência</span>
+                        <div class="kpi-value" style="color:#7e22ce;" id="grpKpiTransferencia">R$ 0,00</div>
+                    </div>
                     <div class="kpi-card blue-top">
                         <span class="kpi-label">Total Geral do Caixinha</span>
                         <div class="kpi-value blue" id="grpKpiTotalGeral">R$ 0,00</div>
@@ -1136,6 +1140,8 @@
         const LS_PASSWORDS = 'caixinha_2027_passwords_v2';
         const LS_SCRIPT_URL = 'caixinha_2027_script_url_v2';
         const LS_PAID_1100 = 'caixinha_2027_paid_1100_v1';
+        const LS_PAID_TRANSFER = 'caixinha_2027_paid_transfer_v1';
+
         const DEFAULT_USERS = [
             { id: 'inaiara', nome: 'Inaiara', preposicao: 'da', gid: '1223202634', isAdmin: false },
             { id: 'claudia', nome: 'Claudia', preposicao: 'da', gid: '1223202634', isAdmin: false },
@@ -1161,17 +1167,40 @@
         let groupBarChartInstance = null;
         let groupDoughnutChartInstance = null;
         let groupOverviewMembersCache = [];
-        let groupGlobalSummary = { totalGeral: 0, emprestado: 0, foraCaixa: 0, multa: 0, falta1100: 0 };
+        let groupGlobalSummary = { transferenciaTotal: 0, totalGeral: 0, emprestado: 0, foraCaixa: 0, multa: 0, falta1100: 0 };
         let paid1100Map = {};
         try { paid1100Map = JSON.parse(localStorage.getItem(LS_PAID_1100) || '{}') || {}; } catch (e) { paid1100Map = {}; }
+        let paidTransferMap = {};
+        try { paidTransferMap = JSON.parse(localStorage.getItem(LS_PAID_TRANSFER) || '{}') || {}; } catch (e) { paidTransferMap = {}; }
         let revealedPasswordsMap = {};
+        async function togglePaid1100(nome) {
+            const key = normalizeText(nome);
+            paid1100Map[key] = !paid1100Map[key];
+            localStorage.setItem(LS_PAID_1100, JSON.stringify(paid1100Map));
+            renderGroupOverviewTable();
+            await sendToAppsScript({
+                tipo: 'status_1100',
+                gid: GID_GROUP_OVERVIEW,
+                participante: nome,
+                pago: !!paid1100Map[key],
+                valor: paid1100Map[key] ? 1100 : 0
+            });
+            showToast(`${nome}: R$ 1.100 marcado como ${paid1100Map[key] ? 'PAGO ✅ (enviado à planilha)' : 'FALTA PAGAR ⏳'}.`);
+        }
 
-        function normalizeText(val) {
-            return String(val || '')
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .trim()
-                .toLowerCase();
+        async function togglePaidTransfer(nome, valor) {
+            const key = normalizeText(nome);
+            paidTransferMap[key] = !paidTransferMap[key];
+            localStorage.setItem(LS_PAID_TRANSFER, JSON.stringify(paidTransferMap));
+            renderGroupOverviewTable();
+            await sendToAppsScript({
+                tipo: 'status_transferencia',
+                gid: GID_GROUP_OVERVIEW,
+                participante: nome,
+                pago: !!paidTransferMap[key],
+                valor: Number(valor) || 0
+            });
+            showToast(`${nome}: Transferência marcada como ${paidTransferMap[key] ? 'OK / PAGA ✅ (enviado à planilha)' : 'PENDENTE ⏳'}.`);
         }
 
         function toggleSelfPasswordVisibility() {
@@ -1751,7 +1780,7 @@
             try {
                 const rows = res?.table?.rows || [];
                 const parsedMembers = [];
-                let summary = { totalGeral: 0, emprestado: 0, foraCaixa: 0, multa: 0, falta1100: 0 };
+                let summary = { transferenciaTotal: 0, totalGeral: 0, emprestado: 0, foraCaixa: 0, multa: 0, falta1100: 0 };
 
                 const parseNum = (cell) => {
                     if (!cell) return 0;
@@ -1762,24 +1791,20 @@
 
                 rows.forEach((row, rIdx) => {
                     const c = row.c || [];
-                    // Linha de resumo (linha 2 da aba Visão Global)
-                    if (rIdx <= 2) {
-                        const fMulta = parseNum(c[5]);
-                        const gTotal = parseNum(c[6]);
-                        const hEmp = parseNum(c[7]);
-                        const iFora = parseNum(c[8]);
-                        const eFalta = parseNum(c[4]);
-                        if (gTotal > 0) summary.totalGeral = gTotal;
-                        if (hEmp > 0) summary.emprestado = hEmp;
-                        if (iFora > 0) summary.foraCaixa = iFora;
-                        if (fMulta > 0) summary.multa = fMulta;
-                        if (eFalta > 0) summary.falta1100 = eFalta;
+                    // Pula linha 0 (cabeçalho) para não ler "20%" do título "Total de Multa 20% por atraso"
+                    if (rIdx === 1) {
+                        summary.transferenciaTotal = parseNum(c[0]);
+                        summary.falta1100 = parseNum(c[4]);
+                        summary.multa = parseNum(c[5]);
+                        summary.totalGeral = parseNum(c[6]);
+                        summary.emprestado = parseNum(c[7]);
+                        summary.foraCaixa = parseNum(c[8]);
                     }
                     const transferNum = parseNum(c[0]);
                     const nome = (c[1]?.f || c[1]?.v || '').toString().trim();
                     const depNum = parseNum(c[2]);
                     const jurosNum = parseNum(c[3]);
-                    if (!nome || /membros/i.test(nome) || /total/i.test(nome)) return;
+                    if (rIdx === 0 || !nome || /membros/i.test(nome) || /total/i.test(nome)) return;
                     parsedMembers.push({ nome, transferencia: transferNum, depMensal: depNum, juros: jurosNum });
                 });
 
@@ -1826,6 +1851,8 @@
             });
 
             const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const elTransfTotal = document.getElementById('grpKpiTransferencia');
+            if (elTransfTotal) elTransfTotal.innerText = fmt(groupGlobalSummary.transferenciaTotal || filtered.reduce((s, m) => s + (m.transferencia || 0), 0));
             const elTotalGeral = document.getElementById('grpKpiTotalGeral');
             if (elTotalGeral) elTotalGeral.innerText = fmt(groupGlobalSummary.totalGeral);
             const elEmp = document.getElementById('grpKpiEmprestado');
@@ -1840,22 +1867,22 @@
             const activeCount = filtered.filter(m => m.depMensal > 0 || m.transferencia > 0).length;
             const pendingCount = filtered.length - activeCount;
             const health = filtered.length ? Math.round((activeCount / filtered.length) * 100) : 0;
-
-            document.getElementById('grpKpiTotal').innerText = filtered.length;
-            document.getElementById('grpKpiActive').innerText = activeCount;
-            document.getElementById('grpKpiPending').innerText = pendingCount;
-            document.getElementById('grpKpiHealth').innerText = `${health}%`;
-
-            document.getElementById('groupOverviewHead').innerHTML = '<tr><th>Membro</th><th>Transferência</th><th>Dep. Mensal</th><th>Juros Empréstimo</th><th>R$ 1.100 Antecipado</th><th>Status</th><th>Diagnóstico</th></tr>';
+            document.getElementById('groupOverviewHead').innerHTML = '<tr><th>Membro</th><th>Transferência</th><th>Dep. Mensal</th><th>Juros Empréstimo</th><th>Transferência Paga?</th><th>R$ 1.100 Antecipado</th><th>Status</th><th>Diagnóstico</th></tr>';
             document.getElementById('groupOverviewBody').innerHTML = filtered.map(m => {
                 const ok = m.depMensal > 0 || m.transferencia > 0;
                 const pago1100 = !!paid1100Map[normalizeText(m.nome)];
+                const pagoTransf = !!paidTransferMap[normalizeText(m.nome)];
                 return `
                     <tr>
                         <td><strong>${m.nome}</strong></td>
-                        <td>${fmt(m.transferencia)}</td>
+                        <td><strong>${fmt(m.transferencia)}</strong></td>
                         <td>${fmt(m.depMensal)}</td>
                         <td>${fmt(m.juros)}</td>
+                        <td>
+                            <button type="button" class="btn-sm-outline" style="${pagoTransf ? 'background:#dcfce7; border-color:#86efac; color:#166534;' : ''}" onclick="togglePaidTransfer('${m.nome.replace(/'/g, "\\'")}', ${m.transferencia || 0})">
+                                ${pagoTransf ? '✅ OK' : '⏳ Falta Pagar'}
+                            </button>
+                        </td>
                         <td>
                             <button type="button" class="btn-sm-outline" style="${pago1100 ? 'background:#dcfce7; border-color:#86efac; color:#166534;' : ''}" onclick="togglePaid1100('${m.nome.replace(/'/g, "\\'")}')">
                                 ${pago1100 ? '✅ Pago' : '⏳ Falta Pagar'}
@@ -2165,16 +2192,31 @@
             try {
                 const rows = res?.table?.rows || [];
                 const parsed = [];
+                let currentMonth = '';
+                let currentMember = '';
                 rows.forEach((row, idx) => {
                     const c = row.c || [];
-                    const mes = (c[0]?.f || c[0]?.v || '').toString().trim();
-                    const participante = (c[1]?.f || c[1]?.v || '').toString().trim();
+                    const colA = (c[0]?.f || c[0]?.v || '').toString().trim();
+                    const colB = (c[1]?.f || c[1]?.v || '').toString().trim();
                     const indicado = (c[2]?.f || c[2]?.v || '********').toString().trim();
                     const valRaw = c[3]?.v;
-                    const valor = typeof valRaw === 'number' ? valRaw : parseFloat(String(valRaw || '').replace(/[^\d.,-]/g, '').replace(',', '.')) || 0;
+                    const valor = typeof valRaw === 'number' ? valRaw : parseFloat(String(valRaw || '').replace(/[^\d.,-]/g, '').replace(/\./g, '').replace(',', '.')) || 0;
                     const vencimento = (c[4]?.f || c[4]?.v || '').toString().trim();
-                    if (mes && participante && valor > 0) {
-                        parsed.push({ id: `loan-sheet-${idx}`, mes, participante, indicado, valor, vencimento, ok: true });
+
+                    // Mantém mês e membro das células mescladas
+                    if (colA && /\/202[67]/i.test(colA)) currentMonth = colA;
+                    if (colB && !/^membro$/i.test(colB)) currentMember = colB;
+
+                    if (currentMonth && currentMember && valor > 0 && !/emprestimo/i.test(colB)) {
+                        parsed.push({
+                            id: `loan-sheet-${idx}`,
+                            mes: currentMonth,
+                            participante: currentMember,
+                            indicado,
+                            valor,
+                            vencimento,
+                            ok: true
+                        });
                     }
                 });
                 if (parsed.length) loansHistory = parsed;
