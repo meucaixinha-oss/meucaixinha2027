@@ -2863,6 +2863,19 @@
                 if (vencInp) vencInp.value = '';
                 autoFillLoanDueDate();
             });
+            // Filtros reativos automáticos ao mudar a setinha em todos os painéis
+            ['filterGrpMember', 'filterGrpStatus', 'filterGrp1100'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => renderGroupOverviewTable());
+            });
+            ['filterPayMonth', 'filterPayMember', 'filterPayType', 'filterPayStatus'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('change', () => renderPaymentsHistory());
+            });
+            ['filterLoanMonth', 'filterLoanMember', 'filterLoanSearch', 'filterLoanStatus'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => renderLoansHistory());
+            });
             fetchPasswordsFromSheet(false);
         };
     </script>
