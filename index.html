@@ -1001,12 +1001,16 @@
                                     <tr>
                                         <th>MESES</th>
                                         <th>MEMBRO</th>
-                                        <th>NOME DO INDICADO</th>
+                                        <th>NOME</th>
                                         <th>EMPRESTIMO SEM MULTA</th>
-                                        <th>DEV com 30%</th>
-                                        <th>Multa de 20%</th>
-                                        <th>SOMA COM MULTA</th>
                                         <th>Data Vencimento</th>
+                                        <th>DEV com 30%</th>
+                                        <th>SOMA COM MULTA</th>
+                                        <th>Multa de 20%</th>
+                                        <th>% Membro (15%)</th>
+                                        <th>% Admin (15%)</th>
+                                        <th>Total Emprestado</th>
+                                        <th>Valor Pago</th>
                                         <th>Status</th>
                                         <th>Ações</th>
                                     </tr>
@@ -2591,16 +2595,20 @@
             }
 
             if (filtered.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#64748b; padding:24px;">Nenhum empréstimo encontrado para os filtros selecionados.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="14" style="text-align:center; color:#64748b; padding:24px;">Nenhum empréstimo encontrado para os filtros selecionados.</td></tr>';
                 return 0;
             }
             const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
             const renderLoanRow = (item, hideMonth = false) => {
                 const base = Number(item.valor) || 0;
-                const dev30 = base * 1.30;
-                const multa = Number(item.multa) || 0;
-                const somaComMulta = dev30 + multa;
+                const juros30 = base * 0.30; // Col. F: DEV com 30% (só juros)
+                const multa = Number(item.multa) || 0; // Col. I: Multa de 20%
+                const somaComMulta = multa > 0 ? (base + juros30 + multa) : 0; // Col. H: R$ 0,00 se sem multa
+                const pctMembro = juros30 / 2; // Col. J: % Membro (15%)
+                const pctAdmin = juros30 / 2; // Col. K: % Administrador (15%)
+                const totalEmprestado = base + juros30; // Col. L: Total Emprestado (ex.: R$ 130,00)
                 const st = getLoanStatusInfo(item);
+                const valorPago = st.code === 'ok' ? (somaComMulta > 0 ? somaComMulta : totalEmprestado) : 0; // Col. M
                 const badgeStyle = st.code === 'vencido' ? 'background:#fee2e2; color:#b91c1c;' : '';
                 return `
                     <tr>
@@ -2608,10 +2616,14 @@
                         <td><strong>${item.participante}</strong></td>
                         <td>${item.indicado || '********'}</td>
                         <td>${fmt(base)}</td>
-                        <td>${fmt(dev30)}</td>
-                        <td style="color:${multa > 0 ? '#d97706' : '#64748b'};">${fmt(multa)}</td>
-                        <td style="color:#dc2626; font-weight:700;">${fmt(somaComMulta)}</td>
                         <td>${item.vencimento || '--'}</td>
+                        <td>${fmt(juros30)}</td>
+                        <td>${fmt(somaComMulta)}</td>
+                        <td style="color:${multa > 0 ? '#d97706' : '#64748b'};">${fmt(multa)}</td>
+                        <td style="color:#16a34a; font-weight:600;">${fmt(pctMembro)}</td>
+                        <td>${fmt(pctAdmin)}</td>
+                        <td style="background:#ffedd5; color:#9a3412; font-weight:700;">${fmt(totalEmprestado)}</td>
+                        <td style="color:${valorPago > 0 ? '#166534' : '#94a3b8'}; font-weight:600;">${valorPago > 0 ? fmt(valorPago) : '—'}</td>
                         <td><span class="status-badge ${st.badgeClass}" style="${badgeStyle}">${st.label}</span></td>
                         <td>
                             <div class="actions-group">
@@ -2631,7 +2643,7 @@
                     groups[key].push(item);
                 });
                 tbody.innerHTML = Object.keys(groups).map(mesKey =>
-                    `<tr style="background:#e2e8f0;"><td colspan="10" style="font-weight:800; color:#1e293b; font-size:13px; padding:10px 14px;">📅 Referência: ${mesKey}</td></tr>` +
+                    `<tr style="background:#e2e8f0;"><td colspan="14" style="font-weight:800; color:#1e293b; font-size:13px; padding:10px 14px;">📅 Referência: ${mesKey}</td></tr>` +
                     groups[mesKey].map(item => renderLoanRow(item, true)).join('')
                 ).join('');
             } else {
@@ -2715,7 +2727,23 @@
             const previewEl = document.getElementById('loanCalcPreview');
             if (!previewEl) return;
             if (val <= 0) { previewEl.innerText = ''; return; }
-            previewEl.innerText = `Resumo: Devolve ${(val * 1.30).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} (+30%) | Bônus do participante (15%): ${(val * 0.15).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
+            const juros30 = val * 0.30;
+            previewEl.innerText = `Resumo (Planilha): Juros 30%: ${juros30.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} | % Membro: ${(juros30 / 2).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} | % Admin: ${(juros30 / 2).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} | Total Emprestado: ${(val + juros30).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
+        }
+
+        // Sugere automaticamente a data de vencimento (dia 21 do mês selecionado)
+        function autoFillLoanDueDate() {
+            const mesSel = document.getElementById('loanMonth')?.value || '';
+            const vencInp = document.getElementById('loanVencimento');
+            if (!vencInp || !mesSel) return;
+            const map = {
+                'dezembro/2026': '2026-12-21', 'janeiro/2027': '2027-01-21', 'fevereiro/2027': '2027-02-21',
+                'marco/2027': '2027-03-21', 'abril/2027': '2027-04-21', 'maio/2027': '2027-05-21',
+                'junho/2027': '2027-06-21', 'julho/2027': '2027-07-21', 'agosto/2027': '2027-08-21',
+                'setembro/2027': '2027-09-21', 'outubro/2027': '2027-10-21', 'novembro/2027': '2027-11-21'
+            };
+            const sug = map[normalizeText(mesSel)];
+            if (sug && !vencInp.value) vencInp.value = sug;
         }
 
         async function handleSubmitLoan(event) {
@@ -2829,6 +2857,12 @@
             loadLocalState();
             populateLoginDropdown();
             populateMemberSelects();
+            autoFillLoanDueDate();
+            document.getElementById('loanMonth')?.addEventListener('change', () => {
+                const vencInp = document.getElementById('loanVencimento');
+                if (vencInp) vencInp.value = '';
+                autoFillLoanDueDate();
+            });
             fetchPasswordsFromSheet(false);
         };
     </script>
