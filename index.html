@@ -1130,6 +1130,137 @@
 
     <div id="toast" class="toast"></div>
 
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================
+        // INTEGRAÇÃO FIREBASE (FIRESTORE)
+        // =========================================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'meu-caixinha-2027';
+        const fallbackFirebaseConfig = {
+            apiKey: "AIzaSyDlAu2olO7hynMV67dt3G4y8Z3STYOTSns",
+            authDomain: "meucaixinha2027.firebaseapp.com",
+            projectId: "meucaixinha2027",
+            storageBucket: "meucaixinha2027.firebasestorage.app",
+            messagingSenderId: "693639154533",
+            appId: "1:693639154533:web:9cc6cffd7ae37bacfbef8c"
+        };
+
+        const rawConfig = (typeof __firebase_config !== 'undefined')
+            ? JSON.parse(__firebase_config)
+            : fallbackFirebaseConfig;
+
+        let db = null;
+        let auth = null;
+        let firebaseReady = false;
+
+        async function initFirebase() {
+            if (!rawConfig || !rawConfig.apiKey) {
+                console.warn('Firebase ainda não configurado com apiKey. Usando modo local até colar seu firebaseConfig.');
+                return;
+            }
+            try {
+                const app = initializeApp(rawConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                firebaseReady = true;
+
+                // Ouve senhas em tempo real
+                onSnapshot(
+                    collection(db, 'artifacts', appId, 'public', 'data', 'senhas'),
+                    (snapshot) => {
+                        snapshot.forEach(docSnap => {
+                            const d = docSnap.data();
+                            if (d && d.userId) {
+                                window.passwordsMapRef[d.userId] = {
+                                    password: d.password || '',
+                                    isCustom: !!d.isCustom,
+                                    mustChangePassword: !!d.mustChangePassword
+                                };
+                            }
+                        });
+                        if (typeof window.onFirebasePasswordsUpdated === 'function') {
+                            window.onFirebasePasswordsUpdated();
+                        }
+                    },
+                    (err) => console.error('Erro ao ouvir senhas no Firebase:', err)
+                );
+
+                // Ouve status (1100, transferências e empréstimos pagos) em tempo real
+                onSnapshot(
+                    doc(db, 'artifacts', appId, 'public', 'data', 'status_geral', 'controle'),
+                    (docSnap) => {
+                        if (docSnap.exists()) {
+                            const d = docSnap.data() || {};
+                            if (d.paid1100Map) window.paid1100MapRef = d.paid1100Map;
+                            if (d.paidTransferMap) window.paidTransferMapRef = d.paidTransferMap;
+                            if (d.paidLoansMap) window.paidLoansMapRef = d.paidLoansMap;
+                            if (typeof window.onFirebaseStatusUpdated === 'function') {
+                                window.onFirebaseStatusUpdated();
+                            }
+                        }
+                    },
+                    (err) => console.error('Erro ao ouvir status no Firebase:', err)
+                );
+
+            } catch (e) {
+                console.error('Erro ao inicializar Firebase:', e);
+            }
+        }
+
+        window.savePasswordToFirebase = async function (payload) {
+            if (!firebaseReady || !db || !auth.currentUser) return false;
+            try {
+                await setDoc(
+                    doc(db, 'artifacts', appId, 'public', 'data', 'senhas', String(payload.userId)),
+                    {
+                        userId: String(payload.userId),
+                        nome: String(payload.nome || ''),
+                        password: String(payload.password || ''),
+                        isCustom: !!payload.isCustom,
+                        mustChangePassword: !!payload.mustChangePassword,
+                        updatedAt: new Date().toISOString()
+                    },
+                    { merge: true }
+                );
+                return true;
+            } catch (e) {
+                console.error('Erro ao salvar senha no Firebase:', e);
+                return false;
+            }
+        };
+
+        window.saveStatusToFirebase = async function (paid1100, paidTransfer, paidLoans) {
+            if (!firebaseReady || !db || !auth.currentUser) return false;
+            try {
+                await setDoc(
+                    doc(db, 'artifacts', appId, 'public', 'data', 'status_geral', 'controle'),
+                    {
+                        paid1100Map: paid1100 || {},
+                        paidTransferMap: paidTransfer || {},
+                        paidLoansMap: paidLoans || {},
+                        updatedAt: new Date().toISOString()
+                    },
+                    { merge: true }
+                );
+                return true;
+            } catch (e) {
+                console.error('Erro ao salvar status no Firebase:', e);
+                return false;
+            }
+        };
+
+        initFirebase();
+    </script>
+
     <script>
         // =========================================
         // CONFIGURAÇÕES PRINCIPAIS
@@ -1188,11 +1319,35 @@
         let paidLoansMap = {};
         try { paidLoansMap = JSON.parse(localStorage.getItem(LS_LOAN_PAID) || '{}') || {}; } catch (e) { paidLoansMap = {}; }
         let revealedPasswordsMap = {};
+        window.passwordsMapRef = passwordsMap;
+        window.paid1100MapRef = paid1100Map;
+        window.paidTransferMapRef = paidTransferMap;
+        window.paidLoansMapRef = paidLoansMap;
+
+        window.onFirebasePasswordsUpdated = function () {
+            passwordsMap = { ...passwordsMap, ...window.passwordsMapRef };
+            savePasswords();
+            if (isAdminSession) renderAdminUsersTable();
+        };
+
+        window.onFirebaseStatusUpdated = function () {
+            paid1100Map = { ...window.paid1100MapRef };
+            paidTransferMap = { ...window.paidTransferMapRef };
+            paidLoansMap = { ...window.paidLoansMapRef };
+            if (isAdminSession) {
+                renderGroupOverviewTable();
+                renderLoansHistory();
+            }
+        };
+
         async function togglePaid1100(nome) {
             const key = normalizeText(nome);
             paid1100Map[key] = !paid1100Map[key];
             localStorage.setItem(LS_PAID_1100, JSON.stringify(paid1100Map));
             renderGroupOverviewTable();
+            if (typeof window.saveStatusToFirebase === 'function') {
+                await window.saveStatusToFirebase(paid1100Map, paidTransferMap, paidLoansMap);
+            }
             await sendToAppsScript({
                 tipo: 'status_1100',
                 gid: GID_GROUP_OVERVIEW,
@@ -1200,7 +1355,25 @@
                 pago: !!paid1100Map[key],
                 valor: paid1100Map[key] ? 1100 : 0
             });
-            showToast(`${nome}: R$ 1.100 marcado como ${paid1100Map[key] ? 'PAGO ✅ (enviado à planilha)' : 'FALTA PAGAR ⏳'}.`);
+            showToast(`${nome}: R$ 1.100 marcado como ${paid1100Map[key] ? 'PAGO ✅ (salvo na nuvem e planilha)' : 'FALTA PAGAR ⏳'}.`);
+        }
+
+        async function togglePaidTransfer(nome, valor) {
+            const key = normalizeText(nome);
+            paidTransferMap[key] = !paidTransferMap[key];
+            localStorage.setItem(LS_PAID_TRANSFER, JSON.stringify(paidTransferMap));
+            renderGroupOverviewTable();
+            if (typeof window.saveStatusToFirebase === 'function') {
+                await window.saveStatusToFirebase(paid1100Map, paidTransferMap, paidLoansMap);
+            }
+            await sendToAppsScript({
+                tipo: 'status_transferencia',
+                gid: GID_GROUP_OVERVIEW,
+                participante: nome,
+                pago: !!paidTransferMap[key],
+                valor: Number(valor) || 0
+            });
+            showToast(`${nome}: Transferência marcada como ${paidTransferMap[key] ? 'OK / PAGA ✅ (salvo na nuvem e planilha)' : 'PENDENTE ⏳'}.`);
         }
 
         async function togglePaidTransfer(nome, valor) {
@@ -1721,6 +1894,16 @@
             };
             savePasswords();
 
+            const savedFirebase = (typeof window.savePasswordToFirebase === 'function')
+                ? await window.savePasswordToFirebase({
+                    userId: u.id,
+                    nome: u.nome,
+                    password: newPass,
+                    isCustom: true,
+                    mustChangePassword: mustChange
+                })
+                : false;
+
             await sendToAppsScript({
                 tipo: 'salvar_senha',
                 userId: u.id,
@@ -1734,10 +1917,10 @@
             if (modalIsForcedSelf) {
                 modalIsForcedSelf = false;
                 openApp();
-                showToast('Senha atualizada com sucesso!');
+                showToast(savedFirebase ? 'Senha salva no Firebase com sucesso!' : 'Senha atualizada com sucesso!');
             } else {
                 renderAdminUsersTable();
-                showToast(`Senha de ${u.nome} salva e sincronizada!`);
+                showToast(savedFirebase ? `Senha de ${u.nome} salva no Firebase em tempo real!` : `Senha de ${u.nome} salva!`);
             }
         }
 
