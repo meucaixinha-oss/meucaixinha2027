@@ -372,8 +372,11 @@
                     </div>
                 </div>
                 <div id="biometricLoginWrap" style="display:none; margin-top:10px;">
-                    <button type="button" class="btn-secondary" style="width:100%; display:flex; align-items:center; justify-content:center; gap:8px; border-color:#2563eb; color:#2563eb; background:#eff6ff;" onclick="handleBiometricLogin()">
+                    <button type="button" id="btnBioLogin" class="btn-secondary" style="width:100%; display:none; align-items:center; justify-content:center; gap:8px; border-color:#2563eb; color:#2563eb; background:#eff6ff;" onclick="handleBiometricLogin()">
                         🧬 Entrar com Digital / Face ID
+                    </button>
+                    <button type="button" id="btnBioRegisterFromLogin" class="btn-secondary" style="width:100%; display:none; align-items:center; justify-content:center; gap:8px; border-color:#16a34a; color:#15803d; background:#f0fdf4;" onclick="registerBiometricFromLogin()">
+                        🧬 Cadastrar Digital / Face ID neste aparelho
                     </button>
                 </div>
                 <button type="submit" class="btn-primary">Entrar</button>
@@ -1473,7 +1476,6 @@
             return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
         }
 
-        // Retorna o índice numérico real do mês (0 = Junho/2027, 1 = Julho/2027, ..., 11 = Maio/2028)
         function getMonthOrderIndex(mesStr) {
             const norm = normalizeText(mesStr);
             const idx = RECEIPT_MONTHS_START_JUNE.findIndex(m => normalizeText(m) === norm || norm.includes(normalizeText(m.split('/')[0])));
@@ -1574,7 +1576,39 @@
         }
         function onLoginUserSelected(userId) {
             const bioWrap = document.getElementById('biometricLoginWrap');
-            if (bioWrap) bioWrap.style.display = biometricsMap[userId] ? 'block' : 'none';
+            const btnLogin = document.getElementById('btnBioLogin');
+            const btnReg = document.getElementById('btnBioRegisterFromLogin');
+            if (!bioWrap || !btnLogin || !btnReg) return;
+
+            if (!userId) {
+                bioWrap.style.display = 'none';
+                return;
+            }
+
+            const hasBio = !!biometricsMap[userId];
+            bioWrap.style.display = 'block';
+            btnLogin.style.display = hasBio ? 'flex' : 'none';
+            btnReg.style.display = hasBio ? 'none' : 'flex';
+        }
+        async function registerBiometricFromLogin() {
+            const userId = document.getElementById('loginUser').value;
+            const errEl = document.getElementById('loginError');
+            if (!userId) {
+                errEl.innerText = 'Selecione seu nome primeiro.';
+                errEl.style.display = 'block';
+                return;
+            }
+            const pass = document.getElementById('loginPass').value;
+            const user = usersList.find(u => u.id === userId);
+            const record = passwordsMap[userId] || { password: getDefaultPassword(user?.nome), isCustom: false, mustChangePassword: false };
+            if (!pass || pass !== record.password) {
+                errEl.innerText = 'Digite sua senha atual acima para confirmar e cadastrar a biometria.';
+                errEl.style.display = 'block';
+                return;
+            }
+            errEl.style.display = 'none';
+            await registerBiometricForUserId(userId);
+            onLoginUserSelected(userId);
         }
         function needsPasswordChange(record) { return !record.isCustom || !!record.mustChangePassword; }
         function finalizeLoginAfterAuth(user, record) {
@@ -1759,7 +1793,6 @@
             const fMonth = document.getElementById('filterReceiptMonth')?.value || 'all';
             const fSearch = normalizeText(document.getElementById('filterReceiptSearch')?.value || '');
 
-            // Expande cada cota como uma linha independente (ex.: Heloisa - Cota 1 e Heloisa - Cota 2)
             let rows = [];
             getSortedUsers().forEach(u => {
                 const cotas = Number(u.cotas) || 1;
