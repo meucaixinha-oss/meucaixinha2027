@@ -1,52 +1,2643 @@
-function renderPaymentsHistory() {
-    const tbody = document.getElementById('paymentsLogBody'); if (!tbody) return 0;
-    const fMonth = document.getElementById('filterPayMonth')?.value || 'all';
-    const fMember = document.getElementById('filterPayMember')?.value || 'all';
-    const fType = document.getElementById('filterPayType')?.value || 'all';
-    const fStatus = document.getElementById('filterPayStatus')?.value || 'all';
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu caixinha 2027 — Gestão Financeira</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-sidebar: #111827;
+            --bg-main: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #d97706;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
 
-    // Sempre garante todos os membros/cotas no mês selecionado (ou nos meses já encontrados na planilha)
-    const monthsToRender = fMonth !== 'all'
-        ? [fMonth]
-        : (paymentsHistory.length > 0
-            ? [...new Set(paymentsHistory.map(p => p.mes).filter(Boolean))]
-            : ['Dezembro/2026']);
+        /* LOGIN */
+        .login-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top right, #1e3a8a 0%, #0f172a 55%, #020617 100%);
+            padding: 16px;
+        }
+        .login-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 440px;
+            border-radius: 22px;
+            padding: 32px 26px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+            text-align: center;
+        }
+        .login-logo {
+            width: 58px; height: 58px; margin: 0 auto 14px;
+            background: #eff6ff; border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px; border: 1px solid #dbeafe;
+        }
+        .login-card h1 { font-size: 22px; font-weight: 800; margin-bottom: 4px; color: #0f172a; }
+        .login-card p { font-size: 13px; color: #64748b; margin-bottom: 20px; }
+        .form-group { text-align: left; margin-bottom: 14px; }
+        .form-group label {
+            display: block; font-size: 11px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.04em;
+            color: #475569; margin-bottom: 6px;
+        }
+        .form-input, .form-select {
+            width: 100%; padding: 11px 14px; border-radius: 10px;
+            border: 1px solid #cbd5e1; font-size: 14px; font-family: inherit;
+            color: #0f172a; background: #fff; outline: none; transition: border-color 0.15s;
+        }
+        .form-input:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        .password-wrapper { position: relative; }
+        .toggle-pass {
+            position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; cursor: pointer; font-size: 16px; color: #64748b;
+        }
+        .btn-primary {
+            width: 100%; padding: 12px 18px; border: none; border-radius: 10px;
+            background: var(--primary); color: #fff; font-weight: 700; font-size: 14px;
+            cursor: pointer; transition: background 0.15s; margin-top: 8px;
+        }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-secondary {
+            padding: 11px 16px; border: 1px solid #cbd5e1; border-radius: 10px;
+            background: #fff; color: #334155; font-weight: 600; font-size: 13px; cursor: pointer;
+        }
+        .btn-secondary:hover { background: #f1f5f9; }
+        .login-error {
+            margin-top: 12px; font-size: 13px; color: var(--danger);
+            background: #fef2f2; border: 1px solid #fecaca;
+            padding: 10px; border-radius: 8px; display: none;
+        }
 
-    let rows = [];
-    monthsToRender.forEach(mesRef => {
-        getSortedUsers().forEach(u => {
-            const cotas = Number(u.cotas) || 1;
-            for (let c = 1; c <= cotas; c++) {
-                const displayName = cotas > 1 ? `${u.nome} - Cota ${c}` : u.nome;
-                const match = paymentsHistory.filter(p =>
-                    normalizeText(p.mes) === normalizeText(mesRef) &&
-                    (cotas > 1
-                        ? normalizeText(p.participante) === normalizeText(displayName)
-                        : namesMatchPayment(p.participante, u.nome))
-                );
-                if (match.length > 0) {
-                    rows.push(match[0]);
-                } else {
-                    rows.push({
-                        id: `pend-${normalizeText(mesRef)}-${u.id}-c${c}`,
-                        mes: mesRef,
-                        participante: displayName,
-                        tipoPagamento: 'em_dia',
-                        valor: 0,
-                        multa: 0,
-                        ok: false,
-                        isPendingPlaceholder: true
+        /* CARDS DE BIOMETRIA LADO A LADO NO LOGIN */
+        .bio-methods-section {
+            display: none;
+            margin: 16px 0 18px;
+            text-align: left;
+        }
+        .bio-methods-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+        .bio-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .bio-card {
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px 10px;
+            text-align: center;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s;
+        }
+        .bio-card.active {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+        .bio-card-icon { font-size: 28px; line-height: 1; }
+        .bio-card-name { font-size: 13px; font-weight: 800; color: #0f172a; }
+        .bio-card-status { font-size: 11px; color: #64748b; }
+        .bio-card.active .bio-card-status { color: #166534; font-weight: 700; }
+        .bio-card-btn {
+            width: 100%;
+            margin-top: 4px;
+            padding: 7px 8px;
+            border-radius: 8px;
+            border: none;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .bio-card-btn.login { background: #2563eb; color: #fff; }
+        .bio-card-btn.register { background: #16a34a; color: #fff; }
+        .login-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 14px 0 12px;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .login-divider::before, .login-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        /* APP LAYOUT */
+        .app-shell { display: none; min-height: 100vh; }
+        .sidebar {
+            width: 260px; background: var(--bg-sidebar); color: #fff;
+            display: flex; flex-direction: column; padding: 20px 16px;
+            position: fixed; top: 0; left: 0; bottom: 0; z-index: 40;
+        }
+        .sidebar-brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; margin-bottom: 10px; }
+        .sidebar-badge {
+            display: inline-block; font-size: 11px; font-weight: 700;
+            background: rgba(37, 99, 235, 0.25); color: #93c5fd;
+            padding: 5px 10px; border-radius: 999px; margin-bottom: 22px; width: fit-content;
+        }
+        .nav-menu { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .nav-btn {
+            display: flex; align-items: center; gap: 10px; width: 100%;
+            text-align: left; padding: 11px 14px; border-radius: 10px;
+            background: transparent; border: none; color: #cbd5e1;
+            font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+        }
+        .nav-btn:hover { background: rgba(255,255,255,0.06); color: #fff; }
+        .nav-btn.active { background: #1e293b; color: #fff; box-shadow: inset 3px 0 0 #3b82f6; }
+        .logout-btn {
+            width: 100%; padding: 10px 14px; border-radius: 10px;
+            background: transparent; border: 1px solid rgba(255,255,255,0.16);
+            color: #e2e8f0; font-size: 13px; font-weight: 600; cursor: pointer;
+        }
+        .logout-btn:hover { background: rgba(239, 68, 68, 0.18); border-color: rgba(239,68,68,0.4); }
+
+        .main-content { margin-left: 260px; padding: 28px 32px; width: calc(100% - 260px); }
+        .mobile-topbar {
+            display: none; background: var(--bg-sidebar); color: #fff;
+            padding: 12px 16px; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 50;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+        }
+        .mobile-nav {
+            display: none; background: #1e293b; padding: 8px 10px; gap: 6px;
+            overflow-x: auto; white-space: nowrap; position: sticky; top: 49px; z-index: 49;
+            -webkit-overflow-scrolling: touch;
+        }
+        .mobile-nav button {
+            padding: 8px 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12);
+            background: transparent; color: #cbd5e1; font-size: 12px; font-weight: 700;
+            flex-shrink: 0;
+        }
+        .mobile-nav button.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+        /* HEADERS & CARDS */
+        .header-row {
+            display: flex; flex-wrap: wrap; align-items: flex-start;
+            justify-content: space-between; gap: 14px; margin-bottom: 18px;
+        }
+        .header-actions h1 { font-size: 24px; font-weight: 800; color: #0f172a; }
+        .last-update-text { font-size: 12px; color: #64748b; margin-top: 4px; }
+        .actions-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .admin-switcher {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+            background: #fff; border: 1px solid var(--border-color);
+            padding: 8px 12px; border-radius: 12px;
+        }
+        .admin-switcher label { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; }
+        .admin-switcher select { padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13px; }
+
+        .btn-sm-primary {
+            padding: 8px 12px; border-radius: 8px; border: none;
+            background: var(--primary); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
+        }
+        .btn-sm-outline {
+            padding: 7px 11px; border-radius: 8px; border: 1px solid #cbd5e1;
+            background: #fff; color: #334155; font-size: 12px; font-weight: 600; cursor: pointer;
+        }
+        .btn-sm-outline:hover { background: #f1f5f9; }
+        .btn-sm-danger {
+            padding: 7px 11px; border-radius: 8px; border: 1px solid #fecaca;
+            background: #fef2f2; color: var(--danger); font-size: 12px; font-weight: 600; cursor: pointer;
+        }
+
+        .kpi-grid-section {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px; margin-bottom: 18px;
+        }
+        .kpi-card {
+            background: #fff; border-radius: 14px; padding: 16px 18px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+        .kpi-card.blue-top { border-top: 4px solid #2563eb; }
+        .kpi-card.green-top { border-top: 4px solid #16a34a; }
+        .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: 0.04em; }
+        .kpi-value { font-size: 22px; font-weight: 800; margin-top: 6px; color: #0f172a; }
+        .kpi-value.blue { color: #2563eb; }
+        .kpi-value.green { color: #16a34a; }
+
+        .admin-create-card {
+            background: #fff; border: 1px solid var(--border-color);
+            border-radius: 14px; padding: 18px 20px; margin-bottom: 16px;
+        }
+        .admin-create-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+        .admin-create-card p.sub { font-size: 12px; color: #64748b; margin-bottom: 14px; }
+        .create-form-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px; align-items: end;
+        }
+
+        .table-card {
+            background: #fff; border: 1px solid var(--border-color);
+            border-radius: 14px; overflow: hidden; margin-bottom: 18px;
+        }
+        .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th {
+            background: #f8fafc; color: #475569; font-size: 11px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.03em; padding: 12px 14px;
+            text-align: left; border-bottom: 1px solid var(--border-color); white-space: nowrap;
+        }
+        th.sortable { cursor: pointer; user-select: none; transition: background 0.15s; }
+        th.sortable:hover { background: #e2e8f0; color: #0f172a; }
+        .sort-icon { margin-left: 4px; font-size: 11px; opacity: 0.7; }
+        td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; color: #0f172a; }
+        tr:last-child td { border-bottom: none; }
+        .status-badge {
+            display: inline-block; padding: 4px 10px; border-radius: 999px;
+            font-size: 11px; font-weight: 700; white-space: nowrap;
+        }
+        .status-badge.btn-toggle { cursor: pointer; border: 1px solid transparent; transition: transform 0.1s; }
+        .status-badge.btn-toggle:active { transform: scale(0.95); }
+        .status-badge.custom { background: #dcfce7; color: #166534; }
+        .status-badge.default { background: #e0f2fe; color: #075985; }
+        .status-badge.cota2 { background: #f3e8ff; color: #6b21a8; }
+        .status-badge.pending { background: #fef3c7; color: #92400e; }
+        .status-badge.overdue { background: #fee2e2; color: #b91c1c; }
+
+        .cota-group-row td {
+            font-weight: 800; font-size: 12px; letter-spacing: 0.03em;
+            text-transform: uppercase; padding: 9px 14px;
+        }
+        .cota-group-row.cota1 td { background: #eff6ff; color: #1e40af; border-top: 2px solid #93c5fd; }
+        .cota-group-row.cota2 td { background: #faf5ff; color: #6b21a8; border-top: 2px solid #d8b4fe; }
+        .cota-group-row.outros td { background: #f0fdf4; color: #166534; border-top: 2px solid #86efac; }
+
+        .alert-banner {
+            border-radius: 12px; padding: 14px 16px; margin-bottom: 16px;
+            font-size: 13px; line-height: 1.5; display: none;
+        }
+        .alert-banner.warning { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; }
+        .alert-banner.danger { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+        .alert-banner strong { font-weight: 800; }
+        .alert-banner ul { margin: 6px 0 0 18px; }
+
+        .charts-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px; margin-bottom: 18px;
+        }
+        .chart-card {
+            background: #fff; border: 1px solid var(--border-color);
+            border-radius: 14px; padding: 16px 18px;
+        }
+        .chart-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 12px; color: #0f172a; }
+        .chart-box { position: relative; height: 230px; }
+
+        .tips-card {
+            background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+            border: 1px solid #bfdbfe; border-radius: 16px;
+            padding: 18px 20px; margin-top: 18px;
+        }
+        .tips-card h3 { font-size: 15px; font-weight: 800; color: #1e3a8a; margin-bottom: 10px; }
+        .tips-card ul { padding-left: 18px; font-size: 13px; color: #1e293b; line-height: 1.7; }
+
+        .sim-smart-card {
+            background: #fffbeb; border: 2px solid #f59e0b;
+            border-radius: 16px; padding: 18px 20px; margin-bottom: 18px;
+        }
+        .sim-smart-card h3 { font-size: 15px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+        .sim-smart-card p.sub { font-size: 12px; color: #475569; margin-bottom: 12px; }
+        .sim-smart-grid {
+            display: grid; grid-template-columns: minmax(190px, 1.3fr) repeat(3, 1fr);
+            gap: 10px; align-items: stretch;
+        }
+        .sim-box {
+            border-radius: 12px; padding: 12px 12px; display: flex; flex-direction: column;
+            justify-content: center; text-align: center; position: relative;
+            border: 1px solid #e2e8f0; background: #fff;
+        }
+        .sim-box.repay { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+        .sim-box.bonus { background: #f0fdf4; border-color: #86efac; color: #16a34a; }
+        .sim-box-badge {
+            position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+            background: #16a34a; color: #fff; font-size: 9px; font-weight: 800;
+            padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+        }
+        .sim-box-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }
+        .sim-box-val { font-size: 17px; font-weight: 800; margin-top: 4px; }
+        .table-header-blue {
+            background: #2563eb; color: #fff; text-align: center; font-size: 12px;
+            font-weight: 800; letter-spacing: 0.04em; padding: 10px; text-transform: uppercase;
+        }
+        .filter-bar-aligned {
+            display: grid; grid-template-columns: repeat(4, minmax(130px, 1fr)) auto;
+            gap: 12px; align-items: end;
+        }
+        .filter-actions-aligned { display: flex; gap: 8px; align-items: center; height: 42px; }
+        .sub-tabs {
+            display: inline-flex; gap: 6px; background: #e2e8f0;
+            padding: 4px; border-radius: 10px; margin-bottom: 16px;
+        }
+        .sub-tab-btn {
+            padding: 8px 14px; border: none; border-radius: 8px; background: transparent;
+            color: #475569; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s;
+        }
+        .sub-tab-btn.active { background: #ffffff; color: #0f172a; box-shadow: 0 2px 6px rgba(15,23,42,0.08); }
+
+        .loader-box {
+            background: #fff; border: 1px solid var(--border-color); border-radius: 14px;
+            padding: 42px 20px; text-align: center; color: #64748b; margin-bottom: 18px;
+        }
+        .spinner {
+            width: 34px; height: 34px; border: 3px solid #e2e8f0;
+            border-top-color: var(--primary); border-radius: 50%;
+            margin: 0 auto 12px; animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .modal-backdrop {
+            display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+            z-index: 100; align-items: center; justify-content: center; padding: 14px;
+        }
+        .modal-card {
+            background: #fff; width: 100%; max-width: 460px; border-radius: 18px;
+            padding: 22px 20px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35);
+            max-height: 90vh; overflow-y: auto;
+        }
+        .modal-card h2 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+        .modal-card p { font-size: 13px; color: #64748b; margin-bottom: 14px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+        .toast {
+            position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+            background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 12px;
+            font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            z-index: 200; display: none; max-width: 92vw; text-align: center;
+        }
+
+        .cota-month-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .cota-month-row:last-child { margin-bottom: 0; }
+
+        /* RESPONSIVIDADE MOBILE APRIMORADA */
+        @media (max-width: 900px) {
+            body { font-size: 14px; }
+            .sidebar { display: none; }
+            .mobile-topbar, .mobile-nav { display: flex; }
+            .main-content { margin-left: 0; width: 100%; padding: 12px 10px 40px; }
+            .header-row { flex-direction: column; align-items: stretch; gap: 10px; }
+            .header-actions h1 { font-size: 20px; }
+            .actions-group { width: 100%; gap: 6px; }
+            .admin-switcher { width: 100%; justify-content: space-between; }
+            .admin-switcher select { flex: 1; }
+            .kpi-grid-section { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .kpi-card { padding: 12px 10px; }
+            .kpi-label { font-size: 10px; }
+            .kpi-value { font-size: 17px; word-break: break-word; }
+            .sim-smart-grid { grid-template-columns: 1fr 1fr; }
+            .sim-smart-grid .form-group { grid-column: 1 / -1; }
+            .sim-smart-grid .sim-box.bonus { grid-column: 1 / -1; }
+            .filter-bar-aligned { grid-template-columns: 1fr 1fr !important; gap: 10px; }
+            .filter-actions-aligned { grid-column: 1 / -1; height: auto; justify-content: stretch; }
+            .filter-actions-aligned button { flex: 1; }
+            .sub-tabs { display: flex; width: 100%; }
+            .sub-tab-btn { flex: 1; text-align: center; }
+            .charts-grid { grid-template-columns: 1fr; }
+            .chart-box { height: 210px; }
+            .create-form-grid { grid-template-columns: 1fr; }
+            .admin-create-card { padding: 14px 12px; }
+            .table-card { border-radius: 12px; }
+            table th, table td { padding: 10px 10px; font-size: 12px; white-space: nowrap; }
+            .btn-sm-primary, .btn-sm-outline, .btn-sm-danger { padding: 8px 11px; font-size: 12px; min-height: 36px; }
+            .modal-card { padding: 20px 16px; border-radius: 16px; }
+        }
+        @media (max-width: 400px) {
+            .kpi-grid-section { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TELA DE LOGIN -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-card">
+            <div class="login-logo">💰</div>
+            <h1>Meu caixinha 2027</h1>
+            <p>Selecione seu usuário para entrar com biometria ou senha</p>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="loginUser">Usuário</label>
+                    <select id="loginUser" class="form-select" required onchange="onLoginUserSelected(this.value)"></select>
+                </div>
+
+                <!-- CARDS LADO A LADO: BIOMETRIA FACIAL E DIGITAL -->
+                <div id="bioMethodsSection" class="bio-methods-section">
+                    <div class="bio-methods-title">Acesso Rápido por Biometria</div>
+                    <div class="bio-grid">
+                        <div id="bioCardFace" class="bio-card">
+                            <div class="bio-card-icon">😀</div>
+                            <div class="bio-card-name">Facial</div>
+                            <div id="bioStatusFace" class="bio-card-status">Não cadastrada</div>
+                            <button type="button" id="btnBioFace" class="bio-card-btn register" onclick="handleBioCardAction('face')">Cadastrar</button>
+                        </div>
+                        <div id="bioCardFinger" class="bio-card">
+                            <div class="bio-card-icon">👆</div>
+                            <div class="bio-card-name">Digital</div>
+                            <div id="bioStatusFinger" class="bio-card-status">Não cadastrada</div>
+                            <button type="button" id="btnBioFinger" class="bio-card-btn register" onclick="handleBioCardAction('finger')">Cadastrar</button>
+                        </div>
+                    </div>
+                    <div class="login-divider">ou entre com sua senha</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPass">Senha</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="loginPass" class="form-input" placeholder="Digite sua senha" required>
+                        <button type="button" class="toggle-pass" onclick="togglePassVisibility('loginPass')">👁️</button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Entrar com Senha</button>
+                <div id="loginError" class="login-error"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- APP PRINCIPAL -->
+    <div id="appShell" class="app-shell">
+        <aside class="sidebar">
+            <div class="sidebar-brand">💰 Meu caixinha 2027</div>
+            <div class="sidebar-badge" id="sidebarUserBadge">Usuário</div>
+            <nav class="nav-menu">
+                <button type="button" class="nav-btn" id="navGroupOverview" onclick="switchAdminTab('groupOverview')" style="display:none;">👥 Visão Geral do Grupo</button>
+                <button type="button" class="nav-btn" id="navPayments" onclick="switchAdminTab('payments')" style="display:none;">💸 Lançar Pagamentos</button>
+                <button type="button" class="nav-btn" id="navLoans" onclick="switchAdminTab('loans')" style="display:none;">🤝 Lançar Empréstimos</button>
+                <button type="button" class="nav-btn" id="navReceipts" onclick="switchAdminTab('receipts')" style="display:none;">📅 Gerenciar Recebimento</button>
+                <button type="button" class="nav-btn" id="navUsers" onclick="switchAdminTab('users')" style="display:none;">🔑 Painéis, Senhas e Biometria</button>
+                <button type="button" class="nav-btn active" id="navDashboard" onclick="switchAdminTab('dashboard')">📊 Visão Geral (Participantes)</button>
+            </nav>
+            <button type="button" class="logout-btn" onclick="logout()">🚪 Sair da conta</button>
+        </aside>
+
+        <div class="mobile-topbar">
+            <strong>💰 Meu caixinha 2027</strong>
+            <button type="button" class="btn-sm-outline" style="background:transparent; color:#fff; border-color:rgba(255,255,255,0.28); padding:6px 10px;" onclick="logout()">Sair</button>
+        </div>
+        <div class="mobile-nav" id="mobileNav">
+            <button type="button" id="mobGroupOverview" onclick="switchAdminTab('groupOverview')" style="display:none;">👥 Grupo</button>
+            <button type="button" id="mobPayments" onclick="switchAdminTab('payments')" style="display:none;">💸 Pagamentos</button>
+            <button type="button" id="mobLoans" onclick="switchAdminTab('loans')" style="display:none;">🤝 Empréstimos</button>
+            <button type="button" id="mobReceipts" onclick="switchAdminTab('receipts')" style="display:none;">📅 Recebimento</button>
+            <button type="button" id="mobUsers" onclick="switchAdminTab('users')" style="display:none;">🔑 Senhas/Bio</button>
+            <button type="button" id="mobDashboard" class="active" onclick="switchAdminTab('dashboard')">📊 Meu Painel</button>
+        </div>
+
+        <main class="main-content">
+
+            <!-- SEÇÃO A: VISÃO GERAL (PARTICIPANTES) -->
+            <section id="sectionDashboard">
+                <div class="header-row">
+                    <div class="header-actions">
+                        <h1 id="dashboardTitle">Gestão Financeira</h1>
+                        <div class="last-update-text" id="dashboardUpdateTime">ÚLTIMA ATUALIZAÇÃO DO SEU CAIXINHA: --/--/-- --:--:--</div>
+                    </div>
+                    <div class="actions-group">
+                        <div id="adminSwitcher" class="admin-switcher" style="display:none;">
+                            <label for="adminParticipantSelect">Ver painel de:</label>
+                            <select id="adminParticipantSelect" onchange="carregarDashboard(this.value)"></select>
+                        </div>
+                        <button type="button" class="btn-sm-outline" onclick="openMemberSecurityModal()">🔒 Segurança / Biometria</button>
+                        <button type="button" class="btn-sm-outline" onclick="toggleSelfPasswordVisibility()">👁️ Minha Senha</button>
+                        <button type="button" class="btn-sm-outline" onclick="exportTableToExcel('tableBottomExport', 'meu-caixinha-participante')">📊 Excel</button>
+                        <button type="button" class="btn-sm-outline" onclick="exportSectionToPDF('Relatório Individual - Meu Caixinha 2027', 'tableBottomExport')">📄 PDF</button>
+                    </div>
+                </div>
+                <div id="selfPasswordBanner" style="display:none; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:13px; color:#1e3a8a; align-items:center; justify-content:space-between;">
+                    <span>🔑 Sua senha atual: <strong id="selfPasswordValue">••••••••</strong></span>
+                    <button type="button" class="btn-sm-outline" onclick="document.getElementById('selfPasswordBanner').style.display='none'">Ocultar</button>
+                </div>
+
+                <div id="participantOverdueBanner" class="alert-banner warning"></div>
+
+                <div id="dashboardLoader" class="loader-box" style="display:none;">
+                    <div class="spinner"></div>
+                    <div id="dashboardLoaderText">Sincronizando base de dados...</div>
+                </div>
+
+                <div id="dashboardContent">
+                    <div class="kpi-grid-section" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                        <div class="kpi-card blue-top">
+                            <span class="kpi-label">Total Ganho no Caixinha Este Ano</span>
+                            <div class="kpi-value blue" id="kpiTotalDeposited">R$ 0,00</div>
+                        </div>
+                        <div class="kpi-card green-top">
+                            <span class="kpi-label">Mês de Recebimento Programado</span>
+                            <div class="kpi-value green" id="kpiForecast" style="font-size:17px; line-height:1.4;">Seu pagamento de R$1.100 será em Outubro</div>
+                        </div>
+                    </div>
+
+                    <div class="sim-smart-card">
+                        <h3>🚀 Simulador de Empréstimo Inteligente</h3>
+                        <p class="sub">Quanto mais você pede, melhor! Você acumula patrimônio enquanto movimenta seu crédito.</p>
+                        <div class="sim-smart-grid">
+                            <div class="form-group" style="margin:0;">
+                                <label for="simAmount" style="color:#92400e;">Valor Solicitado</label>
+                                <input type="number" id="simAmount" class="form-input" placeholder="R$ Simule aqui seu empréstimo" oninput="updateSimulator()">
+                            </div>
+                            <div class="sim-box">
+                                <span class="sim-box-label">Você Recebe</span>
+                                <span class="sim-box-val" id="simReceive">R$ 0,00</span>
+                            </div>
+                            <div class="sim-box repay">
+                                <span class="sim-box-label">Devolve (+30%)</span>
+                                <span class="sim-box-val" id="simRepay">R$ 0,00</span>
+                            </div>
+                            <div class="sim-box bonus">
+                                <span class="sim-box-badge">METADE É SEU!</span>
+                                <span class="sim-box-label">Acumula pra Você</span>
+                                <span class="sim-box-val" id="simBonus">R$ 0,00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="table-responsive">
+                            <table>
+                                <thead id="tableHeadTop"></thead>
+                                <tbody id="tableBodyTop"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="table-header-blue">Descontos e Ganhos</div>
+                        <div class="table-responsive">
+                            <table id="tableBottomExport">
+                                <thead id="tableHeadBottom"></thead>
+                                <tbody id="tableBodyBottom"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="tips-card" id="personalizedTipsCard">
+                        <h3>💡 Dicas Personalizadas para Turbinar seu Caixinha</h3>
+                        <ul id="personalizedTipsList"></ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEÇÃO B1: GERENCIAR RECEBIMENTO -->
+            <section id="sectionReceipts" style="display:none;">
+                <div class="header-row">
+                    <div class="header-actions">
+                        <h1>Gerenciar Recebimento (R$ 1.100)</h1>
+                        <div class="last-update-text">Ordem cronológica real: Junho/2027 → Maio/2028</div>
+                    </div>
+                    <div class="actions-group">
+                        <button type="button" class="btn-sm-outline" onclick="exportTableToExcel('receiptsTableExport', 'calendario-recebimento-2027')">📊 Excel</button>
+                        <button type="button" class="btn-sm-outline" onclick="exportSectionToPDF('Calendário de Recebimento - Meu Caixinha 2027', 'receiptsTableExport')">📄 PDF</button>
+                    </div>
+                </div>
+
+                <div class="admin-create-card">
+                    <div class="filter-bar-aligned" style="grid-template-columns: repeat(2, minmax(160px, 1fr)) auto;">
+                        <div class="form-group" style="margin:0;">
+                            <label for="filterReceiptMonth">Mês de Recebimento</label>
+                            <select id="filterReceiptMonth" class="form-select" onchange="renderReceiptsTable()">
+                                <option value="all">Todos (Junho → Maio)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label for="filterReceiptSearch">Buscar Membro</label>
+                            <input type="text" id="filterReceiptSearch" class="form-input" placeholder="Ex: Heloisa, Inaiara..." oninput="renderReceiptsTable()">
+                        </div>
+                        <div class="filter-actions-aligned">
+                            <button type="button" class="btn-sm-outline" style="height:40px; padding:0 14px;" onclick="document.getElementById('filterReceiptMonth').value='all'; document.getElementById('filterReceiptSearch').value=''; renderReceiptsTable();">Limpar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table id="receiptsTableExport">
+                            <thead>
+                                <tr>
+                                    <th class="sortable" onclick="toggleSort('receipts', 'mesIndex')">Ordem / Mês <span class="sort-icon" id="sort-receipts-mesIndex">▲</span></th>
+                                    <th class="sortable" onclick="toggleSort('receipts', 'label')">Participante / Cota <span class="sort-icon" id="sort-receipts-label">↕</span></th>
+                                    <th class="sortable" onclick="toggleSort('receipts', 'cotaNum')">Cota <span class="sort-icon" id="sort-receipts-cotaNum">↕</span></th>
+                                    <th>Alterar Mês (R$ 1.100)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="receiptsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEÇÃO B2: PAINÉIS, SENHAS E BIOMETRIA -->
+            <section id="sectionUsers" style="display:none;">
+                <div class="header-row">
+                    <div class="header-actions">
+                        <h1>Painéis, Senhas e Biometria</h1>
+                        <div class="last-update-text" id="usersSyncStatus">Visualize senhas, gerencie a biometria (Facial e Digital) de todos, inclusive do Joabe</div>
+                    </div>
+                    <div class="actions-group">
+                        <button type="button" class="btn-sm-outline" id="btnToggleAllPasswords" onclick="toggleAllAdminPasswords()">👁️ Mostrar Todas</button>
+                        <button type="button" class="btn-sm-primary" onclick="fetchPasswordsFromSheet(true)">🔄 Sincronizar</button>
+                        <button type="button" class="btn-sm-outline" onclick="exportTableToExcel('adminUsersTableExport', 'usuarios-caixinha-2027')">📊 Excel</button>
+                        <button type="button" class="btn-sm-outline" onclick="exportSectionToPDF('Usuários e Painéis - Meu Caixinha 2027', 'adminUsersTableExport')">📄 PDF</button>
+                    </div>
+                </div>
+
+                <div class="admin-create-card">
+                    <h3>➕ Adicionar Novo Participante</h3>
+                    <p class="sub">Cadastre um novo membro, GID da planilha e quantidade de cotas.</p>
+                    <form class="create-form-grid" onsubmit="handleCreateParticipant(event)">
+                        <div class="form-group">
+                            <label for="newUserName">Nome</label>
+                            <input type="text" id="newUserName" class="form-input" placeholder="Ex: Maria" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newUserPrep">Preposição</label>
+                            <select id="newUserPrep" class="form-select">
+                                <option value="da">da</option>
+                                <option value="do">do</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="newUserGid">GID da Planilha</label>
+                            <input type="text" id="newUserGid" class="form-input" placeholder="Ex: 123456789" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newUserCotas">Quantidade de Cotas</label>
+                            <select id="newUserCotas" class="form-select" onchange="toggleNewUserCota2Field()">
+                                <option value="1" selected>1 cota</option>
+                                <option value="2">2 cotas</option>
+                                <option value="3">3 cotas</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="newUserReceiptMonth">Mês Cota 1 (R$ 1.100)</label>
+                            <select id="newUserReceiptMonth" class="form-select">
+                                <option value="Junho/2027">Junho/2027</option>
+                                <option value="Julho/2027">Julho/2027</option>
+                                <option value="Agosto/2027">Agosto/2027</option>
+                                <option value="Setembro/2027">Setembro/2027</option>
+                                <option value="Outubro/2027" selected>Outubro/2027</option>
+                                <option value="Novembro/2027">Novembro/2027</option>
+                                <option value="Dezembro/2027">Dezembro/2027</option>
+                                <option value="Janeiro/2028">Janeiro/2028</option>
+                                <option value="Fevereiro/2028">Fevereiro/2028</option>
+                                <option value="Março/2028">Março/2028</option>
+                                <option value="Abril/2028">Abril/2028</option>
+                                <option value="Maio/2028">Maio/2028</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="newUserReceiptMonth2Wrap" style="display:none;">
+                            <label for="newUserReceiptMonth2">Mês Cota 2 (R$ 1.100)</label>
+                            <select id="newUserReceiptMonth2" class="form-select">
+                                <option value="Junho/2027">Junho/2027</option>
+                                <option value="Julho/2027">Julho/2027</option>
+                                <option value="Agosto/2027">Agosto/2027</option>
+                                <option value="Setembro/2027">Setembro/2027</option>
+                                <option value="Outubro/2027">Outubro/2027</option>
+                                <option value="Novembro/2027" selected>Novembro/2027</option>
+                                <option value="Dezembro/2027">Dezembro/2027</option>
+                                <option value="Janeiro/2028">Janeiro/2028</option>
+                                <option value="Fevereiro/2028">Fevereiro/2028</option>
+                                <option value="Março/2028">Março/2028</option>
+                                <option value="Abril/2028">Abril/2028</option>
+                                <option value="Maio/2028">Maio/2028</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button type="submit" class="btn-primary" style="margin-top:0;">Criar Painel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table id="adminUsersTableExport">
+                            <thead>
+                                <tr>
+                                    <th class="sortable" onclick="toggleSort('users', 'nome')">Participante <span class="sort-icon" id="sort-users-nome">↕</span></th>
+                                    <th class="sortable" onclick="toggleSort('users', 'gid')">GID <span class="sort-icon" id="sort-users-gid">↕</span></th>
+                                    <th class="sortable" onclick="toggleSort('users', 'cotas')">Cotas <span class="sort-icon" id="sort-users-cotas">↕</span></th>
+                                    <th>Senha Atual</th>
+                                    <th>Biometria (Facial / Digital)</th>
+                                    <th class="sortable" onclick="toggleSort('users', 'status')">Status <span class="sort-icon" id="sort-users-status">↕</span></th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminUsersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEÇÃO C: VISÃO GERAL DO GRUPO -->
+            <section id="sectionGroupOverview" style="display:none;">
+                <div class="header-row">
+                    <div class="header-actions">
+                        <h1>Visão Geral do Grupo</h1>
+                        <div class="last-update-text" id="groupOverviewTime">Sincronizando aba geral (gid=1484817366)...</div>
+                    </div>
+                    <div class="actions-group">
+                        <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; background:#fff; border:1px solid #cbd5e1; padding:7px 11px; border-radius:8px; cursor:pointer; user-select:none;">
+                            <input type="checkbox" id="chkIncludeJoabeTransfer" onchange="renderGroupOverviewTable()" style="width:14px; height:14px; cursor:pointer;">
+                            Incluir Joabe
+                        </label>
+                        <button type="button" class="btn-sm-outline" onclick="exportTableToExcel('groupOverviewTableExport', 'visao-geral-grupo-2027')">📊 Excel</button>
+                        <button type="button" class="btn-sm-outline" onclick="exportSectionToPDF('Visão Geral do Grupo - Meu Caixinha 2027', 'groupOverviewTableExport')">📄 PDF</button>
+                        <button type="button" class="btn-sm-primary" onclick="loadGroupOverviewSheet()">🔄 Atualizar</button>
+                    </div>
+                </div>
+
+                <div id="adminOverdueBanner" class="alert-banner danger"></div>
+
+                <div class="kpi-grid-section">
+                    <div class="kpi-card" style="border-top:4px solid #9333ea;">
+                        <span class="kpi-label">Total para Transferência</span>
+                        <div class="kpi-value" style="color:#7e22ce;" id="grpKpiTransferencia">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-card blue-top">
+                        <span class="kpi-label">Total Geral do Caixinha</span>
+                        <div class="kpi-value blue" id="grpKpiTotalGeral">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-card green-top">
+                        <span class="kpi-label">Total Emprestado no Projeto</span>
+                        <div class="kpi-value green" id="grpKpiEmprestado">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-card" style="border-top:4px solid #dc2626;">
+                        <span class="kpi-label">Empréstimo Fora do Caixa</span>
+                        <div class="kpi-value" style="color:#dc2626;" id="grpKpiForaCaixa">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-card" style="border-top:4px solid #eab308;">
+                        <span class="kpi-label">Total de Multa 20%</span>
+                        <div class="kpi-value" style="color:#ca8a04;" id="grpKpiMulta">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-card" style="border-top:4px solid #16a34a;">
+                        <span class="kpi-label">Falta Pagar R$ 1.100</span>
+                        <div class="kpi-value" style="color:#15803d;" id="grpKpiFalta1100">R$ 0,00</div>
+                    </div>
+                </div>
+
+                <div class="kpi-grid-section">
+                    <div class="kpi-card blue-top">
+                        <span class="kpi-label">Total de Membros</span>
+                        <div class="kpi-value blue" id="grpKpiTotal">0</div>
+                    </div>
+                    <div class="kpi-card green-top">
+                        <span class="kpi-label">Membros Ativos / OK</span>
+                        <div class="kpi-value green" id="grpKpiActive">0</div>
+                    </div>
+                    <div class="kpi-card" style="border-top:4px solid #f59e0b;">
+                        <span class="kpi-label">Pendentes</span>
+                        <div class="kpi-value" style="color:#d97706;" id="grpKpiPending">0</div>
+                    </div>
+                    <div class="kpi-card" style="border-top:4px solid #6366f1;">
+                        <span class="kpi-label">Saúde do Grupo</span>
+                        <div class="kpi-value" style="color:#4f46e5;" id="grpKpiHealth">0%</div>
+                    </div>
+                </div>
+
+                <div class="admin-create-card">
+                    <div class="filter-bar-aligned" style="grid-template-columns: repeat(3, minmax(140px, 1fr)) auto;">
+                        <div class="form-group" style="margin:0;">
+                            <label for="filterGrpMember">Membro</label>
+                            <input type="text" id="filterGrpMember" class="form-input" placeholder="Buscar membro...">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label for="filterGrpStatus">Status</label>
+                            <select id="filterGrpStatus" class="form-select">
+                                <option value="all">Todos</option>
+                                <option value="ativo">Ativo / OK</option>
+                                <option value="pendente">Pendente</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label for="filterGrp1100">R$ 1.100 Antecipado</label>
+                            <select id="filterGrp1100" class="form-select">
+                                <option value="all">Todos</option>
+                                <option value="pago">Pago</option>
+                                <option value="pendente">Falta Pagar</option>
+                            </select>
+                        </div>
+                        <div class="filter-actions-aligned">
+                            <button type="button" class="btn-sm-primary" style="height:40px; padding:0 18px;" onclick="renderGroupOverviewTable()">OK</button>
+                            <button type="button" class="btn-sm-outline" style="height:40px; padding:0 14px;" onclick="clearGroupFilters()">Limpar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>📊 Desempenho por Membro</h3>
+                        <div class="chart-box"><canvas id="groupBarChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>🍩 Status Geral do Grupo</h3>
+                        <div class="chart-box"><canvas id="groupDoughnutChart"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table id="groupOverviewTableExport">
+                            <thead id="groupOverviewHead"></thead>
+                            <tbody id="groupOverviewBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEÇÃO D: LANÇAR PAGAMENTOS -->
+            <section id="sectionPayments" style="display:none;">
+                <div class="header-row">
+                    <div class="header-actions">
+                        <h1>Lançar Pagamentos Mensais</h1>
+                        <div class="last-update-text" id="paymentsSheetStatus">Sincronizado com a aba de pagamentos da planilha</div>
+                    </div>
+                    <div class="actions-group">
+                        <button type="button" class="btn-sm-outline" onclick="exportTableToExcel('paymentsTableExport', 'pagamentos-caixinha-2027')">📊 Excel</button>
+                        <button type="button" class="btn-sm-outline" onclick="exportSectionToPDF('Pagamentos Mensais - Meu Caixinha 2027', 'paymentsTableExport')">📄 PDF</button>
+                        <button type="button" class="btn-sm-primary" onclick="loadPaymentsFromSheet()">🔄 Atualizar</button>
+                    </div>
+                </div>
+
+                <div class="sub-tabs">
+                    <button type="button" class="sub-tab-btn active" id="subTabPayList" onclick="switchPaymentSubTab('list')">📋 Consultar / Filtrar</button>
+                    <button type="button" class="sub-tab-btn" id="subTabPayNew" onclick="switchPaymentSubTab('new')">➕ Novo Pagamento</button>
+                </div>
+
+                <div id="payNewPanel" style="display:none;">
+                    <div class="admin-create-card">
+                        <h3>💸 Registrar Pagamento</h3>
+                        <p class="sub">Preencha os mesmos campos da planilha para lançar um pagamento mensal.</p>
+                        <div class="form-group" style="margin-bottom:14px;">
+                            <label for="appsScriptUrlInput">URL do Google Apps Script (Web App)</label>
+                            <input type="text" id="appsScriptUrlInput" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveAppsScriptUrl(this.value)">
+                        </div>
+                        <form class="create-form-grid" onsubmit="handleSubmitPayment(event)">
+                            <div class="form-group">
+                                <label for="payMonth">MES</label>
+                                <select id="payMonth" class="form-select">
+                                    <option value="Dezembro/2026">Dezembro/2026</option>
+                                    <option value="Janeiro/2027" selected>Janeiro/2027</option>
+                                    <option value="Fevereiro/2027">Fevereiro/2027</option>
+                                    <option value="Março/2027">Março/2027</option>
+                                    <option value="Abril/2027">Abril/2027</option>
+                                    <option value="Maio/2027">Maio/2027</option>
+                                    <option value="Junho/2027">Junho/2027</option>
+                                    <option value="Julho/2027">Julho/2027</option>
+                                    <option value="Agosto/2027">Agosto/2027</option>
+                                    <option value="Setembro/2027">Setembro/2027</option>
+                                    <option value="Outubro/2027">Outubro/2027</option>
+                                    <option value="Novembro/2027">Novembro/2027</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="payParticipant">Nomes</label>
+                                <select id="payParticipant" class="form-select"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="payType">PAGAMENTO / ATRASO</label>
+                                <select id="payType" class="form-select" onchange="toggleNewPayFineField()">
+                                    <option value="em_dia">PAGAMENTO (Em dia)</option>
+                                    <option value="atraso">PAGAMENTO EM ATRASO</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="payAmount">Valor (R$)</label>
+                                <input type="number" step="0.01" id="payAmount" class="form-input" placeholder="Ex: 150.00" oninput="suggestPayFine('payType','payAmount','payMulta')" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="payMulta">Multa por Atraso (R$)</label>
+                                <input type="number" step="0.01" id="payMulta" class="form-input" placeholder="0.00" value="0">
+                            </div>
+                            <div>
+                                <button type="submit" id="btnSubmitPayment" class="btn-primary" style="margin-top:0;">Registrar Pagamento</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="payListPanel">
+                    <div class="admin-create-card">
+                        <div class="filter-bar-aligned">
+                            <div class="form-group" style="margin:0;">
+                                <label for="filterPayMonth">MES</label>
+                                <select id="filterPayMonth" class="form-select">
+                                    <option value="all">Todos os Meses</option>
+                                    <option value="Dezembro/2026">Dezembro/2026</option>
+                                    <option value="Janeiro/2027">Janeiro/2027</option>
+                                    <option value="Fevereiro/2027">Fevereiro/2027</option>
+                                    <option value="Março/2027">Março/2027</option>
+                                    <option value="Abril/2027">Abril/2027</option>
+                                    <option value="Maio/2027">Maio/2027</option>
+                                    <option value="Junho/2027">Junho/2027</option>
+                                    <option value="Julho/2027">Julho/2027</option>
+                                    <option value="Agosto/2027">Agosto/2027</option>
+                                    <option value="Setembro/2027">Setembro/2027</option>
+                                    <option value="Outubro/2027">Outubro/2027</option>
+                                    <option value="Novembro/2027">Novembro/2027</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin:0;">
+                                <label for="filterPayMember">Nomes</label>
+                                <select id="filterPayMember" class="form-select"><option value="all">Todos os Membros</option></select>
+                            </div>
+                            <div class="form-group" style="margin:0;">
+                                <label for="filterPayType">Tipo</label>
+                                <select id="filterPayType" class="form-select">
+                                    <option value="all">Todos</option>
+                                    <option value="em_dia">PAGAMENTO</option>
+                                    <option value="atraso">PAGAMENTO EM ATRASO</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin:0;">
+                                <label for="filterPayStatus">Status</label>
+                                <select id="filterPayStatus" class="form-select">
+                                    <option value="all">Todos</option>
+                                    <option value="ok">OK</option>
+                                    <option value="pending">Pendente</option>
+                                </select>
+                            </div>
+                            <div class="filter-actions-aligned">
+                                <button type="button" class="btn-sm-primary" style="height:40px; padding:0 18px;" onclick="applyPaymentFilters()">OK</button>
+                                <button type="button" class="btn-sm-outline" style="height:40px; padding:0 14px;" onclick="clearPaymentFilters()">Limpar</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="table-responsive">
+                            <table id="paymentsTableExport">
+                                <thead>
+                                    <tr>
+                                        <th class="sortable" onclick="toggleSort('payments', 'mes')">MES <span class="sort-icon" id="sort-payments-mes">↕</span></th>
+                                        <th class="sortable" onclick="toggleSort('payments', 'participante')">Nomes <span class="sort-icon" id="sort-payments-participante">↕</span></th>
+                                        <th class="sortable" onclick="toggleSort('payments', 'tipoPagamento')">Tipo <span class="sort-icon" id="sort-payments-tipoPagamento">↕</span></th>
+                                        <th class="sortable" onclick="toggleSort('payments', 'valor')">Valor <span class="sort-icon" id="sort-payments-valor">↕</span></th>
+                                        <th class="sortable" onclick="toggleSort('payments', 'multa')">MULTA 20% <span class="sort-icon" id="sort-payments-multa">↕</span></th>
+                                        <th class="sortable" onclick="toggleSort('payments', 'ok')">Status (Clique p/ alterar) <span class="sort-icon" id="sort-payments-ok">↕</span></th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="paymentsLogBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEÇÃO E: LANÇAR EMPRÉSTIMOS -->
+            <section id="sectionLoans" style="display:none;">
+                <div class="header-row">
+                    <div class="header-actions">
+                        <h1>Lançar Empréstimos</h1>
+                        <div class="last-update-text" id="loansUpdateTime">Sincronizado com a aba de empréstimos da planilha</div>
+                    </div>
+                    <div class="actions-group">
+                        <button type="button" class="btn-sm-outline" onclick="exportTableToExcel('loansTableExport', 'emprestimos-caixinha-2027')">📊 Excel</button>
+                        <button type="button" class="btn-sm-outline" onclick="exportSectionToPDF('Empréstimos - Meu Caixinha 2027', 'loansTableExport')">📄 PDF</button>
+                        <button type="button" class="btn-sm-primary" onclick="loadLoansFromSheet()">🔄 Atualizar</button>
+                    </div>
+                </div>
+
+                <div class="kpi-grid-section">
+                    <div class="kpi-card blue-top">
+                        <span class="kpi-label">Total Empréstimos</span>
+                        <div class="kpi-value blue" id="loanKpiCount">0</div>
+                    </div>
+                    <div class="kpi-card green-top">
+                        <span class="kpi-label">Total Emprestado</span>
+                        <div class="kpi-value green" id="loanKpiTotal">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-card" style="border-top:4px solid #f59e0b;">
+                        <span class="kpi-label">DEV com 30%</span>
+                        <div class="kpi-value" style="color:#d97706;" id="loanKpiReturn">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-card" style="border-top:4px solid #6366f1;">
+                        <span class="kpi-label">% Membro (15%)</span>
+                        <div class="kpi-value" style="color:#4f46e5;" id="loanKpiBonus">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-card" style="border-top:4px solid #dc2626;">
+                        <span class="kpi-label">Fora do Caixa</span>
+                        <div class="kpi-value" style="color:#dc2626;" id="loanKpiOut">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-card green-top">
+                        <span class="kpi-label">Em Caixa</span>
+                        <div class="kpi-value green" id="loanKpiInCash">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-card" style="border-top:4px solid #0ea5e9;">
+                        <span class="kpi-label">Recebido / Quitado</span>
+                        <div class="kpi-value" style="color:#0284c7;" id="loanKpiReceived">R$ 0,00</div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>📅 Quanto Saiu em Cada Mês</h3>
+                        <div class="chart-box"><canvas id="loansByMonthChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>🏆 Quem Pegou Mais</h3>
+                        <div class="chart-box"><canvas id="loansByMemberChart"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="tips-card" id="loanInsightsCard" style="margin-top:0; margin-bottom:18px;">
+                    <h3>📈 Insights para Evolução dos Empréstimos</h3>
+                    <ul id="loanInsightsList">
+                        <li>Carregando análise da carteira de empréstimos...</li>
+                    </ul>
+                </div>
+
+                <div class="sub-tabs">
+                    <button type="button" class="sub-tab-btn active" id="subTabLoanList" onclick="switchLoanSubTab('list')">📋 Consultar / Filtrar</button>
+                    <button type="button" class="sub-tab-btn" id="subTabLoanNew" onclick="switchLoanSubTab('new')">➕ Novo Empréstimo</button>
+                </div>
+
+                <div id="loanNewPanel" style="display:none;">
+                    <div class="admin-create-card">
+                        <h3>🤝 Registrar Empréstimo</h3>
+                        <p class="sub">Preencha os mesmos campos da planilha. O sistema calcula automaticamente os juros e bônus.</p>
+                        <form class="create-form-grid" onsubmit="handleSubmitLoan(event)">
+                            <div class="form-group">
+                                <label for="loanMonth">MESES</label>
+                                <select id="loanMonth" class="form-select">
+                                    <option value="Dezembro/2026">Dezembro/2026</option>
+                                    <option value="Janeiro/2027" selected>Janeiro/2027</option>
+                                    <option value="Fevereiro/2027">Fevereiro/2027</option>
+                                    <option value="Março/2027">Março/2027</option>
+                                    <option value="Abril/2027">Abril/2027</option>
+                                    <option value="Maio/2027">Maio/2027</option>
+                                    <option value="Junho/2027">Junho/2027</option>
+                                    <option value="Julho/2027">Julho/2027</option>
+                                    <option value="Agosto/2027">Agosto/2027</option>
+                                    <option value="Setembro/2027">Setembro/2027</option>
+                                    <option value="Outubro/2027">Outubro/2027</option>
+                                    <option value="Novembro/2027">Novembro/2027</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="loanParticipant">MEMBRO</label>
+                                <select id="loanParticipant" class="form-select"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="loanIndicado">NOME DO INDICADO</label>
+                                <input type="text" id="loanIndicado" class="form-input" placeholder="********">
+                            </div>
+                            <div class="form-group">
+                                <label for="loanAmount">EMPRESTIMO SEM MULTA</label>
+                                <input type="number" step="0.01" id="loanAmount" class="form-input" placeholder="Ex: 500" oninput="previewLoanCalc()" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="loanVencimento">Data Vencimento</label>
+                                <input type="date" id="loanVencimento" class="form-input" required>
+                            </div>
+                            <div>
+                                <button type="submit" class="btn-primary" style="margin-top:0;">Registrar Empréstimo</button>
+                            </div>
+                        </form>
+                        <div id="loanCalcPreview" style="margin-top:10px; font-size:12px; color:#2563eb; font-weight:600;"></div>
+                    </div>
+                </div>
+
+                <div id="loanListPanel">
+                    <div class="admin-create-card">
+                        <div class="filter-bar-aligned">
+                            <div class="form-group" style="margin:0;">
+                                <label for="filterLoanMonth">MESES</label>
+                                <select id="filterLoanMonth" class="form-select">
+                                    <option value="all">Todos os Meses</option>
+                                    <option value="Dezembro/2026">Dezembro/2026</option>
+                                    <option value="Janeiro/2027">Janeiro/2027</option>
+                                    <option value="Fevereiro/2027">Fevereiro/2027</option>
+                                    <option value="Março/2027">Março/2027</option>
+                                    <option value="Abril/2027">Abril/2027</option>
+                                    <option value="Maio/2027">Maio/2027</option>
+                                    <option value="Junho/2027">Junho/2027</option>
+                                    <option value="Julho/2027">Julho/2027</option>
+                                    <option value="Agosto/2027">Agosto/2027</option>
+                                    <option value="Setembro/2027">Setembro/2027</option>
+                                    <option value="Outubro/2027">Outubro/2027</option>
+                                    <option value="Novembro/2027">Novembro/2027</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin:0;">
+                                <label for="filterLoanMember">MEMBRO</label>
+                                <select id="filterLoanMember" class="form-select"><option value="all">Todos os Membros</option></select>
+                            </div>
+                            <div class="form-group" style="margin:0;">
+                                <label for="filterLoanSearch">INDICADO</label>
+                                <input type="text" id="filterLoanSearch" class="form-input" placeholder="Buscar indicado...">
+                            </div>
+                            <div class="form-group" style="margin:0;">
+                                <label for="filterLoanStatus">Status</label>
+                                <select id="filterLoanStatus" class="form-select">
+                                    <option value="all">Todos</option>
+                                    <option value="ok">OK</option>
+                                    <option value="pending">Pendente</option>
+                                    <option value="vencido">Vencido</option>
+                                </select>
+                            </div>
+                            <div class="filter-actions-aligned">
+                                <button type="button" class="btn-sm-primary" style="height:40px; padding:0 18px;" onclick="applyLoanFilters()">OK</button>
+                                <button type="button" class="btn-sm-outline" style="height:40px; padding:0 14px;" onclick="clearLoanFilters()">Limpar</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="table-responsive">
+                            <table id="loansTableExport">
+                                <thead>
+                                    <tr>
+                                        <th class="sortable" onclick="toggleSort('loans', 'mes')">MESES <span class="sort-icon" id="sort-loans-mes">↕</span></th>
+                                        <th class="sortable" onclick="toggleSort('loans', 'participante')">MEMBRO <span class="sort-icon" id="sort-loans-participante">↕</span></th>
+                                        <th class="sortable" onclick="toggleSort('loans', 'indicado')">NOME <span class="sort-icon" id="sort-loans-indicado">↕</span></th>
+                                        <th class="sortable" onclick="toggleSort('loans', 'valor')">EMPRESTIMO <span class="sort-icon" id="sort-loans-valor">↕</span></th>
+                                        <th class="sortable" onclick="toggleSort('loans', 'vencimento')">Vencimento <span class="sort-icon" id="sort-loans-vencimento">↕</span></th>
+                                        <th class="sortable" onclick="toggleSort('loans', 'juros30')">DEV 30% <span class="sort-icon" id="sort-loans-juros30">↕</span></th>
+                                        <th class="sortable" onclick="toggleSort('loans', 'somaComMulta')">SOMA C/ MULTA <span class="sort-icon" id="sort-loans-somaComMulta">↕</span></th>
+                                        <th class="sortable" onclick="toggleSort('loans', 'multa')">Multa 20% <span class="sort-icon" id="sort-loans-multa">↕</span></th>
+                                        <th class="sortable" onclick="toggleSort('loans', 'pctMembro')">% Membro <span class="sort-icon" id="sort-loans-pctMembro">↕</span></th>
+                                        <th class="sortable" onclick="toggleSort('loans', 'pctAdmin')">% Admin <span class="sort-icon" id="sort-loans-pctAdmin">↕</span></th>
+                                        <th class="sortable" onclick="toggleSort('loans', 'totalEmprestado')">Total <span class="sort-icon" id="sort-loans-totalEmprestado">↕</span></th>
+                                        <th class="sortable" onclick="toggleSort('loans', 'valorPago')">Pago <span class="sort-icon" id="sort-loans-valorPago">↕</span></th>
+                                        <th class="sortable" onclick="toggleSort('loans', 'status')">Status <span class="sort-icon" id="sort-loans-status">↕</span></th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="loansLogBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- MODAL: SEGURANÇA E BIOMETRIA DO MEMBRO -->
+    <div id="modalSecurity" class="modal-backdrop">
+        <div class="modal-card">
+            <h2>🔒 Segurança e Biometria</h2>
+            <p>Gerencie sua Biometria Facial, Digital e altere sua senha.</p>
+            <div class="bio-grid" style="margin-bottom:16px;">
+                <div id="secCardFace" class="bio-card">
+                    <div class="bio-card-icon">😀</div>
+                    <div class="bio-card-name">Facial</div>
+                    <div id="secStatusFace" class="bio-card-status">Não cadastrada</div>
+                    <button type="button" id="secBtnFace" class="bio-card-btn register" onclick="registerBiometricForCurrentUser('face')">Cadastrar</button>
+                    <button type="button" id="secDelFace" class="btn-sm-danger" style="display:none; width:100%; padding:5px;" onclick="removeBiometric(currentUser.id, 'face')">Excluir</button>
+                </div>
+                <div id="secCardFinger" class="bio-card">
+                    <div class="bio-card-icon">👆</div>
+                    <div class="bio-card-name">Digital</div>
+                    <div id="secStatusFinger" class="bio-card-status">Não cadastrada</div>
+                    <button type="button" id="secBtnFinger" class="bio-card-btn register" onclick="registerBiometricForCurrentUser('finger')">Cadastrar</button>
+                    <button type="button" id="secDelFinger" class="btn-sm-danger" style="display:none; width:100%; padding:5px;" onclick="removeBiometric(currentUser.id, 'finger')">Excluir</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="secNewPass">Nova Senha</label>
+                <input type="text" id="secNewPass" class="form-input" placeholder="Digite sua nova senha">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeModal('modalSecurity')">Fechar</button>
+                <button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="saveMemberOwnPassword()">Salvar Nova Senha</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: EDITAR PAGAMENTO -->
+    <div id="modalEditPayment" class="modal-backdrop">
+        <div class="modal-card">
+            <h2>Editar Pagamento</h2>
+            <p>Altere as informações abaixo. Se o valor for 0, o status muda para Pendente.</p>
+            <div class="form-group">
+                <label for="editPayMonth">MES</label>
+                <select id="editPayMonth" class="form-select">
+                    <option value="Dezembro/2026">Dezembro/2026</option>
+                    <option value="Janeiro/2027">Janeiro/2027</option>
+                    <option value="Fevereiro/2027">Fevereiro/2027</option>
+                    <option value="Março/2027">Março/2027</option>
+                    <option value="Abril/2027">Abril/2027</option>
+                    <option value="Maio/2027">Maio/2027</option>
+                    <option value="Junho/2027">Junho/2027</option>
+                    <option value="Julho/2027">Julho/2027</option>
+                    <option value="Agosto/2027">Agosto/2027</option>
+                    <option value="Setembro/2027">Setembro/2027</option>
+                    <option value="Outubro/2027">Outubro/2027</option>
+                    <option value="Novembro/2027">Novembro/2027</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="editPayMember">Nomes</label>
+                <input type="text" id="editPayMember" class="form-input">
+            </div>
+            <div class="form-group">
+                <label for="editPayType">Tipo</label>
+                <select id="editPayType" class="form-select" onchange="suggestPayFine('editPayType','editPayAmount','editPayMulta')">
+                    <option value="em_dia">PAGAMENTO (Em dia)</option>
+                    <option value="atraso">PAGAMENTO EM ATRASO</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="editPayAmount">Valor (R$)</label>
+                <input type="number" step="0.01" id="editPayAmount" class="form-input" oninput="suggestPayFine('editPayType','editPayAmount','editPayMulta'); syncEditPayStatusFromAmount();">
+            </div>
+            <div class="form-group">
+                <label for="editPayMulta">Multa por Atraso (R$)</label>
+                <input type="number" step="0.01" id="editPayMulta" class="form-input" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label for="editPayStatus">Status</label>
+                <select id="editPayStatus" class="form-select">
+                    <option value="ok">✅ OK</option>
+                    <option value="pending">⏳ Pendente</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeModal('modalEditPayment')">Cancelar</button>
+                <button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="confirmEditPayment()">Salvar na Planilha</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: EDITAR EMPRÉSTIMO -->
+    <div id="modalEditLoan" class="modal-backdrop">
+        <div class="modal-card">
+            <h2>Editar Empréstimo</h2>
+            <p>Altere os dados do empréstimo abaixo e salve.</p>
+            <div class="form-group">
+                <label for="editLoanMonth">MESES</label>
+                <select id="editLoanMonth" class="form-select">
+                    <option value="Dezembro/2026">Dezembro/2026</option>
+                    <option value="Janeiro/2027">Janeiro/2027</option>
+                    <option value="Fevereiro/2027">Fevereiro/2027</option>
+                    <option value="Março/2027">Março/2027</option>
+                    <option value="Abril/2027">Abril/2027</option>
+                    <option value="Maio/2027">Maio/2027</option>
+                    <option value="Junho/2027">Junho/2027</option>
+                    <option value="Julho/2027">Julho/2027</option>
+                    <option value="Agosto/2027">Agosto/2027</option>
+                    <option value="Setembro/2027">Setembro/2027</option>
+                    <option value="Outubro/2027">Outubro/2027</option>
+                    <option value="Novembro/2027">Novembro/2027</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="editLoanMember">MEMBRO</label>
+                <input type="text" id="editLoanMember" class="form-input">
+            </div>
+            <div class="form-group">
+                <label for="editLoanIndicado">NOME DO INDICADO</label>
+                <input type="text" id="editLoanIndicado" class="form-input">
+            </div>
+            <div class="form-group">
+                <label for="editLoanAmount">EMPRESTIMO SEM MULTA</label>
+                <input type="number" step="0.01" id="editLoanAmount" class="form-input">
+            </div>
+            <div class="form-group">
+                <label for="editLoanMulta">MULTA DE 20% / JUROS ADICIONAL (R$)</label>
+                <input type="number" step="0.01" id="editLoanMulta" class="form-input" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label for="editLoanVenc">Data Vencimento</label>
+                <input type="date" id="editLoanVenc" class="form-input">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeModal('modalEditLoan')">Cancelar</button>
+                <button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="confirmEditLoan()">Salvar na Planilha</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: EDITAR PARTICIPANTE -->
+    <div id="modalEditUser" class="modal-backdrop">
+        <div class="modal-card">
+            <h2>Editar Participante</h2>
+            <p>Atualize o nome, preposição, GID, quantidade de cotas e o mês de recebimento (R$ 1.100).</p>
+            <div class="form-group">
+                <label for="editUserName">Nome</label>
+                <input type="text" id="editUserName" class="form-input">
+            </div>
+            <div class="form-group">
+                <label for="editUserPrep">Preposição</label>
+                <select id="editUserPrep" class="form-select">
+                    <option value="da">da</option>
+                    <option value="do">do</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="editUserGid">GID da Planilha</label>
+                <input type="text" id="editUserGid" class="form-input">
+            </div>
+            <div class="form-group">
+                <label for="editUserCotas">Quantidade de Cotas</label>
+                <select id="editUserCotas" class="form-select" onchange="toggleEditUserCota2Field()">
+                    <option value="1">1 cota</option>
+                    <option value="2">2 cotas</option>
+                    <option value="3">3 cotas</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="editUserReceiptMonth">Mês Cota 1 (R$ 1.100)</label>
+                <select id="editUserReceiptMonth" class="form-select">
+                    <option value="Junho/2027">Junho/2027</option>
+                    <option value="Julho/2027">Julho/2027</option>
+                    <option value="Agosto/2027">Agosto/2027</option>
+                    <option value="Setembro/2027">Setembro/2027</option>
+                    <option value="Outubro/2027">Outubro/2027</option>
+                    <option value="Novembro/2027">Novembro/2027</option>
+                    <option value="Dezembro/2027">Dezembro/2027</option>
+                    <option value="Janeiro/2028">Janeiro/2028</option>
+                    <option value="Fevereiro/2028">Fevereiro/2028</option>
+                    <option value="Março/2028">Março/2028</option>
+                    <option value="Abril/2028">Abril/2028</option>
+                    <option value="Maio/2028">Maio/2028</option>
+                </select>
+            </div>
+            <div class="form-group" id="editUserReceiptMonth2Wrap" style="display:none;">
+                <label for="editUserReceiptMonth2">Mês Cota 2 (R$ 1.100)</label>
+                <select id="editUserReceiptMonth2" class="form-select">
+                    <option value="Junho/2027">Junho/2027</option>
+                    <option value="Julho/2027">Julho/2027</option>
+                    <option value="Agosto/2027">Agosto/2027</option>
+                    <option value="Setembro/2027">Setembro/2027</option>
+                    <option value="Outubro/2027">Outubro/2027</option>
+                    <option value="Novembro/2027">Novembro/2027</option>
+                    <option value="Dezembro/2027">Dezembro/2027</option>
+                    <option value="Janeiro/2028">Janeiro/2028</option>
+                    <option value="Fevereiro/2028">Fevereiro/2028</option>
+                    <option value="Março/2028">Março/2028</option>
+                    <option value="Abril/2028">Abril/2028</option>
+                    <option value="Maio/2028">Maio/2028</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeModal('modalEditUser')">Cancelar</button>
+                <button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="confirmEditUser()">Salvar Alterações</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ALTERAR SENHA -->
+    <div id="modalPassword" class="modal-backdrop">
+        <div class="modal-card">
+            <h2 id="modalPassTitle">Alterar Senha</h2>
+            <p id="modalPassSub">Defina uma nova senha para o participante.</p>
+            <div class="form-group">
+                <label for="modalNewPass">Nova Senha</label>
+                <input type="text" id="modalNewPass" class="form-input" placeholder="Digite a nova senha">
+            </div>
+            <div id="modalForceWrap" class="form-group" style="display:flex; align-items:center; gap:8px; margin-top:8px;">
+                <input type="checkbox" id="modalForceChange" style="width:16px; height:16px;">
+                <label for="modalForceChange" style="margin:0; text-transform:none; font-size:13px; color:#334155;">Forçar usuário a trocar a senha no próximo login</label>
+            </div>
+            <div class="modal-actions">
+                <button type="button" id="modalCancelBtn" class="btn-secondary" onclick="closeModal('modalPassword')">Cancelar</button>
+                <button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="confirmPasswordChange()">Salvar Senha</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'meu-caixinha-2027';
+        const fallbackFirebaseConfig = {
+            apiKey: "AIzaSyDlAu2olO7hynMV67dt3G4y8Z3STYOTSns",
+            authDomain: "meucaixinha2027.firebaseapp.com",
+            projectId: "meucaixinha2027",
+            storageBucket: "meucaixinha2027.firebasestorage.app",
+            messagingSenderId: "693639154533",
+            appId: "1:693639154533:web:9cc6cffd7ae37bacfbef8c"
+        };
+        const rawConfig = (typeof __firebase_config !== 'undefined') ? JSON.parse(__firebase_config) : fallbackFirebaseConfig;
+        let db = null; let auth = null; let firebaseReady = false;
+
+        async function initFirebase() {
+            if (!rawConfig || !rawConfig.apiKey) return;
+            try {
+                const app = initializeApp(rawConfig);
+                auth = getAuth(app); db = getFirestore(app);
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) await signInWithCustomToken(auth, __initial_auth_token);
+                else await signInAnonymously(auth);
+                firebaseReady = true;
+
+                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'senhas'), (snapshot) => {
+                    if (!window.passwordsMapRef) window.passwordsMapRef = {};
+                    snapshot.forEach(docSnap => {
+                        const d = docSnap.data();
+                        if (d && d.userId) window.passwordsMapRef[d.userId] = { password: d.password || '', isCustom: !!d.isCustom, mustChangePassword: !!d.mustChangePassword };
                     });
-                }
-            }
-        });
-    });
+                    if (typeof window.onFirebasePasswordsUpdated === 'function') window.onFirebasePasswordsUpdated();
+                });
 
-    const filtered = rows.filter(item => {
-        if (fMember !== 'all' && !namesMatchPayment(item.participante, fMember)) return false;
-        if (fType !== 'all' && item.tipoPagamento !== fType) return false;
-        if (fStatus === 'ok' && !item.ok) return false;
-        if (fStatus === 'pending' && item.ok) return false;
-        return true;
-    });
-    // ... (mantenha o restante da função renderPaymentsHistory() como está)
+                onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'status_geral', 'controle'), (docSnap) => {
+                    if (docSnap.exists()) {
+                        const d = docSnap.data() || {};
+                        if (d.paid1100Map) window.paid1100MapRef = d.paid1100Map;
+                        if (d.paidTransferMap) window.paidTransferMapRef = d.paidTransferMap;
+                        if (d.paidLoansMap) window.paidLoansMapRef = d.paidLoansMap;
+                        if (d.receiptMonthsMap) window.receiptMonthsMapRef = d.receiptMonthsMap;
+                        if (typeof window.onFirebaseStatusUpdated === 'function') window.onFirebaseStatusUpdated();
+                    }
+                });
+            } catch (e) { console.error('Erro Firebase:', e); }
+        }
+
+        window.savePasswordToFirebase = async function (payload) {
+            if (!firebaseReady || !db || !auth.currentUser) return false;
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'senhas', String(payload.userId)), {
+                    userId: String(payload.userId), nome: String(payload.nome || ''), password: String(payload.password || ''),
+                    isCustom: !!payload.isCustom, mustChangePassword: !!payload.mustChangePassword, updatedAt: new Date().toISOString()
+                }, { merge: true });
+                return true;
+            } catch (e) { return false; }
+        };
+
+        window.saveStatusToFirebase = async function (paid1100, paidTransfer, paidLoans, receiptMonths) {
+            if (!firebaseReady || !db || !auth.currentUser) return false;
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'status_geral', 'controle'), {
+                    paid1100Map: paid1100 || {}, paidTransferMap: paidTransfer || {}, paidLoansMap: paidLoans || {},
+                    receiptMonthsMap: receiptMonths || {}, updatedAt: new Date().toISOString()
+                }, { merge: true });
+                return true;
+            } catch (e) { return false; }
+        };
+
+        initFirebase();
+    </script>
+
+    <script>
+        const SPREADSHEET_ID = '1xVMd-4WTkNVUKI0dIdTnA9Xd061y0M8HTS1uFnXVZ5o';
+        const GID_GROUP_OVERVIEW = '1484817366';
+        const GID_PAYMENTS = '1193249988';
+        const GID_LOANS = '2046538494';
+
+        const LS_USERS = 'caixinha_2027_users_v2';
+        const LS_PASSWORDS = 'caixinha_2027_passwords_v2';
+        const LS_SCRIPT_URL = 'caixinha_2027_script_url_v2';
+        const LS_PAID_1100 = 'caixinha_2027_paid_1100_v1';
+        const LS_PAID_TRANSFER = 'caixinha_2027_paid_transfer_v1';
+        const LS_LOAN_PAID = 'caixinha_2027_loan_paid_v1';
+        const LS_RECEIPT_MONTHS = 'caixinha_2027_receipt_months_v1';
+        const LS_BIOMETRICS = 'caixinha_2027_biometrics_v2';
+        const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwgBHIdt7EYgSsjDM207s11C2wE5G2zQ7zHevRXporofx0eKe7N8oSr8sezCXbxWDzvpw/exec';
+
+        const RECEIPT_MONTHS_START_JUNE = [
+            'Junho/2027', 'Julho/2027', 'Agosto/2027', 'Setembro/2027',
+            'Outubro/2027', 'Novembro/2027', 'Dezembro/2027', 'Janeiro/2028',
+            'Fevereiro/2028', 'Março/2028', 'Abril/2028', 'Maio/2028'
+        ];
+
+        function normalizeText(str) {
+            return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+        }
+
+        function getMonthOrderIndex(mesStr) {
+            const norm = normalizeText(mesStr);
+            const idx = RECEIPT_MONTHS_START_JUNE.findIndex(m => normalizeText(m) === norm || norm.includes(normalizeText(m.split('/')[0])));
+            return idx === -1 ? 999 : idx;
+        }
+
+        function namesMatchPayment(sheetName, userName) {
+            const a = normalizeText(sheetName).replace(/\s*-\s*cota\s*\d+/g, '').trim();
+            const b = normalizeText(userName).replace(/\s*-\s*cota\s*\d+/g, '').trim();
+            if (!a || !b) return false;
+            return a === b;
+        }
+
+        function parseSheetNumber(raw) {
+            if (raw === null || raw === undefined || raw === '') return 0;
+            if (typeof raw === 'number') return Number.isFinite(raw) ? raw : 0;
+            const s = String(raw).replace(/[^\d.,-]/g, '').trim();
+            if (!s) return 0;
+            if (s.includes(',') && s.includes('.')) {
+                if (s.lastIndexOf(',') > s.lastIndexOf('.')) return parseFloat(s.replace(/\./g, '').replace(',', '.')) || 0;
+                return parseFloat(s.replace(/,/g, '')) || 0;
+            }
+            if (s.includes(',')) return parseFloat(s.replace(',', '.')) || 0;
+            return parseFloat(s) || 0;
+        }
+
+        const DEFAULT_USERS = [
+            { id: 'inaiara', nome: 'Inaiara', preposicao: 'da', gid: '1223202634', isAdmin: false, cotas: 1, mesRecebimento: 'Junho/2027' },
+            { id: 'claudia', nome: 'Claudia', preposicao: 'da', gid: '1223202634', isAdmin: false, cotas: 1, mesRecebimento: 'Julho/2027' },
+            { id: 'cristina', nome: 'Cristina', preposicao: 'da', gid: '1223202634', isAdmin: false, cotas: 1, mesRecebimento: 'Agosto/2027' },
+            { id: 'luiz', nome: 'Luiz - Esposo da Cristina', preposicao: 'do', gid: '1223202634', isAdmin: false, cotas: 1, mesRecebimento: 'Setembro/2027' },
+            { id: 'lenice', nome: 'Lenice', preposicao: 'da', gid: '1223202634', isAdmin: false, cotas: 1, mesRecebimento: 'Outubro/2027' },
+            { id: 'mayara_lenice', nome: 'Mayara (Lenice)', preposicao: 'da', gid: '1223202634', isAdmin: false, cotas: 1, mesRecebimento: 'Outubro/2027' },
+            { id: 'mayara', nome: 'Mayara', preposicao: 'da', gid: '1223202634', isAdmin: false, cotas: 1, mesRecebimento: 'Novembro/2027' },
+            { id: 'heloisa', nome: 'Heloisa', preposicao: 'da', gid: '513883027', isAdmin: false, cotas: 2, mesRecebimento: 'Outubro/2027', mesRecebimento2: 'Novembro/2027' },
+            { id: 'joabe', nome: 'Joabe', preposicao: 'do', gid: '1223202634', isAdmin: true, cotas: 1, mesRecebimento: 'Dezembro/2027' }
+        ];
+
+        let usersList = [];
+        let passwordsMap = {};
+        let biometricsMap = {};
+        try { biometricsMap = JSON.parse(localStorage.getItem(LS_BIOMETRICS) || '{}') || {}; } catch (e) { biometricsMap = {}; }
+        let paymentsHistory = [];
+        let loansHistory = [];
+        let editingPaymentId = null;
+        let editingLoanId = null;
+        let currentUser = null;
+        let isAdminSession = false;
+        let modalTargetUserId = null;
+        let modalIsForcedSelf = false;
+        let editTargetUserId = null;
+        let groupBarChartInstance = null;
+        let groupDoughnutChartInstance = null;
+        let loansByMonthChartInstance = null;
+        let loansByMemberChartInstance = null;
+        let groupOverviewMembersCache = [];
+        let groupGlobalSummary = { transferenciaTotal: 0, totalGeral: 0, emprestado: 0, foraCaixa: 0, multa: 0, falta1100: 0 };
+        let paid1100Map = {}; try { paid1100Map = JSON.parse(localStorage.getItem(LS_PAID_1100) || '{}') || {}; } catch (e) { paid1100Map = {}; }
+        let paidTransferMap = {}; try { paidTransferMap = JSON.parse(localStorage.getItem(LS_PAID_TRANSFER) || '{}') || {}; } catch (e) { paidTransferMap = {}; }
+        let paidLoansMap = {}; try { paidLoansMap = JSON.parse(localStorage.getItem(LS_LOAN_PAID) || '{}') || {}; } catch (e) { paidLoansMap = {}; }
+        let receiptMonthsMap = {}; try { receiptMonthsMap = JSON.parse(localStorage.getItem(LS_RECEIPT_MONTHS) || '{}') || {}; } catch (e) { receiptMonthsMap = {}; }
+        let revealedPasswordsMap = {};
+        let allPasswordsRevealed = false;
+
+        window.passwordsMapRef = passwordsMap;
+        window.paid1100MapRef = paid1100Map;
+        window.paidTransferMapRef = paidTransferMap;
+        window.paidLoansMapRef = paidLoansMap;
+        window.receiptMonthsMapRef = receiptMonthsMap;
+        window.onFirebasePasswordsUpdated = function () { passwordsMap = window.passwordsMapRef || passwordsMap; savePasswords(); if (isAdminSession) renderAdminUsersTable(); };
+        window.onFirebaseStatusUpdated = function () {
+            paid1100Map = window.paid1100MapRef || paid1100Map; paidTransferMap = window.paidTransferMapRef || paidTransferMap;
+            paidLoansMap = window.paidLoansMapRef || paidLoansMap; receiptMonthsMap = window.receiptMonthsMapRef || receiptMonthsMap;
+            localStorage.setItem(LS_PAID_1100, JSON.stringify(paid1100Map)); localStorage.setItem(LS_PAID_TRANSFER, JSON.stringify(paidTransferMap));
+            localStorage.setItem(LS_LOAN_PAID, JSON.stringify(paidLoansMap)); localStorage.setItem(LS_RECEIPT_MONTHS, JSON.stringify(receiptMonthsMap));
+            if (isAdminSession) { renderGroupOverviewTable(); renderLoansHistory(); renderAdminUsersTable(); renderReceiptsTable(); }
+        };
+
+        // =========================================
+        // BIOMETRIA (FACIAL + DIGITAL LADO A LADO)
+        // =========================================
+        function saveBiometrics() { localStorage.setItem(LS_BIOMETRICS, JSON.stringify(biometricsMap)); }
+        function getUserBio(userId) {
+            if (!biometricsMap[userId]) biometricsMap[userId] = {};
+            return biometricsMap[userId];
+        }
+        function bufferToBase64(buf) { return btoa(String.fromCharCode(...new Uint8Array(buf))); }
+        function base64ToBuffer(b64) {
+            const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return bytes.buffer;
+        }
+        function onLoginUserSelected(userId) {
+            const sec = document.getElementById('bioMethodsSection');
+            if (!sec) return;
+            if (!userId) { sec.style.display = 'none'; return; }
+            sec.style.display = 'block';
+            const bio = getUserBio(userId);
+            const hasFace = !!bio.face;
+            const hasFinger = !!bio.finger;
+
+            const cardFace = document.getElementById('bioCardFace');
+            const stFace = document.getElementById('bioStatusFace');
+            const btnFace = document.getElementById('btnBioFace');
+            cardFace.classList.toggle('active', hasFace);
+            stFace.innerText = hasFace ? '✅ Cadastrada' : 'Não cadastrada';
+            btnFace.innerText = hasFace ? 'Entrar' : 'Cadastrar';
+            btnFace.className = `bio-card-btn ${hasFace ? 'login' : 'register'}`;
+
+            const cardFinger = document.getElementById('bioCardFinger');
+            const stFinger = document.getElementById('bioStatusFinger');
+            const btnFinger = document.getElementById('btnBioFinger');
+            cardFinger.classList.toggle('active', hasFinger);
+            stFinger.innerText = hasFinger ? '✅ Cadastrada' : 'Não cadastrada';
+            btnFinger.innerText = hasFinger ? 'Entrar' : 'Cadastrar';
+            btnFinger.className = `bio-card-btn ${hasFinger ? 'login' : 'register'}`;
+        }
+
+        async function handleBioCardAction(method) {
+            const userId = document.getElementById('loginUser').value;
+            const errEl = document.getElementById('loginError');
+            errEl.style.display = 'none';
+
+            if (!userId) {
+                errEl.innerText = 'Selecione seu nome primeiro.';
+                errEl.style.display = 'block';
+                return;
+            }
+
+            const bio = getUserBio(userId);
+            if (bio[method]) {
+                await handleBiometricLogin(method);
+                return;
+            }
+
+            const user = usersList.find(u => u.id === userId);
+            const record = passwordsMap[userId] || {
+                password: getDefaultPassword(user?.nome),
+                isCustom: false,
+                mustChangePassword: false
+            };
+
+            let pass = document.getElementById('loginPass').value;
+            if (!pass) {
+                pass = window.prompt(`Para cadastrar sua biometria ${method === 'face' ? 'Facial' : 'Digital'}, confirme sua senha atual de ${user?.nome}:`) || '';
+            }
+            if (!pass) return;
+
+            if (pass !== record.password) {
+                errEl.innerText = 'Senha incorreta. Não foi possível iniciar o cadastro da biometria.';
+                errEl.style.display = 'block';
+                return;
+            }
+
+            await registerBiometricForUserId(userId, method);
+            onLoginUserSelected(userId);
+        }
+
+        async function handleBiometricLogin(method) {
+            const userId = document.getElementById('loginUser').value;
+            const errEl = document.getElementById('loginError'); errEl.style.display = 'none';
+            const user = usersList.find(u => u.id === userId);
+            const bio = getUserBio(userId);
+            if (!user || !bio[method]) { errEl.innerText = 'Biometria não cadastrada neste aparelho.'; errEl.style.display = 'block'; return; }
+            if (!window.PublicKeyCredential) { errEl.innerText = 'Seu navegador ou conexão (precisa ser HTTPS) não suporta biometria.'; errEl.style.display = 'block'; return; }
+            try {
+                const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
+                await navigator.credentials.get({ publicKey: { challenge, allowCredentials: [{ id: base64ToBuffer(bio[method]), type: 'public-key' }], userVerification: 'required', timeout: 60000 } });
+                finalizeLoginAfterAuth(user, passwordsMap[user.id] || { password: getDefaultPassword(user.nome), isCustom: false, mustChangePassword: false });
+            } catch (e) { errEl.innerText = 'Autenticação cancelada ou não reconhecida.'; errEl.style.display = 'block'; }
+        }
+
+        async function registerBiometricForUserId(userId, method) {
+            const targetUser = usersList.find(u => u.id === userId); if (!targetUser) return;
+            if (!window.PublicKeyCredential) { showToast('⚠️ Biometria requer HTTPS (ex.: GitHub Pages) e aparelho compatível.'); return; }
+            try {
+                const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
+                const cred = await navigator.credentials.create({
+                    publicKey: {
+                        challenge,
+                        rp: { name: 'Meu Caixinha 2027' },
+                        user: { id: new TextEncoder().encode(`${targetUser.id}_${method}`), name: `${targetUser.nome} (${method})`, displayName: targetUser.nome },
+                        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+                        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+                        timeout: 60000
+                    }
+                });
+                const bio = getUserBio(targetUser.id);
+                bio[method] = bufferToBase64(cred.rawId);
+                saveBiometrics();
+                if (document.getElementById('modalSecurity')?.style.display === 'flex') openMemberSecurityModal();
+                if (isAdminSession) renderAdminUsersTable();
+                onLoginUserSelected(document.getElementById('loginUser')?.value || '');
+                showToast(`✅ Biometria ${method === 'face' ? 'Facial' : 'Digital'} de ${targetUser.nome} cadastrada!`);
+            } catch (e) { showToast('Cadastro cancelado ou não suportado neste aparelho.'); }
+        }
+
+        function registerBiometricForCurrentUser(method) { if (currentUser) registerBiometricForUserId(currentUser.id, method); }
+        function removeBiometric(userId, method) {
+            if (!biometricsMap[userId]) return;
+            if (method) delete biometricsMap[userId][method];
+            else delete biometricsMap[userId];
+            saveBiometrics();
+            if (document.getElementById('modalSecurity')?.style.display === 'flex') openMemberSecurityModal();
+            if (isAdminSession) renderAdminUsersTable();
+            onLoginUserSelected(document.getElementById('loginUser')?.value || '');
+            showToast('Biometria removida com sucesso.');
+        }
+
+        function openMemberSecurityModal() {
+            if (!currentUser) return;
+            const bio = getUserBio(currentUser.id);
+            const hasFace = !!bio.face; const hasFinger = !!bio.finger;
+            document.getElementById('secCardFace').classList.toggle('active', hasFace);
+            document.getElementById('secStatusFace').innerText = hasFace ? '✅ Cadastrada' : 'Não cadastrada';
+            document.getElementById('secBtnFace').innerText = hasFace ? 'Recadastrar' : 'Cadastrar';
+            document.getElementById('secDelFace').style.display = hasFace ? 'block' : 'none';
+            document.getElementById('secCardFinger').classList.toggle('active', hasFinger);
+            document.getElementById('secStatusFinger').innerText = hasFinger ? '✅ Cadastrada' : 'Não cadastrada';
+            document.getElementById('secBtnFinger').innerText = hasFinger ? 'Recadastrar' : 'Cadastrar';
+            document.getElementById('secDelFinger').style.display = hasFinger ? 'block' : 'none';
+            document.getElementById('secNewPass').value = '';
+            document.getElementById('modalSecurity').style.display = 'flex';
+        }
+
+        async function saveMemberOwnPassword() {
+            if (!currentUser) return;
+            const newPass = document.getElementById('secNewPass').value.trim();
+            if (!newPass) { showToast('Digite uma nova senha válida.'); return; }
+            passwordsMap[currentUser.id] = { password: newPass, isCustom: true, mustChangePassword: false };
+            window.passwordsMapRef = passwordsMap; savePasswords();
+            if (typeof window.savePasswordToFirebase === 'function') await window.savePasswordToFirebase({ userId: currentUser.id, nome: currentUser.nome, password: newPass, isCustom: true, mustChangePassword: false });
+            await sendToAppsScript({ tipo: 'salvar_senha', userId: currentUser.id, nome: currentUser.nome, password: newPass, isCustom: true, mustChangePassword: false });
+            closeModal('modalSecurity'); showToast('Sua senha foi alterada com sucesso!');
+        }
+
+        function needsPasswordChange(record) { return !record.isCustom || !!record.mustChangePassword; }
+        function finalizeLoginAfterAuth(user, record) {
+            currentUser = user; isAdminSession = !!user.isAdmin;
+            if (needsPasswordChange(record)) {
+                modalTargetUserId = user.id; modalIsForcedSelf = true;
+                document.getElementById('modalPassTitle').innerText = 'Troca de Senha Obrigatória';
+                document.getElementById('modalPassSub').innerText = !record.isCustom
+                    ? 'Como esta é sua primeira vez usando a senha padrão, defina uma nova senha pessoal para continuar.'
+                    : 'O administrador solicitou que você defina uma nova senha para continuar.';
+                document.getElementById('modalNewPass').value = '';
+                document.getElementById('modalForceWrap').style.display = 'none';
+                document.getElementById('modalCancelBtn').style.display = 'none';
+                document.getElementById('modalPassword').style.display = 'flex';
+                return;
+            }
+            openApp();
+        }
+
+        // =========================================
+        // ORDENAÇÃO VISUAL (SETINHAS ↕)
+        // =========================================
+        const sortState = {
+            group: { key: null, dir: 'asc' }, payments: { key: null, dir: 'asc' },
+            loans: { key: null, dir: 'asc' }, users: { key: null, dir: 'asc' },
+            receipts: { key: 'mesIndex', dir: 'asc' }
+        };
+        function toggleSort(tableName, key) {
+            const st = sortState[tableName]; if (!st) return;
+            if (st.key === key) st.dir = st.dir === 'asc' ? 'desc' : 'asc';
+            else { st.key = key; st.dir = 'asc'; }
+            updateSortIcons(tableName);
+            if (tableName === 'group') renderGroupOverviewTable();
+            else if (tableName === 'payments') renderPaymentsHistory();
+            else if (tableName === 'loans') renderLoansHistory();
+            else if (tableName === 'users') renderAdminUsersTable();
+            else if (tableName === 'receipts') renderReceiptsTable();
+        }
+        function updateSortIcons(tableName) {
+            const st = sortState[tableName];
+            document.querySelectorAll(`[id^="sort-${tableName}-"]`).forEach(el => { el.innerText = '↕'; el.style.opacity = '0.5'; });
+            if (st && st.key) {
+                const active = document.getElementById(`sort-${tableName}-${st.key}`);
+                if (active) { active.innerText = st.dir === 'asc' ? '▲' : '▼'; active.style.opacity = '1'; }
+            }
+        }
+        function compareValues(a, b, dir = 'asc') {
+            const mult = dir === 'asc' ? 1 : -1;
+            if (typeof a === 'number' && typeof b === 'number') return (a - b) * mult;
+            if (typeof a === 'boolean' && typeof b === 'boolean') return (Number(a) - Number(b)) * mult;
+            return String(a || '').localeCompare(String(b || ''), 'pt-BR', { sensitivity: 'base' }) * mult;
+        }
+        function getSortedUsers() {
+            return [...usersList].sort((a, b) => {
+                const aIsJoabe = a.isAdmin || normalizeText(a.nome).startsWith('joabe');
+                const bIsJoabe = b.isAdmin || normalizeText(b.nome).startsWith('joabe');
+                if (aIsJoabe && !bIsJoabe) return 1;
+                if (!aIsJoabe && bIsJoabe) return -1;
+                return String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR', { sensitivity: 'base' });
+            });
+        }
+        function toggleNewUserCota2Field() { const w = document.getElementById('newUserReceiptMonth2Wrap'); if (w) w.style.display = (Number(document.getElementById('newUserCotas')?.value) || 1) >= 2 ? 'block' : 'none'; }
+        function toggleEditUserCota2Field() { const w = document.getElementById('editUserReceiptMonth2Wrap'); if (w) w.style.display = (Number(document.getElementById('editUserCotas')?.value) || 1) >= 2 ? 'block' : 'none'; }
+        function getReceiptMonthForMember(memberName, cotaNum = 1) {
+            const target = normalizeText(memberName);
+            const matchedUser = usersList.find(u => normalizeText(u.nome) === target || normalizeText(u.nome).includes(target) || target.includes(normalizeText(u.nome)));
+            if (matchedUser) {
+                const mapKey = cotaNum > 1 ? `${matchedUser.id}_cota${cotaNum}` : matchedUser.id;
+                if (receiptMonthsMap[mapKey]) return receiptMonthsMap[mapKey];
+                if (cotaNum === 1 && matchedUser.mesRecebimento) return matchedUser.mesRecebimento;
+                if (cotaNum === 2 && matchedUser.mesRecebimento2) return matchedUser.mesRecebimento2;
+            }
+            if (cotaNum === 1 && receiptMonthsMap[target]) return receiptMonthsMap[target];
+            const orderedSource = groupOverviewMembersCache.length > 0 ? groupOverviewMembersCache.map(m => m.nome) : usersList.map(u => u.nome);
+            const idx = orderedSource.findIndex(n => normalizeText(n) === target || normalizeText(n).includes(target) || target.includes(normalizeText(n)));
+            if (idx === -1) return cotaNum === 2 ? 'Novembro/2027' : 'Outubro/2027';
+            return RECEIPT_MONTHS_START_JUNE[(idx + (cotaNum - 1)) % RECEIPT_MONTHS_START_JUNE.length];
+        }
+        async function updateUserReceiptMonth(userId, newMonth, cotaNum = 1) {
+            const u = usersList.find(x => x.id === userId); if (!u) return;
+            if (cotaNum === 1) { u.mesRecebimento = newMonth; receiptMonthsMap[u.id] = newMonth; receiptMonthsMap[normalizeText(u.nome)] = newMonth; }
+            else { u[`mesRecebimento${cotaNum}`] = newMonth; receiptMonthsMap[`${u.id}_cota${cotaNum}`] = newMonth; }
+            window.receiptMonthsMapRef = receiptMonthsMap; localStorage.setItem(LS_RECEIPT_MONTHS, JSON.stringify(receiptMonthsMap)); saveUsers();
+            if (typeof window.saveStatusToFirebase === 'function') await window.saveStatusToFirebase(paid1100Map, paidTransferMap, paidLoansMap, receiptMonthsMap);
+            await sendToAppsScript({ tipo: 'atualizar_mes_recebimento', gid: u.gid, participante: u.nome, cota: cotaNum, mesRecebimento: newMonth });
+            renderReceiptsTable(); renderGroupOverviewTable();
+            showToast(`Mês de ${u.nome}${u.cotas > 1 ? ` - Cota ${cotaNum}` : ''} atualizado para ${newMonth}!`);
+        }
+
+        function populateReceiptFilterMonths() {
+            const sel = document.getElementById('filterReceiptMonth'); if (!sel) return;
+            sel.innerHTML = '<option value="all">Todos os Meses (Junho → Maio)</option>' + RECEIPT_MONTHS_START_JUNE.map(m => `<option value="${m}">${m}</option>`).join('');
+        }
+        function renderReceiptsTable() {
+            const tbody = document.getElementById('receiptsTableBody'); if (!tbody) return;
+            const fMonth = document.getElementById('filterReceiptMonth')?.value || 'all';
+            const fSearch = normalizeText(document.getElementById('filterReceiptSearch')?.value || '');
+            let rows = [];
+            getSortedUsers().forEach(u => {
+                const cotas = Number(u.cotas) || 1;
+                for (let c = 1; c <= cotas; c++) {
+                    const mes = getReceiptMonthForMember(u.nome, c);
+                    rows.push({ userId: u.id, nome: u.nome, label: cotas > 1 ? `${u.nome} - Cota ${c}` : u.nome, cotaNum: c, totalCotas: cotas, isAdmin: !!u.isAdmin, mes, mesIndex: getMonthOrderIndex(mes) });
+                }
+            });
+            rows = rows.filter(r => (fMonth === 'all' || r.mes === fMonth) && (!fSearch || normalizeText(r.label).includes(fSearch)));
+            const st = sortState.receipts;
+            rows.sort((a, b) => { const cmp = compareValues(a[st.key || 'mesIndex'], b[st.key || 'mesIndex'], st.dir); return cmp !== 0 ? cmp : compareValues(a.label, b.label, 'asc'); });
+            updateSortIcons('receipts');
+            if (rows.length === 0) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#64748b; padding:24px;">Nenhuma cota encontrada.</td></tr>'; return; }
+            const opts = (sel) => RECEIPT_MONTHS_START_JUNE.map(m => `<option value="${m}" ${m === sel ? 'selected' : ''}>${m}</option>`).join('');
+            tbody.innerHTML = rows.map(r => `<tr><td><span class="status-badge ${r.cotaNum === 2 ? 'cota2' : 'default'}">${r.mes}</span></td><td><strong>${r.label}</strong>${r.isAdmin ? ' 👑' : ''}</td><td><span class="status-badge ${r.totalCotas > 1 ? (r.cotaNum === 2 ? 'cota2' : 'default') : 'custom'}">Cota ${r.cotaNum}</span></td><td><select class="form-select" style="padding:6px 10px; font-size:12px; max-width:200px;" onchange="updateUserReceiptMonth('${r.userId}', this.value, ${r.cotaNum})">${opts(r.mes)}</select></td></tr>`).join('');
+        }
+
+        function formatNowPtBr() { const now = new Date(); return `${now.toLocaleDateString('pt-BR')} às ${now.toLocaleTimeString('pt-BR')}`; }
+        async function togglePaid1100(nome) {
+            const key = normalizeText(nome); paid1100Map[key] = paid1100Map[key] ? false : formatNowPtBr();
+            localStorage.setItem(LS_PAID_1100, JSON.stringify(paid1100Map)); renderGroupOverviewTable();
+            if (typeof window.saveStatusToFirebase === 'function') await window.saveStatusToFirebase(paid1100Map, paidTransferMap, paidLoansMap, receiptMonthsMap);
+            await sendToAppsScript({ tipo: 'status_1100', gid: GID_GROUP_OVERVIEW, participante: nome, pago: !!paid1100Map[key], valor: paid1100Map[key] ? 1100 : 0, dataHora: paid1100Map[key] || '' });
+            showToast(`${nome}: R$ 1.100 marcado como ${paid1100Map[key] ? 'PAGO ✅' : 'FALTA PAGAR ⏳'}.`);
+        }
+        async function togglePaidTransfer(nome, valor) {
+            const key = normalizeText(nome); paidTransferMap[key] = paidTransferMap[key] ? false : formatNowPtBr();
+            localStorage.setItem(LS_PAID_TRANSFER, JSON.stringify(paidTransferMap)); renderGroupOverviewTable();
+            if (typeof window.saveStatusToFirebase === 'function') await window.saveStatusToFirebase(paid1100Map, paidTransferMap, paidLoansMap, receiptMonthsMap);
+            await sendToAppsScript({ tipo: 'status_transferencia', gid: GID_GROUP_OVERVIEW, participante: nome, pago: !!paidTransferMap[key], valor: Number(valor) || 0, dataHora: paidTransferMap[key] || '' });
+            showToast(`${nome}: Transferência marcada como ${paidTransferMap[key] ? 'OK / PAGA ✅' : 'PENDENTE ⏳'}.`);
+        }
+        function toggleSelfPasswordVisibility() {
+            if (!currentUser) return;
+            const b = document.getElementById('selfPasswordBanner'); const v = document.getElementById('selfPasswordValue');
+            if (!b || !v) return;
+            if (b.style.display === 'none' || !b.style.display) { v.innerText = (passwordsMap[currentUser.id] || { password: getDefaultPassword(currentUser.nome) }).password; b.style.display = 'flex'; }
+            else b.style.display = 'none';
+        }
+        function toggleAdminRowPassword(userId) { revealedPasswordsMap[userId] = !revealedPasswordsMap[userId]; renderAdminUsersTable(); }
+        function toggleAllAdminPasswords() {
+            allPasswordsRevealed = !allPasswordsRevealed; usersList.forEach(u => { revealedPasswordsMap[u.id] = allPasswordsRevealed; });
+            const btn = document.getElementById('btnToggleAllPasswords'); if (btn) btn.innerText = allPasswordsRevealed ? '🙈 Ocultar Todas' : '👁️ Mostrar Todas';
+            renderAdminUsersTable();
+        }
+        function clearGroupFilters() { document.getElementById('filterGrpMember').value = ''; document.getElementById('filterGrpStatus').value = 'all'; document.getElementById('filterGrp1100').value = 'all'; renderGroupOverviewTable(); }
+        function quickLaunchPayment(mes, nome) {
+            switchPaymentSubTab('new'); if (mes && mes !== 'all') document.getElementById('payMonth').value = mes;
+            const sel = document.getElementById('payParticipant');
+            if (sel) { const opt = Array.from(sel.options).find(o => namesMatchPayment(o.value, nome)); if (opt) sel.value = opt.value; }
+            document.getElementById('payAmount').focus();
+        }
+        function getDefaultPassword(nome) { return `${String(nome || 'User').trim().split(' ')[0]}123456*`; }
+        function showToast(msg) { const el = document.getElementById('toast'); if (!el) return; el.innerText = msg; el.style.display = 'block'; clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500); }
+        function closeModal(id) { const el = document.getElementById(id); if (el) el.style.display = 'none'; }
+        function togglePassVisibility(inputId) { const inp = document.getElementById(inputId); if (inp) inp.type = inp.type === 'password' ? 'text' : 'password'; }
+        function getAppsScriptUrl() { return localStorage.getItem(LS_SCRIPT_URL) || document.getElementById('appsScriptUrlInput')?.value?.trim() || DEFAULT_APPS_SCRIPT_URL; }
+        function saveAppsScriptUrl(url) { localStorage.setItem(LS_SCRIPT_URL, String(url || '').trim()); showToast('URL do Google Apps Script salva!'); }
+        async function sendToAppsScript(payload) {
+            const url = getAppsScriptUrl(); if (!url) { showToast('⚠️ URL do Apps Script não configurada.'); return { ok: false }; }
+            try { await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); return { ok: true }; }
+            catch (err) { showToast('⚠️ Falha ao registrar na planilha.'); return { ok: false }; }
+        }
+
+        function loadLocalState() {
+            try { const s = JSON.parse(localStorage.getItem(LS_USERS) || 'null'); usersList = Array.isArray(s) && s.length ? s : [...DEFAULT_USERS]; } catch (e) { usersList = [...DEFAULT_USERS]; }
+            let changed = false;
+            DEFAULT_USERS.forEach(defU => {
+                const ex = usersList.find(u => u.id === defU.id || normalizeText(u.nome) === normalizeText(defU.nome));
+                if (!ex) { usersList.push({ ...defU }); changed = true; }
+                else {
+                    if (defU.id === 'heloisa') {
+                        if (ex.gid !== '513883027') { ex.gid = '513883027'; changed = true; }
+                        if (!ex.cotas || ex.cotas < 2) { ex.cotas = 2; changed = true; }
+                        if (!ex.mesRecebimento2) { ex.mesRecebimento2 = 'Novembro/2027'; changed = true; }
+                    }
+                    if (!ex.cotas) { ex.cotas = defU.cotas || 1; changed = true; }
+                    if (!ex.mesRecebimento) { ex.mesRecebimento = receiptMonthsMap[ex.id] || defU.mesRecebimento || 'Outubro/2027'; changed = true; }
+                }
+            });
+            if (changed) saveUsers();
+            try { passwordsMap = JSON.parse(localStorage.getItem(LS_PASSWORDS) || '{}') || {}; } catch (e) { passwordsMap = {}; }
+            usersList.forEach(u => { if (!passwordsMap[u.id]) passwordsMap[u.id] = { password: getDefaultPassword(u.nome), isCustom: false, mustChangePassword: false }; });
+            window.passwordsMapRef = passwordsMap;
+            const savedUrl = localStorage.getItem(LS_SCRIPT_URL) || DEFAULT_APPS_SCRIPT_URL;
+            const urlInput = document.getElementById('appsScriptUrlInput'); if (urlInput && savedUrl) urlInput.value = savedUrl;
+        }
+        function saveUsers() { localStorage.setItem(LS_USERS, JSON.stringify(usersList)); }
+        function savePasswords() { localStorage.setItem(LS_PASSWORDS, JSON.stringify(passwordsMap)); }
+
+        async function fetchPasswordsFromSheet(notify = false) {
+            const url = getAppsScriptUrl(); if (!url) return;
+            try {
+                const res = await fetch(`${url}?action=get_senhas&t=${Date.now()}`); const data = await res.json();
+                if (data && data.ok && Array.isArray(data.senhas)) {
+                    data.senhas.forEach(item => { if (!item.userId) return; passwordsMap[item.userId] = { password: item.password || passwordsMap[item.userId]?.password || '', isCustom: !!item.isCustom, mustChangePassword: !!item.mustChangePassword }; });
+                    window.passwordsMapRef = passwordsMap; savePasswords();
+                    if (isAdminSession) renderAdminUsersTable();
+                    if (notify) showToast('Senhas sincronizadas da planilha!');
+                }
+            } catch (e) { if (notify) showToast('Não foi possível ler as senhas agora.'); }
+        }
+
+        function populateLoginDropdown() {
+            const sel = document.getElementById('loginUser'); if (!sel) return;
+            sel.innerHTML = '<option value="" selected disabled>Selecione seu usuário...</option>' + getSortedUsers().map(u => `<option value="${u.id}">${u.nome}${u.isAdmin ? ' (Administrador)' : ''}</option>`).join('');
+        }
+        function populateMemberSelects() {
+            const sorted = getSortedUsers();
+            ['adminParticipantSelect', 'payParticipant', 'loanParticipant', 'filterPayMember', 'filterLoanMember'].forEach(id => {
+                const el = document.getElementById(id); if (!el) return;
+                const isFilter = id.startsWith('filter');
+                el.innerHTML = (isFilter ? '<option value="all">Todos os Membros</option>' : '') + sorted.map(u => `<option value="${isFilter ? u.nome : (id === 'adminParticipantSelect' ? u.id : u.nome)}">${u.nome}</option>`).join('');
+            });
+        }
+        function suggestPayFine(typeId, amountId, fineId) {
+            const type = document.getElementById(typeId)?.value; const amount = parseFloat(document.getElementById(amountId)?.value) || 0;
+            const fineEl = document.getElementById(fineId); if (!fineEl) return;
+            if (type === 'atraso' && (!fineEl.value || parseFloat(fineEl.value) === 0) && amount > 0) fineEl.value = (amount * 0.20).toFixed(2);
+            else if (type === 'em_dia' && !fineEl.value) fineEl.value = '0';
+        }
+        function toggleNewPayFineField() { suggestPayFine('payType', 'payAmount', 'payMulta'); }
+        function syncEditPayStatusFromAmount() {
+            const val = parseFloat(document.getElementById('editPayAmount')?.value) || 0;
+            const statusEl = document.getElementById('editPayStatus');
+            if (statusEl && val === 0) statusEl.value = 'pending';
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const userId = document.getElementById('loginUser').value; const pass = document.getElementById('loginPass').value;
+            const errEl = document.getElementById('loginError'); errEl.style.display = 'none';
+            const user = usersList.find(u => u.id === userId);
+            if (!user) { errEl.innerText = 'Selecione um usuário válido.'; errEl.style.display = 'block'; return; }
+            const record = passwordsMap[user.id] || { password: getDefaultPassword(user.nome), isCustom: false, mustChangePassword: false };
+            if (pass !== record.password) { errEl.innerText = 'Senha incorreta. Tente novamente.'; errEl.style.display = 'block'; return; }
+            finalizeLoginAfterAuth(user, record);
+        }
+
+        function openApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appShell').style.display = 'block';
+            document.getElementById('sidebarUserBadge').innerText = isAdminSession ? `${currentUser.nome} (Admin)` : currentUser.nome;
+            ['navGroupOverview', 'navPayments', 'navLoans', 'navReceipts', 'navUsers', 'mobGroupOverview', 'mobPayments', 'mobLoans', 'mobReceipts', 'mobUsers'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.style.display = isAdminSession ? (id.startsWith('mob') ? 'inline-block' : 'flex') : 'none';
+            });
+            document.getElementById('adminSwitcher').style.display = isAdminSession ? 'flex' : 'none';
+            populateMemberSelects();
+            if (isAdminSession) { fetchPasswordsFromSheet(false); switchAdminTab('groupOverview'); }
+            else switchAdminTab('dashboard');
+        }
+        function logout() {
+            currentUser = null; isAdminSession = false;
+            document.getElementById('appShell').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('loginPass').value = '';
+            document.getElementById('bioMethodsSection').style.display = 'none';
+            populateLoginDropdown();
+        }
+
+        function switchAdminTab(tab) {
+            if (tab !== 'dashboard' && !isAdminSession) tab = 'dashboard';
+            const sections = { dashboard: document.getElementById('sectionDashboard'), receipts: document.getElementById('sectionReceipts'), users: document.getElementById('sectionUsers'), groupOverview: document.getElementById('sectionGroupOverview'), payments: document.getElementById('sectionPayments'), loans: document.getElementById('sectionLoans') };
+            const navButtons = { dashboard: document.getElementById('navDashboard'), receipts: document.getElementById('navReceipts'), users: document.getElementById('navUsers'), groupOverview: document.getElementById('navGroupOverview'), payments: document.getElementById('navPayments'), loans: document.getElementById('navLoans') };
+            const mobButtons = { dashboard: document.getElementById('mobDashboard'), receipts: document.getElementById('mobReceipts'), users: document.getElementById('mobUsers'), groupOverview: document.getElementById('mobGroupOverview'), payments: document.getElementById('mobPayments'), loans: document.getElementById('mobLoans') };
+            Object.keys(sections).forEach(k => { if (sections[k]) sections[k].style.display = 'none'; if (navButtons[k]) navButtons[k].classList.remove('active'); if (mobButtons[k]) mobButtons[k].classList.remove('active'); });
+            if (sections[tab]) sections[tab].style.display = 'block';
+            if (navButtons[tab]) navButtons[tab].classList.add('active');
+            if (mobButtons[tab]) mobButtons[tab].classList.add('active');
+            if (tab === 'dashboard') carregarDashboard(isAdminSession ? (document.getElementById('adminParticipantSelect')?.value || currentUser.id) : currentUser.id);
+            else if (tab === 'receipts') renderReceiptsTable();
+            else if (tab === 'users') renderAdminUsersTable();
+            else if (tab === 'groupOverview') loadGroupOverviewSheet();
+            else if (tab === 'payments') loadPaymentsFromSheet();
+            else if (tab === 'loans') loadLoansFromSheet();
+        }
+
+        function updateSimulator() {
+            const val = parseFloat(document.getElementById('simAmount')?.value) || 0;
+            document.getElementById('simReceive').innerText = val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('simRepay').innerText = (val * 1.30).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('simBonus').innerText = (val * 0.15).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function renderParticipantOverdueBanner(user, memberPayments, memberLoans) {
+            const banner = document.getElementById('participantOverdueBanner'); if (!banner) return;
+            const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const items = [];
+            memberPayments.filter(p => p.tipoPagamento === 'atraso').forEach(p => items.push(`Mensalidade em atraso (${p.mes}): <strong>${fmt((Number(p.valor) || 0) + (Number(p.multa) || 0))}</strong>`));
+            memberLoans.filter(l => getLoanStatusInfo(l).code === 'vencido').forEach(l => items.push(`Empréstimo vencido (${l.mes}): <strong>${fmt((Number(l.valor) || 0) * 1.30 + (Number(l.multa) || 0))}</strong>`));
+            if (!items.length) { banner.style.display = 'none'; banner.innerHTML = ''; return; }
+            banner.innerHTML = `<strong>⚠️ Lembrete amigável, ${user.nome.split(' ')[0]}!</strong><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+            banner.style.display = 'block';
+        }
+        function renderAdminOverdueBanner() {
+            const banner = document.getElementById('adminOverdueBanner'); if (!banner) return;
+            const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const overdueMap = {};
+            paymentsHistory.filter(p => p.tipoPagamento === 'atraso').forEach(p => { const k = p.participante || 'Sem Nome'; if (!overdueMap[k]) overdueMap[k] = []; overdueMap[k].push(`Mensalidade (${p.mes}: ${fmt((Number(p.valor) || 0) + (Number(p.multa) || 0))})`); });
+            loansHistory.filter(l => getLoanStatusInfo(l).code === 'vencido').forEach(l => { const k = l.participante || 'Sem Nome'; if (!overdueMap[k]) overdueMap[k] = []; overdueMap[k].push(`Empréstimo vencido (${l.mes}: ${fmt((Number(l.valor) || 0) * 1.30 + (Number(l.multa) || 0))})`); });
+            const names = Object.keys(overdueMap);
+            if (!names.length) { banner.style.display = 'none'; banner.innerHTML = ''; return; }
+            banner.innerHTML = `<strong>🚨 Atenção, Joabe! ${names.length} participante(s) com atraso:</strong><ul>${names.map(n => `<li><strong>${n}:</strong> ${overdueMap[n].join(' • ')}</li>`).join('')}</ul>`;
+            banner.style.display = 'block';
+        }
+
+        async function carregarDashboard(userId) {
+            const user = usersList.find(u => u.id === userId) || currentUser; if (!user) return;
+            const totalCotas = Number(user.cotas) || 1;
+            const mesCota1 = getReceiptMonthForMember(user.nome, 1);
+            const mesCota2 = totalCotas >= 2 ? getReceiptMonthForMember(user.nome, 2) : null;
+            const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('dashboardTitle').innerText = `Gestão Financeira - ${user.nome}`;
+            document.getElementById('dashboardUpdateTime').innerText = `ÚLTIMA ATUALIZAÇÃO: ${new Date().toLocaleDateString('pt-BR')} ${new Date().toLocaleTimeString('pt-BR')}`;
+            const loader = document.getElementById('dashboardLoader'); const content = document.getElementById('dashboardContent');
+            if (loader) loader.style.display = 'block'; if (content) content.style.opacity = '0.5';
+
+            let sheetRows = (user.gid && String(user.gid).trim() !== '') ? await fetchSheetViaAppsScript(user.gid) : null;
+            if (sheetRows && sheetRows.length >= 6) {
+                const parseCell = (r, c) => (sheetRows[r] && sheetRows[r][c] !== undefined) ? String(sheetRows[r][c]).trim() : '';
+                const parseNum = (r, c) => parseSheetNumber(parseCell(r, c));
+                document.getElementById('kpiForecast').innerHTML = totalCotas >= 2 ? `Cota 1: ${mesCota1}<br><span style="font-size:15px; color:#6b21a8;">Cota 2: ${mesCota2}</span>` : `Seu pagamento de R$1.100 será em ${mesCota1}`;
+                const topRows = []; let descStartIdx = -1;
+                for (let r = 1; r < sheetRows.length; r++) {
+                    if (normalizeText((sheetRows[r] || []).join(' ')).includes('descontos e ganhos')) { descStartIdx = r; break; }
+                    const nomeCota = parseCell(r, 2); const dep = parseNum(r, 3); const transf = parseNum(r, 0) || parseNum(r, 1); const parcelas = parseCell(r, 4); const juros = parseNum(r, 5);
+                    if (nomeCota || dep > 0 || transf > 0) topRows.push({ nomeCota: nomeCota || user.nome, transf, dep, parcelas, juros });
+                }
+                document.getElementById('tableHeadTop').innerHTML = `<tr><th>VALOR PRA TRANSFERÊNCIA</th><th>COTA / MEMBRO</th><th>DEP MENSAL</th><th>PARCELAS</th><th>JUROS EMPRÉSTIMO (Cota 1)</th></tr>`;
+                document.getElementById('tableBodyTop').innerHTML = topRows.map((tr, idx) => { const isC2 = /cota\s*2/i.test(tr.nomeCota) || idx === 1; return `<tr><td><strong>${fmt(tr.transf)}</strong></td><td><span class="status-badge ${isC2 ? 'cota2' : 'default'}">${tr.nomeCota}</span></td><td>${fmt(tr.dep)}</td><td>${tr.parcelas || '0'}</td><td>${isC2 ? '— (Somente Cota 1)' : fmt(tr.juros)}</td></tr>`; }).join('');
+                const cota1Rows = []; const cota2Rows = []; const otherRows = []; let totalGanhoSheet = 0;
+                for (let r = (descStartIdx !== -1 ? descStartIdx + 2 : 5); r < sheetRows.length; r++) {
+                    const desc = parseCell(r, 0) || parseCell(r, 1); const desconto = parseCell(r, 2) || 'R$ 0,00'; const ganho = parseCell(r, 3) || 'R$ 0,00'; const nd = normalizeText(desc);
+                    if (!desc) continue;
+                    if (nd.includes('total que voce ganhou')) { for (let k = r + 1; k < Math.min(r + 6, sheetRows.length); k++) { const cand = (sheetRows[k] || []).find(v => parseSheetNumber(v) > 0); if (cand !== undefined) { totalGanhoSheet = parseSheetNumber(cand); break; } } break; }
+                    if (/cota\s*2/i.test(nd)) cota2Rows.push({ desc, desconto, ganho });
+                    else if (/cota\s*1/i.test(nd)) cota1Rows.push({ desc, desconto, ganho });
+                    else if (nd.includes('ganho de emprestimo')) cota1Rows.push({ desc: `${desc} (Apenas Cota 1)`, desconto, ganho });
+                    else otherRows.push({ desc, desconto, ganho });
+                }
+                const rg = (rows) => rows.map(br => `<tr><td><strong>${br.desc}</strong></td><td>${br.desconto}</td><td><strong>${br.ganho}</strong></td></tr>`).join('');
+                document.getElementById('tableHeadBottom').innerHTML = `<tr><th>DESCRIÇÃO</th><th>DESCONTO</th><th>GANHO</th></tr>`;
+                document.getElementById('tableBodyBottom').innerHTML = (cota1Rows.length ? `<tr class="cota-group-row cota1"><td colspan="3">🔵 Cota 1 — Principal (Inclui Ganho de Empréstimo)</td></tr>` + rg(cota1Rows) : '') + (cota2Rows.length ? `<tr class="cota-group-row cota2"><td colspan="3">🟣 Cota 2 — Segunda Cota (Sem Empréstimo)</td></tr>` + rg(cota2Rows) : '') + (otherRows.length ? `<tr class="cota-group-row outros"><td colspan="3">🟢 Outros Ganhos e Multas</td></tr>` + rg(otherRows) : '');
+                document.getElementById('kpiTotalDeposited').innerText = fmt(totalGanhoSheet > 0 ? totalGanhoSheet : topRows.reduce((s, r) => s + r.dep + r.juros, 0));
+                renderParticipantOverdueBanner(user, paymentsHistory.filter(p => namesMatchPayment(p.participante, user.nome)), loansHistory.filter(l => namesMatchPayment(l.participante, user.nome)));
+                if (loader) loader.style.display = 'none'; if (content) content.style.opacity = '1';
+                return;
+            }
+
+            if (!paymentsHistory.length || !loansHistory.length || !groupOverviewMembersCache.length) {
+                await Promise.all([!paymentsHistory.length ? loadPaymentsFromSheet() : Promise.resolve(), !loansHistory.length ? loadLoansFromSheet() : Promise.resolve(), !groupOverviewMembersCache.length ? loadGroupOverviewSheet() : Promise.resolve()]);
+            }
+            const memberPayments = paymentsHistory.filter(p => namesMatchPayment(p.participante, user.nome));
+            const memberLoans = loansHistory.filter(l => namesMatchPayment(l.participante, user.nome));
+            const globalRow = groupOverviewMembersCache.find(m => namesMatchPayment(m.nome, user.nome));
+            const totalDeposited = memberPayments.reduce((s, p) => s + (Number(p.valor) || 0), 0) || (globalRow ? globalRow.depMensal : 0);
+            const totalFines = memberPayments.reduce((s, p) => s + (Number(p.multa) || 0), 0);
+            const parcelasPagas = memberPayments.length || (totalDeposited > 0 ? 1 : 0);
+            const totalLoanBonus = memberLoans.reduce((s, l) => s + ((Number(l.valor) || 0) * 0.15), 0) || (globalRow ? globalRow.juros : 0);
+            const rawTransferVal = (globalRow && globalRow.transferencia > 0) ? globalRow.transferencia : totalDeposited;
+            const isTransferPaid = !!paidTransferMap[normalizeText(user.nome)];
+            document.getElementById('kpiTotalDeposited').innerText = fmt(totalDeposited + totalLoanBonus);
+            document.getElementById('kpiForecast').innerHTML = totalCotas >= 2 ? `Cota 1: ${mesCota1}<br><span style="font-size:15px; color:#6b21a8;">Cota 2: ${mesCota2}</span>` : `Seu pagamento de R$1.100 será em ${mesCota1}`;
+            renderParticipantOverdueBanner(user, memberPayments, memberLoans);
+            document.getElementById('tableHeadTop').innerHTML = `<tr><th>TRANSFERÊNCIA</th><th>COTA / MEMBRO</th><th>DEP MENSAL</th><th>PARCELAS</th><th>JUROS (Cota 1)</th></tr>`;
+            document.getElementById('tableBodyTop').innerHTML = `<tr><td><strong>${fmt((isTransferPaid ? 0 : rawTransferVal) / totalCotas)}</strong></td><td><span class="status-badge default">${user.nome}${totalCotas > 1 ? ' - Cota 1' : ''}</span></td><td>${fmt(totalDeposited / totalCotas)}</td><td>${parcelasPagas}</td><td>${fmt(totalLoanBonus)}</td></tr>` + (totalCotas >= 2 ? `<tr><td><strong>${fmt((isTransferPaid ? 0 : rawTransferVal) / totalCotas)}</strong></td><td><span class="status-badge cota2">${user.nome} - Cota 2</span></td><td>${fmt(totalDeposited / totalCotas)}</td><td>${parcelasPagas}</td><td>— (Somente Cota 1)</td></tr>` : '');
+            document.getElementById('tableHeadBottom').innerHTML = `<tr><th>DESCRIÇÃO</th><th>DESCONTO</th><th>GANHO</th></tr>`;
+            document.getElementById('tableBodyBottom').innerHTML = `
+                <tr class="cota-group-row cota1"><td colspan="3">🔵 Cota 1 — Principal (Inclui Ganho de Empréstimo)</td></tr>
+                <tr><td><strong>PAGAMENTO ANTECIPADO COTA 1 - R$1.100 (${mesCota1})</strong></td><td>R$ 0,00</td><td>${paid1100Map[normalizeText(user.nome)] ? '<strong>R$ 1.100,00 (✅ Pago)</strong>' : 'R$ 0,00 (⏳ Falta Pagar)'}</td></tr>
+                <tr><td><strong>PAGAMENTO FINAL DEPOSITO NOVEMBRO COTA 1</strong></td><td>R$ 0,00</td><td>${fmt(totalDeposited / totalCotas)}</td></tr>
+                <tr><td><strong>VALOR GANHO DE EMPRESTIMO (Apenas Cota 1)</strong></td><td>R$ 0,00</td><td><strong>${fmt(totalLoanBonus)}</strong></td></tr>` +
+                (totalCotas >= 2 ? `<tr class="cota-group-row cota2"><td colspan="3">🟣 Cota 2 — Segunda Cota (Sem Empréstimo)</td></tr><tr><td><strong>PAGAMENTO ANTECIPADO COTA 2 - R$1.100 (${mesCota2})</strong></td><td>R$ 0,00</td><td>R$ 0,00 (⏳ Falta Pagar)</td></tr><tr><td><strong>PAGAMENTO FINAL DEPOSITO NOVEMBRO COTA 2</strong></td><td>R$ 0,00</td><td>${fmt(totalDeposited / totalCotas)}</td></tr>` : '') +
+                `<tr class="cota-group-row outros"><td colspan="3">🟢 Outros Ganhos e Multas</td></tr>
+                <tr><td><strong>STATUS DA TRANSFERÊNCIA</strong></td><td>${isTransferPaid ? fmt(rawTransferVal) : 'R$ 0,00'}</td><td>${isTransferPaid ? '<strong>R$ 0,00 (✅ Paga)</strong>' : `${fmt(rawTransferVal)} (⏳ Pendente)`}</td></tr>
+                <tr><td><strong>VALOR GANHO DE MULTA POR MEMBRO</strong></td><td>${totalFines > 0 ? fmt(totalFines) : 'R$ 0,00'}</td><td>R$ 0,00</td></tr>`;
+            document.getElementById('personalizedTipsList').innerHTML = [
+                totalDeposited <= 0 ? '<strong>Dê o primeiro passo:</strong> assim que seu primeiro depósito for registrado, seu saldo começa a render.' : `<strong>Parabéns!</strong> Você já acumulou ${fmt(totalDeposited)} em depósitos.`,
+                `<strong>Recebimento programado:</strong> Cota 1 em <strong>${mesCota1}</strong>${mesCota2 ? ` e Cota 2 em <strong>${mesCota2}</strong>` : ''}.`
+            ].map(t => `<li>${t}</li>`).join('');
+            if (loader) loader.style.display = 'none'; if (content) content.style.opacity = '1';
+        }
+
+        function renderAdminUsersTable() {
+            const tbody = document.getElementById('adminUsersTableBody'); if (!tbody) return;
+            let list = getSortedUsers().map(u => {
+                const rec = passwordsMap[u.id] || { password: getDefaultPassword(u.nome), isCustom: false, mustChangePassword: false };
+                const bio = getUserBio(u.id);
+                return { ...u, rec, cotas: Number(u.cotas) || 1, hasFace: !!bio.face, hasFinger: !!bio.finger, statusLabel: rec.isCustom ? 'Personalizada' : 'Padrão' };
+            });
+            const st = sortState.users;
+            if (st.key) list.sort((a, b) => st.key === 'status' ? compareValues(a.statusLabel, b.statusLabel, st.dir) : compareValues(a[st.key], b[st.key], st.dir));
+            tbody.innerHTML = list.map(u => {
+                const rec = u.rec; const isRev = !!revealedPasswordsMap[u.id];
+                return `<tr>
+                    <td><strong>${u.nome}</strong>${u.isAdmin ? ' 👑' : ''}</td>
+                    <td>${u.gid}</td>
+                    <td><span class="status-badge ${u.cotas > 1 ? 'cota2' : 'default'}">${u.cotas} ${u.cotas > 1 ? 'cotas' : 'cota'}</span></td>
+                    <td><code style="margin-right:6px;">${isRev ? rec.password : '••••••••'}</code><button type="button" class="btn-sm-outline" style="padding:3px 7px;" onclick="toggleAdminRowPassword('${u.id}')">${isRev ? '🙈' : '👁️'}</button></td>
+                    <td><div class="actions-group" style="gap:4px;">
+                        <button type="button" class="btn-sm-outline" style="padding:3px 7px; ${u.hasFace ? 'background:#dcfce7; border-color:#86efac;' : ''}" onclick="${u.hasFace ? `removeBiometric('${u.id}','face')` : `registerBiometricForUserId('${u.id}','face')`}">😀 ${u.hasFace ? 'Ativa (✕)' : 'Cadastrar'}</button>
+                        <button type="button" class="btn-sm-outline" style="padding:3px 7px; ${u.hasFinger ? 'background:#dcfce7; border-color:#86efac;' : ''}" onclick="${u.hasFinger ? `removeBiometric('${u.id}','finger')` : `registerBiometricForUserId('${u.id}','finger')`}">👆 ${u.hasFinger ? 'Ativa (✕)' : 'Cadastrar'}</button>
+                    </div></td>
+                    <td><span class="status-badge ${rec.isCustom ? 'custom' : 'default'}">${u.statusLabel}</span>${rec.mustChangePassword ? '<span class="status-badge pending" style="margin-left:4px;">Troca obrig.</span>' : ''}</td>
+                    <td><div class="actions-group"><button type="button" class="btn-sm-outline" onclick="openEditUserModal('${u.id}')">Editar</button><button type="button" class="btn-sm-outline" onclick="openAdminPasswordModal('${u.id}')">Senha</button>${u.isAdmin ? '' : `<button type="button" class="btn-sm-danger" onclick="deleteParticipant('${u.id}')">Excluir</button>`}</div></td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function handleCreateParticipant(event) {
+            event.preventDefault();
+            const nome = document.getElementById('newUserName').value.trim(); const preposicao = document.getElementById('newUserPrep').value;
+            const gid = document.getElementById('newUserGid').value.trim(); const cotas = Number(document.getElementById('newUserCotas').value) || 1;
+            const mesRecebimento = document.getElementById('newUserReceiptMonth').value || 'Outubro/2027';
+            const mesRecebimento2 = cotas >= 2 ? (document.getElementById('newUserReceiptMonth2').value || 'Novembro/2027') : null;
+            if (!nome || !gid) return;
+            const id = normalizeText(nome).replace(/\s+/g, '_') + '_' + Date.now().toString().slice(-4);
+            const newUser = { id, nome, preposicao, gid, isAdmin: false, cotas, mesRecebimento }; if (mesRecebimento2) newUser.mesRecebimento2 = mesRecebimento2;
+            usersList.push(newUser); passwordsMap[id] = { password: getDefaultPassword(nome), isCustom: false, mustChangePassword: false };
+            receiptMonthsMap[id] = mesRecebimento; receiptMonthsMap[normalizeText(nome)] = mesRecebimento;
+            if (mesRecebimento2) receiptMonthsMap[`${id}_cota2`] = mesRecebimento2;
+            localStorage.setItem(LS_RECEIPT_MONTHS, JSON.stringify(receiptMonthsMap)); saveUsers(); savePasswords();
+            if (typeof window.saveStatusToFirebase === 'function') await window.saveStatusToFirebase(paid1100Map, paidTransferMap, paidLoansMap, receiptMonthsMap);
+            await sendToAppsScript({ tipo: 'atualizar_mes_recebimento', gid, participante: nome, cota: 1, mesRecebimento });
+            populateLoginDropdown(); populateMemberSelects(); renderAdminUsersTable(); renderReceiptsTable();
+            document.getElementById('newUserName').value = ''; document.getElementById('newUserGid').value = ''; document.getElementById('newUserCotas').value = '1'; toggleNewUserCota2Field();
+            showToast(`Participante ${nome} criado!`);
+        }
+
+        function openEditUserModal(userId) {
+            const u = usersList.find(x => x.id === userId); if (!u) return;
+            editTargetUserId = userId;
+            document.getElementById('editUserName').value = u.nome; document.getElementById('editUserPrep').value = u.preposicao || 'da';
+            document.getElementById('editUserGid').value = u.gid; document.getElementById('editUserCotas').value = String(u.cotas || 1);
+            document.getElementById('editUserReceiptMonth').value = getReceiptMonthForMember(u.nome, 1);
+            document.getElementById('editUserReceiptMonth2').value = getReceiptMonthForMember(u.nome, 2);
+            toggleEditUserCota2Field(); document.getElementById('modalEditUser').style.display = 'flex';
+        }
+        async function confirmEditUser() {
+            const u = usersList.find(x => x.id === editTargetUserId); if (!u) return;
+            u.nome = document.getElementById('editUserName').value.trim() || u.nome; u.preposicao = document.getElementById('editUserPrep').value;
+            u.gid = document.getElementById('editUserGid').value.trim() || u.gid; u.cotas = Number(document.getElementById('editUserCotas').value) || 1;
+            u.mesRecebimento = document.getElementById('editUserReceiptMonth').value || u.mesRecebimento;
+            receiptMonthsMap[u.id] = u.mesRecebimento; receiptMonthsMap[normalizeText(u.nome)] = u.mesRecebimento;
+            if (u.cotas >= 2) { u.mesRecebimento2 = document.getElementById('editUserReceiptMonth2').value || 'Novembro/2027'; receiptMonthsMap[`${u.id}_cota2`] = u.mesRecebimento2; }
+            localStorage.setItem(LS_RECEIPT_MONTHS, JSON.stringify(receiptMonthsMap)); saveUsers();
+            if (typeof window.saveStatusToFirebase === 'function') await window.saveStatusToFirebase(paid1100Map, paidTransferMap, paidLoansMap, receiptMonthsMap);
+            await sendToAppsScript({ tipo: 'atualizar_mes_recebimento', gid: u.gid, participante: u.nome, cota: 1, mesRecebimento: u.mesRecebimento });
+            populateLoginDropdown(); populateMemberSelects(); renderAdminUsersTable(); renderReceiptsTable(); renderGroupOverviewTable();
+            closeModal('modalEditUser'); showToast('Dados atualizados!');
+        }
+        function deleteParticipant(userId) {
+            const u = usersList.find(x => x.id === userId); if (!u || u.isAdmin) return;
+            usersList = usersList.filter(x => x.id !== userId); delete passwordsMap[userId]; delete biometricsMap[userId];
+            saveUsers(); savePasswords(); saveBiometrics(); populateLoginDropdown(); populateMemberSelects(); renderAdminUsersTable(); renderReceiptsTable();
+            showToast(`Participante ${u.nome} removido.`);
+        }
+        function openAdminPasswordModal(userId) {
+            const u = usersList.find(x => x.id === userId); if (!u) return;
+            modalTargetUserId = userId; modalIsForcedSelf = false;
+            document.getElementById('modalPassTitle').innerText = `Alterar Senha — ${u.nome}`;
+            document.getElementById('modalPassSub').innerText = 'Defina uma nova senha e escolha se deseja forçar a troca no próximo login.';
+            document.getElementById('modalNewPass').value = passwordsMap[userId]?.password || getDefaultPassword(u.nome);
+            document.getElementById('modalForceChange').checked = !!passwordsMap[userId]?.mustChangePassword;
+            document.getElementById('modalForceWrap').style.display = 'flex'; document.getElementById('modalCancelBtn').style.display = 'inline-block';
+            document.getElementById('modalPassword').style.display = 'flex';
+        }
+        async function confirmPasswordChange() {
+            const newPass = document.getElementById('modalNewPass').value.trim(); if (!newPass) { showToast('Digite uma senha válida.'); return; }
+            const u = usersList.find(x => x.id === modalTargetUserId); if (!u) return;
+            const mustChange = modalIsForcedSelf ? false : document.getElementById('modalForceChange').checked;
+            passwordsMap[u.id] = { password: newPass, isCustom: true, mustChangePassword: mustChange };
+            window.passwordsMapRef = passwordsMap; savePasswords();
+            if (typeof window.savePasswordToFirebase === 'function') await window.savePasswordToFirebase({ userId: u.id, nome: u.nome, password: newPass, isCustom: true, mustChangePassword: mustChange });
+            await sendToAppsScript({ tipo: 'salvar_senha', userId: u.id, nome: u.nome, password: newPass, isCustom: true, mustChangePassword: mustChange });
+            closeModal('modalPassword');
+            if (modalIsForcedSelf) { modalIsForcedSelf = false; openApp(); showToast('Senha atualizada com sucesso!'); }
+            else { renderAdminUsersTable(); showToast(`Senha de ${u.nome} salva!`); }
+        }
+
+        async function fetchSheetViaAppsScript(gid) {
+            const url = getAppsScriptUrl(); if (!url) return null;
+            try { const res = await fetch(`${url}?action=get_planilha&gid=${encodeURIComponent(gid)}&t=${Date.now()}`); const data = await res.json(); if (data && data.ok && Array.isArray(data.rows)) return data.rows; } catch (e) {}
+            return null;
+        }
+        async function loadGroupOverviewSheet() {
+            const statusEl = document.getElementById('groupOverviewTime'); if (statusEl) statusEl.innerText = 'Sincronizando aba Visão Global...';
+            const scriptRows = await fetchSheetViaAppsScript(GID_GROUP_OVERVIEW);
+            if (scriptRows && scriptRows.length) { window.processGroupOverviewSheet({ table: { rows: scriptRows.map(r => ({ c: r.map(val => ({ v: val, f: String(val ?? '') })) })) } }); return; }
+            const old = document.getElementById('jsonp-group-overview'); if (old) old.remove();
+            const s = document.createElement('script'); s.id = 'jsonp-group-overview';
+            s.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?gid=${GID_GROUP_OVERVIEW}&tqx=responseHandler:processGroupOverviewSheet&t=${Date.now()}`;
+            s.onerror = () => { if (statusEl) statusEl.innerText = 'Modo offline: verifique o Apps Script.'; renderGroupOverviewTable(); };
+            document.body.appendChild(s);
+        }
+        window.processGroupOverviewSheet = function (res) {
+            try {
+                const rows = res?.table?.rows || []; const parsed = [];
+                let summary = { transferenciaTotal: 0, totalGeral: 0, emprestado: 0, foraCaixa: 0, multa: 0, falta1100: 0 };
+                const pn = (c) => !c ? 0 : (typeof c.v === 'number' ? c.v : parseSheetNumber(c.v !== undefined && c.v !== '' ? c.v : c.f));
+                rows.forEach((row, rIdx) => {
+                    const c = row.c || [];
+                    if (rIdx === 1) { summary.transferenciaTotal = pn(c[0]); summary.falta1100 = pn(c[4]); summary.multa = pn(c[5]); summary.totalGeral = pn(c[6]); summary.emprestado = pn(c[7]); summary.foraCaixa = pn(c[8]); }
+                    const nome = (c[1]?.f || c[1]?.v || '').toString().trim();
+                    if (rIdx === 0 || !nome || /membros|total|continuar|configura/i.test(nome)) return;
+                    parsed.push({ nome, transferencia: pn(c[0]), depMensal: pn(c[2]), juros: pn(c[3]) });
+                });
+                if (!parsed.length) { renderGroupOverviewTable(); return; }
+                groupOverviewMembersCache = parsed; groupGlobalSummary = summary;
+                const statusEl = document.getElementById('groupOverviewTime');
+                if (statusEl) statusEl.innerText = `Sincronizado em ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR')}`;
+                renderGroupOverviewTable();
+            } catch (e) { renderGroupOverviewTable(); }
+        };
+        function renderGroupOverviewTable() {
+            renderAdminOverdueBanner();
+            const members = groupOverviewMembersCache.length ? groupOverviewMembersCache : usersList.map(u => ({ nome: u.nome, transferencia: 0, depMensal: 0, juros: 0 }));
+            const fSearch = normalizeText(document.getElementById('filterGrpMember')?.value || '');
+            const fStatus = document.getElementById('filterGrpStatus')?.value || 'all';
+            const f1100 = document.getElementById('filterGrp1100')?.value || 'all';
+            let filtered = members.filter(m => {
+                const isAtivo = m.depMensal > 0 || m.transferencia > 0; const isPago1100 = !!paid1100Map[normalizeText(m.nome)];
+                if (fSearch && !normalizeText(m.nome).includes(fSearch)) return false;
+                if (fStatus === 'ativo' && !isAtivo) return false; if (fStatus === 'pendente' && isAtivo) return false;
+                if (f1100 === 'pago' && !isPago1100) return false; if (f1100 === 'pendente' && isPago1100) return false;
+                return true;
+            }).map(m => {
+                const mesRecebimento = getReceiptMonthForMember(m.nome, /cota\s*2/i.test(m.nome) ? 2 : 1);
+                return { ...m, mesRecebimento, ordemRecebimento: getMonthOrderIndex(mesRecebimento), pagoTransf: !!paidTransferMap[normalizeText(m.nome)], pago1100: !!paid1100Map[normalizeText(m.nome)], ativo: (m.depMensal > 0 || m.transferencia > 0) };
+            });
+            const st = sortState.group; if (st.key) filtered.sort((a, b) => compareValues(a[st.key], b[st.key], st.dir));
+            const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const includeJoabe = !!document.getElementById('chkIncludeJoabeTransfer')?.checked;
+            document.getElementById('grpKpiTransferencia').innerText = fmt(filtered.reduce((s, m) => (normalizeText(m.nome).startsWith('joabe') && !includeJoabe) ? s : s + (m.pagoTransf ? 0 : (m.transferencia || 0)), 0));
+            document.getElementById('grpKpiTotalGeral').innerText = fmt(groupGlobalSummary.totalGeral);
+            document.getElementById('grpKpiEmprestado').innerText = fmt(groupGlobalSummary.emprestado);
+            document.getElementById('grpKpiForaCaixa').innerText = fmt(groupGlobalSummary.foraCaixa);
+            document.getElementById('grpKpiMulta').innerText = fmt(groupGlobalSummary.multa);
+            document.getElementById('grpKpiFalta1100').innerText = fmt(groupGlobalSummary.falta1100);
+            const activeCount = filtered.filter(m => m.ativo).length;
+            document.getElementById('grpKpiTotal').innerText = filtered.length;
+            document.getElementById('grpKpiActive').innerText = activeCount;
+            document.getElementById('grpKpiPending').innerText = filtered.length - activeCount;
+            document.getElementById('grpKpiHealth').innerText = `${filtered.length ? Math.round((activeCount / filtered.length) * 100) : 0}%`;
+            document.getElementById('groupOverviewHead').innerHTML = `<tr><th class="sortable" onclick="toggleSort('group','nome')">Membro <span class="sort-icon" id="sort-group-nome">↕</span></th><th class="sortable" onclick="toggleSort('group','ordemRecebimento')">Mês R$ 1.100 <span class="sort-icon" id="sort-group-ordemRecebimento">↕</span></th><th class="sortable" onclick="toggleSort('group','transferencia')">Transferência <span class="sort-icon" id="sort-group-transferencia">↕</span></th><th class="sortable" onclick="toggleSort('group','depMensal')">Dep. Mensal <span class="sort-icon" id="sort-group-depMensal">↕</span></th><th class="sortable" onclick="toggleSort('group','juros')">Juros <span class="sort-icon" id="sort-group-juros">↕</span></th><th>Transf. Paga?</th><th>R$ 1.100</th><th>Status</th><th>Diagnóstico</th></tr>`;
+            updateSortIcons('group');
+            document.getElementById('groupOverviewBody').innerHTML = filtered.map(m => `<tr><td><strong>${m.nome}</strong></td><td><span class="status-badge ${/cota\s*2/i.test(m.nome) ? 'cota2' : 'default'}">${m.mesRecebimento}</span></td><td><strong>${fmt(m.pagoTransf ? 0 : (m.transferencia || 0))}</strong></td><td>${fmt(m.depMensal)}</td><td>${fmt(m.juros)}</td><td><button type="button" class="btn-sm-outline" style="${m.pagoTransf ? 'background:#dcfce7; border-color:#86efac; color:#166534;' : ''}" onclick="togglePaidTransfer('${m.nome.replace(/'/g, "\\'")}', ${m.transferencia || 0})">${m.pagoTransf ? '✅ OK' : '⏳ Pendente'}</button></td><td><button type="button" class="btn-sm-outline" style="${m.pago1100 ? 'background:#dcfce7; border-color:#86efac; color:#166534;' : ''}" onclick="togglePaid1100('${m.nome.replace(/'/g, "\\'")}')">${m.pago1100 ? '✅ Pago' : '⏳ Pendente'}</button></td><td><span class="status-badge ${m.ativo ? 'custom' : 'pending'}">${m.ativo ? '✅ Ativo' : '⏳ Pendente'}</span></td><td>${m.ativo ? 'Manter ritmo (+15% bônus).' : 'Lembrete no WhatsApp.'}</td></tr>`).join('');
+            if (typeof Chart !== 'undefined') {
+                const bc = document.getElementById('groupBarChart')?.getContext('2d');
+                if (bc) { if (groupBarChartInstance) groupBarChartInstance.destroy(); groupBarChartInstance = new Chart(bc, { type: 'bar', data: { labels: filtered.map(m => m.nome.split(' ')[0]), datasets: [{ label: 'Depósito (R$)', data: filtered.map(m => m.depMensal || m.transferencia), backgroundColor: '#2563eb', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false } }); }
+                const dc = document.getElementById('groupDoughnutChart')?.getContext('2d');
+                if (dc) { if (groupDoughnutChartInstance) groupDoughnutChartInstance.destroy(); groupDoughnutChartInstance = new Chart(dc, { type: 'doughnut', data: { labels: ['Ativos', 'Pendentes'], datasets: [{ data: [activeCount, filtered.length - activeCount], backgroundColor: ['#16a34a', '#f59e0b'] }] }, options: { responsive: true, maintainAspectRatio: false } }); }
+            }
+        }
+
+        function switchPaymentSubTab(mode) { const l = mode === 'list'; document.getElementById('payListPanel').style.display = l ? 'block' : 'none'; document.getElementById('payNewPanel').style.display = l ? 'none' : 'block'; document.getElementById('subTabPayList').classList.toggle('active', l); document.getElementById('subTabPayNew').classList.toggle('active', !l); }
+        function switchLoanSubTab(mode) { const l = mode === 'list'; document.getElementById('loanListPanel').style.display = l ? 'block' : 'none'; document.getElementById('loanNewPanel').style.display = l ? 'none' : 'block'; document.getElementById('subTabLoanList').classList.toggle('active', l); document.getElementById('subTabLoanNew').classList.toggle('active', !l); }
+
+        async function loadPaymentsFromSheet() {
+            const statusEl = document.getElementById('paymentsSheetStatus'); if (statusEl) statusEl.innerText = 'Sincronizando pagamentos...';
+            const scriptRows = await fetchSheetViaAppsScript(GID_PAYMENTS);
+            if (scriptRows && scriptRows.length) { window.processPaymentsSheet({ table: { rows: scriptRows.map(r => ({ c: r.map(val => ({ v: val, f: String(val ?? '') })) })) } }); return; }
+            const old = document.getElementById('jsonp-payments'); if (old) old.remove();
+            const s = document.createElement('script'); s.id = 'jsonp-payments';
+            s.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?gid=${GID_PAYMENTS}&tqx=responseHandler:processPaymentsSheet&t=${Date.now()}`;
+            s.onerror = () => { if (statusEl) statusEl.innerText = 'Modo offline.'; renderPaymentsHistory(); };
+            document.body.appendChild(s);
+        }
+        window.processPaymentsSheet = function (res) {
+            try {
+                const rows = res?.table?.rows || []; const parsed = []; let cur = '';
+                rows.forEach((row, idx) => {
+                    const c = row.c || []; const colA = (c[0]?.f || c[0]?.v || '').toString().trim(); const colC = (c[2]?.f || c[2]?.v || '').toString().trim();
+                    const vD = parseSheetNumber(c[3]?.v !== undefined && c[3]?.v !== '' ? c[3]?.v : c[3]?.f);
+                    const vE = parseSheetNumber(c[4]?.v !== undefined && c[4]?.v !== '' ? c[4]?.v : c[4]?.f);
+                    const vF = parseSheetNumber(c[5]?.v !== undefined && c[5]?.v !== '' ? c[5]?.v : c[5]?.f);
+                    if (colA && /\/202[67]/i.test(colA)) cur = colA;
+                    if (cur && colC && !/membros/i.test(colC)) {
+                        if (vD > 0) parsed.push({ id: `sheet-d-${idx}`, mes: cur, participante: colC, tipoPagamento: 'em_dia', valor: vD, multa: 0, ok: true });
+                        if (vE > 0) parsed.push({ id: `sheet-e-${idx}`, mes: cur, participante: colC, tipoPagamento: 'atraso', valor: vE, multa: vF, ok: true });
+                    }
+                });
+                if (parsed.length) paymentsHistory = parsed;
+                const statusEl = document.getElementById('paymentsSheetStatus'); if (statusEl) statusEl.innerText = `Sincronizado (${paymentsHistory.length} pagamento(s)).`;
+                renderPaymentsHistory(); renderAdminOverdueBanner();
+            } catch (e) { renderPaymentsHistory(); }
+        };
+
+        async function handleSubmitPayment(event) {
+            event.preventDefault();
+            const mes = document.getElementById('payMonth').value; const participante = document.getElementById('payParticipant').value;
+            const tipoPagamento = document.getElementById('payType').value; const valor = parseFloat(document.getElementById('payAmount').value) || 0; const multa = parseFloat(document.getElementById('payMulta').value) || 0;
+            const isOk = valor > 0;
+            const res = await sendToAppsScript({ tipo: 'pagamento', gid: GID_PAYMENTS, mes, participante, tipoPagamento, valor, multa });
+            if (editingPaymentId) {
+                const idx = paymentsHistory.findIndex(p => String(p.id) === String(editingPaymentId));
+                if (idx !== -1) paymentsHistory[idx] = { ...paymentsHistory[idx], mes, participante, tipoPagamento, valor, multa, ok: isOk && res.ok };
+                editingPaymentId = null; document.getElementById('btnSubmitPayment').innerText = 'Registrar Pagamento';
+            } else paymentsHistory.unshift({ id: 'local-' + Date.now(), mes, participante, tipoPagamento, valor, multa, ok: isOk && res.ok });
+            document.getElementById('payAmount').value = ''; document.getElementById('payMulta').value = '0';
+            renderPaymentsHistory(); renderAdminOverdueBanner();
+            if (res.ok) showToast(`Pagamento de ${participante} (${mes}) enviado!`);
+        }
+
+        function togglePaymentStatusInline(id) {
+            const item = paymentsHistory.find(p => String(p.id) === String(id));
+            if (!item) return;
+            item.ok = !item.ok;
+            renderPaymentsHistory();
+            showToast(`${item.participante} (${item.mes}): status alterado para ${item.ok ? '✅ OK' : '⏳ Pendente'}.`);
+        }
+
+        function applyPaymentFilters() { showToast(`Filtro aplicado: ${renderPaymentsHistory()} registro(s).`); }
+        function clearPaymentFilters() {
+            document.getElementById('filterPayMonth').value = 'all'; document.getElementById('filterPayMember').value = 'all';
+            document.getElementById('filterPayType').value = 'all'; document.getElementById('filterPayStatus').value = 'all';
+            renderPaymentsHistory();
+        }
+        function renderPaymentsHistory() {
+            const tbody = document.getElementById('paymentsLogBody'); if (!tbody) return 0;
+            const fMonth = document.getElementById('filterPayMonth')?.value || 'all';
+            const fMember = document.getElementById('filterPayMember')?.value || 'all';
+            const fType = document.getElementById('filterPayType')?.value || 'all';
+            const fStatus = document.getElementById('filterPayStatus')?.value || 'all';
+
+            const monthsToRender = fMonth !== 'all'
+                ? [fMonth]
+                : (paymentsHistory.length > 0
+                    ? [...new Set(paymentsHistory.map(p => p.mes).filter(Boolean))]
+                    : ['Dezembro/2026']);
+
+            let rows = [];
+            monthsToRender.forEach(mesRef => {
+                getSortedUsers().forEach(u => {
+                    const cotas = Number(u.cotas) || 1;
+                    for (let c = 1; c <= cotas; c++) {
+                        const displayName = cotas > 1 ? `${u.nome} - Cota ${c}` : u.nome;
+                        const match = paymentsHistory.filter(p =>
+                            normalizeText(p.mes) === normalizeText(mesRef) &&
+                            (cotas > 1
+                                ? normalizeText(p.participante) === normalizeText(displayName)
+                                : namesMatchPayment(p.participante, u.nome))
+                        );
+                        if (match.length > 0) {
+                            rows.push(match[0]);
+                        } else {
+                            rows.push({
+                                id: `pend-${normalizeText(mesRef)}-${u.id}-c${c}`,
+                                mes: mesRef,
+                                participante: displayName,
+                                tipoPagamento: 'em_dia',
+                                valor: 0,
+                                multa: 0,
+                                ok: false,
+                                isPendingPlaceholder: true
+                            });
+                        }
+                    }
+                });
+            });
+
+            const filtered = rows.filter(item => {
+                if (fMember !== 'all' && !namesMatchPayment(item.participante, fMember)) return false;
+                if (fType !== 'all' && item.tipoPagamento !== fType) return false;
+                if (fStatus === 'ok' && !item.ok) return false;
+                if (fStatus === 'pending' && item.ok) return false;
+                return true;
+            });
+
+            const st = sortState.payments;
+            if (st.key) filtered.sort((a, b) => compareValues(a[st.key], b[st.key], st.dir));
+            if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b; padding:24px;">Nenhum pagamento encontrado.</td></tr>'; return 0; }
+            const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const renderPayRow = (item, hideMonth = false) => `
+                <tr>
+                    <td style="color:#64748b;">${hideMonth ? '—' : item.mes}</td>
+                    <td><strong>${item.participante}</strong></td>
+                    <td>${item.tipoPagamento === 'atraso' ? 'Em atraso' : 'Em dia'}</td>
+                    <td>${item.isPendingPlaceholder ? 'R$ 0,00' : fmt(item.valor)}</td>
+                    <td style="color:${(Number(item.multa) || 0) > 0 ? '#d97706' : '#64748b'}; font-weight:${(Number(item.multa) || 0) > 0 ? '700' : '400'};">${fmt(item.multa || 0)}</td>
+                    <td>${item.isPendingPlaceholder
+                        ? `<span class="status-badge pending">⏳ Pendente</span>`
+                        : `<button type="button" class="status-badge btn-toggle ${item.ok ? 'custom' : 'pending'}" onclick="togglePaymentStatusInline('${item.id}')">${item.ok ? '✅ OK' : '⏳ Pendente'}</button>`
+                    }</td>
+                    <td><div class="actions-group">${item.isPendingPlaceholder ? `<button type="button" class="btn-sm-primary" onclick="quickLaunchPayment('${item.mes}', '${item.participante.replace(/'/g, "\\'")}')">Lançar</button>` : `<button type="button" class="btn-sm-outline" onclick="editarPagamento('${item.id}')">Editar</button><button type="button" class="btn-sm-danger" onclick="excluirPagamento('${item.id}')">Excluir</button>`}</div></td>
+                </tr>`;
+            if (fMonth === 'all' && !st.key) {
+                const groups = {}; filtered.forEach(item => { const key = item.mes || 'Sem Mês'; if (!groups[key]) groups[key] = []; groups[key].push(item); });
+                tbody.innerHTML = Object.keys(groups).map(mk => `<tr style="background:#e2e8f0;"><td colspan="7" style="font-weight:800; color:#1e293b; font-size:13px; padding:10px 14px;">📅 Referência: ${mk}</td></tr>` + groups[mk].map(item => renderPayRow(item, true)).join('')).join('');
+            } else tbody.innerHTML = filtered.map(item => renderPayRow(item, false)).join('');
+            return filtered.length;
+        }
+        function editarPagamento(id) {
+            const item = paymentsHistory.find(p => String(p.id) === String(id)); if (!item) return;
+            editingPaymentId = item.id;
+            document.getElementById('editPayMonth').value = item.mes; document.getElementById('editPayMember').value = item.participante;
+            document.getElementById('editPayType').value = item.tipoPagamento || 'em_dia'; document.getElementById('editPayAmount').value = item.valor;
+            document.getElementById('editPayMulta').value = Number(item.multa) || 0;
+            document.getElementById('editPayStatus').value = (Number(item.valor) || 0) === 0 ? 'pending' : (item.ok ? 'ok' : 'pending');
+            document.getElementById('modalEditPayment').style.display = 'flex';
+        }
+        async function confirmEditPayment() {
+            const mes = document.getElementById('editPayMonth').value; const participante = document.getElementById('editPayMember').value.trim();
+            const tipoPagamento = document.getElementById('editPayType').value; const valor = parseFloat(document.getElementById('editPayAmount').value) || 0;
+            const multa = parseFloat(document.getElementById('editPayMulta').value) || 0;
+            const selectedStatus = document.getElementById('editPayStatus').value;
+            const isOk = valor === 0 ? false : (selectedStatus === 'ok');
+            await sendToAppsScript({ tipo: 'pagamento', gid: GID_PAYMENTS, mes, participante, tipoPagamento, valor, multa });
+            const idx = paymentsHistory.findIndex(p => String(p.id) === String(editingPaymentId));
+            if (idx !== -1) paymentsHistory[idx] = { ...paymentsHistory[idx], mes, participante, tipoPagamento, valor, multa, ok: isOk };
+            editingPaymentId = null; closeModal('modalEditPayment'); renderPaymentsHistory(); renderAdminOverdueBanner();
+            showToast(`Pagamento de ${participante} (${mes}) atualizado como ${isOk ? 'OK' : 'Pendente'}!`);
+        }
+        async function excluirPagamento(id) {
+            const item = paymentsHistory.find(p => String(p.id) === String(id)); if (!item) return;
+            await sendToAppsScript({ tipo: 'excluir_pagamento', gid: GID_PAYMENTS, mes: item.mes, participante: item.participante, tipoPagamento: item.tipoPagamento });
+            paymentsHistory = paymentsHistory.filter(p => String(p.id) !== String(id)); renderPaymentsHistory(); renderAdminOverdueBanner();
+            showToast(`Pagamento de ${item.participante} removido.`);
+        }
+
+        function parsePtBrDate(dateStr) {
+            if (!dateStr) return null; const s = String(dateStr).trim().toLowerCase();
+            if (/^\d{4}-\d{2}-\d{2}/.test(s)) { const [y, m, d] = s.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); }
+            if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(s)) { const [d, m, y] = s.split('/').map(Number); return new Date(y, m - 1, d); }
+            const mesesMap = { jan: 0, fev: 1, mar: 2, abr: 3, mai: 4, jun: 5, jul: 6, ago: 7, set: 8, out: 9, nov: 10, dez: 11 };
+            const match = s.match(/(\d{1,2})\s+de\s+([a-z]{3})[a-z.]*\s+de\s+(\d{4})/);
+            if (match) return new Date(Number(match[3]), mesesMap[match[2]] ?? 0, Number(match[1]));
+            return null;
+        }
+        function getLoanKey(item) { return `${normalizeText(item.mes)}|${normalizeText(item.participante)}|${Number(item.valor) || 0}|${normalizeText(item.vencimento)}`; }
+        function getLoanStatusInfo(item) {
+            const key = getLoanKey(item);
+            if (item.pago === true || paidLoansMap[key] === true) return { code: 'ok', label: '✅ OK (Pago)', badgeClass: 'custom' };
+            const due = parsePtBrDate(item.vencimento);
+            if (due) { const today = new Date(); today.setHours(0, 0, 0, 0); due.setHours(0, 0, 0, 0); if (today > due) return { code: 'vencido', label: '🔴 Vencido', badgeClass: 'overdue' }; }
+            return { code: 'pending', label: '⏳ Pendente', badgeClass: 'pending' };
+        }
+        async function toggleLoanPaid(id) {
+            const item = loansHistory.find(l => String(l.id) === String(id)); if (!item) return;
+            const key = getLoanKey(item); const newPaid = !(item.pago === true || paidLoansMap[key] === true);
+            paidLoansMap[key] = newPaid; item.pago = newPaid; localStorage.setItem(LS_LOAN_PAID, JSON.stringify(paidLoansMap));
+            renderLoansHistory(); renderAdminOverdueBanner();
+            const base = Number(item.valor) || 0;
+            await sendToAppsScript({ tipo: 'status_emprestimo', gid: GID_LOANS, mes: item.mes, participante: item.participante, indicado: item.indicado, valor: base, multa: Number(item.multa) || 0, vencimento: item.vencimento, pago: newPaid, valorPago: newPaid ? (base * 1.30 + (Number(item.multa) || 0)) : 0 });
+            showToast(`${item.participante}: Empréstimo marcado como ${newPaid ? 'OK / PAGO ✅' : 'PENDENTE ⏳'}.`);
+        }
+        async function excluirEmprestimo(id) {
+            const item = loansHistory.find(l => String(l.id) === String(id)); if (!item) return;
+            if (!confirm(`Deseja realmente excluir o empréstimo de ${item.participante} (${item.mes})?`)) return;
+            await sendToAppsScript({ tipo: 'excluir_emprestimo', gid: GID_LOANS, mes: item.mes, participante: item.participante, valor: Number(item.valor) || 0 });
+            loansHistory = loansHistory.filter(l => String(l.id) !== String(id)); renderLoansHistory(); renderAdminOverdueBanner();
+            showToast(`Empréstimo excluído!`);
+        }
+        function renderLoansHistory() {
+            const tbody = document.getElementById('loansLogBody'); if (!tbody) return 0;
+            const fMonth = document.getElementById('filterLoanMonth')?.value || 'all'; const fMember = document.getElementById('filterLoanMember')?.value || 'all';
+            const fSearch = (document.getElementById('filterLoanSearch')?.value || '').trim().toLowerCase(); const fStatus = document.getElementById('filterLoanStatus')?.value || 'all';
+            let filtered = loansHistory.filter(item => {
+                if (fMonth !== 'all' && normalizeText(item.mes) !== normalizeText(fMonth)) return false;
+                if (fMember !== 'all' && !namesMatchPayment(item.participante, fMember)) return false;
+                if (fSearch && !String(item.indicado || '').toLowerCase().includes(fSearch)) return false;
+                const st = getLoanStatusInfo(item);
+                if (fStatus === 'ok' && st.code !== 'ok') return false; if (fStatus === 'pending' && st.code !== 'pending') return false; if (fStatus === 'vencido' && st.code !== 'vencido') return false;
+                return true;
+            }).map(item => {
+                const base = Number(item.valor) || 0; const juros30 = base * 0.30; const multa = Number(item.multa) || 0;
+                const somaComMulta = multa > 0 ? (base + juros30 + multa) : 0; const stInfo = getLoanStatusInfo(item);
+                return { ...item, juros30, multa, somaComMulta, pctMembro: juros30 / 2, pctAdmin: juros30 / 2, totalEmprestado: base + juros30, valorPago: stInfo.code === 'ok' ? (somaComMulta > 0 ? somaComMulta : base + juros30) : 0, statusInfo: stInfo, status: stInfo.label };
+            });
+            const sortCfg = sortState.loans; if (sortCfg.key) filtered.sort((a, b) => compareValues(a[sortCfg.key], b[sortCfg.key], sortCfg.dir));
+            const totalLoaned = filtered.reduce((s, i) => s + (Number(i.valor) || 0), 0);
+            document.getElementById('loanKpiCount').innerText = filtered.length;
+            document.getElementById('loanKpiTotal').innerText = totalLoaned.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('loanKpiReturn').innerText = (totalLoaned * 1.30).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('loanKpiBonus').innerText = (totalLoaned * 0.15).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('loanKpiOut').innerText = filtered.reduce((s, i) => i.statusInfo.code !== 'ok' ? s + (i.totalEmprestado + i.multa) : s, 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('loanKpiInCash').innerText = (Number(groupGlobalSummary.totalGeral) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('loanKpiReceived').innerText = filtered.reduce((s, i) => i.statusInfo.code === 'ok' ? s + i.valorPago : s, 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="14" style="text-align:center; color:#64748b; padding:24px;">Nenhum empréstimo encontrado.</td></tr>'; return 0; }
+            const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            tbody.innerHTML = filtered.map(item => `<tr><td>${item.mes}</td><td><strong>${item.participante}</strong></td><td>${item.indicado || '********'}</td><td>${fmt(item.valor)}</td><td>${item.vencimento || '--'}</td><td>${fmt(item.juros30)}</td><td>${fmt(item.somaComMulta)}</td><td>${fmt(item.multa)}</td><td style="color:#16a34a; font-weight:600;">${fmt(item.pctMembro)}</td><td>${fmt(item.pctAdmin)}</td><td style="background:#ffedd5; font-weight:700;">${fmt(item.totalEmprestado)}</td><td>${item.valorPago > 0 ? fmt(item.valorPago) : '—'}</td><td><span class="status-badge ${item.statusInfo.badgeClass}">${item.statusInfo.label}</span></td><td><div class="actions-group"><button type="button" class="btn-sm-outline" onclick="toggleLoanPaid('${item.id}')">${item.statusInfo.code === 'ok' ? 'Desfazer' : '✅ OK'}</button><button type="button" class="btn-sm-outline" onclick="editarEmprestimo('${item.id}')">Editar</button><button type="button" class="btn-sm-danger" onclick="excluirEmprestimo('${item.id}')">Excluir</button></div></td></tr>`).join('');
+            return filtered.length;
+        }
+        async function loadLoansFromSheet() {
+            const statusEl = document.getElementById('loansUpdateTime'); if (statusEl) statusEl.innerText = 'Sincronizando empréstimos...';
+            const scriptRows = await fetchSheetViaAppsScript(GID_LOANS);
+            if (scriptRows && scriptRows.length) { window.processLoansSheet({ table: { rows: scriptRows.map(r => ({ c: r.map(val => ({ v: val, f: String(val ?? '') })) })) } }); return; }
+            const old = document.getElementById('jsonp-loans'); if (old) old.remove();
+            const s = document.createElement('script'); s.id = 'jsonp-loans';
+            s.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?gid=${GID_LOANS}&tqx=responseHandler:processLoansSheet&t=${Date.now()}`;
+            s.onerror = () => { if (statusEl) statusEl.innerText = 'Modo offline.'; renderLoansHistory(); };
+            document.body.appendChild(s);
+        }
+        window.processLoansSheet = function (res) {
+            try {
+                const rows = res?.table?.rows || []; const parsed = []; let curM = ''; let curP = '';
+                rows.forEach((row, idx) => {
+                    const c = row.c || []; const colA = (c[0]?.f || c[0]?.v || '').toString().trim(); const colB = (c[1]?.f || c[1]?.v || '').toString().trim();
+                    const indicado = (c[2]?.f || c[2]?.v || '********').toString().trim(); const valor = parseSheetNumber(c[3]?.v !== undefined && c[3]?.v !== '' ? c[3]?.v : c[3]?.f); const vencimento = (c[4]?.f || c[4]?.v || '').toString().trim();
+                    if (colA && /\/202[67]/i.test(colA)) curM = colA; if (colB && !/^membro$/i.test(colB)) curP = colB;
+                    if (curM && curP && valor > 0 && !/emprestimo/i.test(colB)) parsed.push({ id: `loan-sheet-${idx}`, mes: curM, participante: curP, indicado, valor, multa: 0, vencimento, ok: true });
+                });
+                if (parsed.length) loansHistory = parsed;
+                const statusEl = document.getElementById('loansUpdateTime'); if (statusEl) statusEl.innerText = `Sincronizado (${loansHistory.length} empréstimo(s)).`;
+                renderLoansHistory(); renderAdminOverdueBanner();
+            } catch (e) { renderLoansHistory(); }
+        };
+        function previewLoanCalc() {
+            const val = parseFloat(document.getElementById('loanAmount')?.value) || 0; const el = document.getElementById('loanCalcPreview'); if (!el) return;
+            el.innerText = val <= 0 ? '' : `Juros 30%: ${(val * 0.30).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} | % Membro: ${(val * 0.15).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} | Total: ${(val * 1.30).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
+        }
+        function autoFillLoanDueDate() {
+            const mesSel = document.getElementById('loanMonth')?.value || ''; const inp = document.getElementById('loanVencimento'); if (!inp || !mesSel) return;
+            const map = { 'dezembro/2026': '2026-12-21', 'janeiro/2027': '2027-01-21', 'fevereiro/2027': '2027-02-21', 'marco/2027': '2027-03-21', 'abril/2027': '2027-04-21', 'maio/2027': '2027-05-21', 'junho/2027': '2027-06-21', 'julho/2027': '2027-07-21', 'agosto/2027': '2027-08-21', 'setembro/2027': '2027-09-21', 'outubro/2027': '2027-10-21', 'novembro/2027': '2027-11-21' };
+            if (map[normalizeText(mesSel)] && !inp.value) inp.value = map[normalizeText(mesSel)];
+        }
+        async function handleSubmitLoan(event) {
+            event.preventDefault();
+            const mes = document.getElementById('loanMonth').value; const participante = document.getElementById('loanParticipant').value;
+            const indicado = document.getElementById('loanIndicado').value.trim() || '********';
+            const valor = parseFloat(document.getElementById('loanAmount').value) || 0; const vencimento = document.getElementById('loanVencimento').value;
+            const res = await sendToAppsScript({ tipo: 'emprestimo', gid: GID_LOANS, mes, participante, indicado, valor, multa: 0, vencimento });
+            loansHistory.unshift({ id: 'local-' + Date.now(), mes, participante, indicado, valor, multa: 0, vencimento, ok: res.ok });
+            renderLoansHistory(); renderAdminOverdueBanner(); document.getElementById('loanAmount').value = ''; previewLoanCalc();
+            if (res.ok) showToast(`Empréstimo salvo!`);
+        }
+        function clearLoanFilters() { document.getElementById('filterLoanMonth').value = 'all'; document.getElementById('filterLoanMember').value = 'all'; document.getElementById('filterLoanSearch').value = ''; document.getElementById('filterLoanStatus').value = 'all'; renderLoansHistory(); }
+        function applyLoanFilters() { showToast(`Filtro aplicado: ${renderLoansHistory()} empréstimo(s).`); }
+        function editarEmprestimo(id) {
+            const item = loansHistory.find(l => String(l.id) === String(id)); if (!item) return;
+            editingLoanId = item.id;
+            document.getElementById('editLoanMonth').value = item.mes; document.getElementById('editLoanMember').value = item.participante;
+            document.getElementById('editLoanIndicado').value = item.indicado || ''; document.getElementById('editLoanAmount').value = item.valor;
+            document.getElementById('editLoanMulta').value = Number(item.multa) || 0; document.getElementById('editLoanVenc').value = item.vencimento || '';
+            document.getElementById('modalEditLoan').style.display = 'flex';
+        }
+        async function confirmEditLoan() {
+            const mes = document.getElementById('editLoanMonth').value; const participante = document.getElementById('editLoanMember').value.trim();
+            const indicado = document.getElementById('editLoanIndicado').value.trim() || '********';
+            const valor = parseFloat(document.getElementById('editLoanAmount').value) || 0; const multa = parseFloat(document.getElementById('editLoanMulta').value) || 0; const vencimento = document.getElementById('editLoanVenc').value;
+            const res = await sendToAppsScript({ tipo: 'emprestimo', gid: GID_LOANS, mes, participante, indicado, valor, multa, vencimento });
+            const idx = loansHistory.findIndex(l => String(l.id) === String(editingLoanId));
+            if (idx !== -1) loansHistory[idx] = { ...loansHistory[idx], mes, participante, indicado, valor, multa, vencimento, ok: res.ok };
+            editingLoanId = null; closeModal('modalEditLoan'); renderLoansHistory(); renderAdminOverdueBanner();
+            showToast(`Empréstimo atualizado!`);
+        }
+
+        function exportTableToExcel(tableId, filename) {
+            const t = document.getElementById(tableId); if (!t) return;
+            const csv = Array.from(t.querySelectorAll('tr')).map(r => Array.from(r.querySelectorAll('th,td')).map(c => `"${(c.innerText || '').replace(/\s+/g, ' ').trim().replace(/"/g, '""')}"`).join(';'));
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv.join('\r\n')], { type: 'text/csv;charset=utf-8;' })); a.download = `${filename}.csv`;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            showToast(`Exportado para Excel!`);
+        }
+        function exportSectionToPDF(title, tableId) {
+            const t = document.getElementById(tableId); if (!t) return;
+            const w = window.open('', '_blank', 'width=1024,height=720'); if (!w) { showToast('Permita pop-ups para gerar o PDF.'); return; }
+            w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${title}</title><style>body{font-family:Arial,sans-serif;padding:24px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #cbd5e1;padding:8px}th{background:#f1f5f9}</style></head><body><h1>${title}</h1>${t.outerHTML}</body></html>`);
+            w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 250);
+        }
+
+        window.onload = function () {
+            loadLocalState(); populateLoginDropdown(); populateMemberSelects(); populateReceiptFilterMonths(); autoFillLoanDueDate();
+            document.getElementById('loanMonth')?.addEventListener('change', () => { document.getElementById('loanVencimento').value = ''; autoFillLoanDueDate(); });
+            ['filterGrpMember', 'filterGrpStatus', 'filterGrp1100'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => renderGroupOverviewTable()); });
+            ['filterPayMonth', 'filterPayMember', 'filterPayType', 'filterPayStatus'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('change', () => renderPaymentsHistory()); });
+            ['filterLoanMonth', 'filterLoanMember', 'filterLoanSearch', 'filterLoanStatus'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => renderLoansHistory()); });
+            fetchPasswordsFromSheet(false);
+        };
+    </script>
+</body>
+</html>
