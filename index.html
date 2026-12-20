@@ -497,7 +497,7 @@
                         </div>
                         <div class="kpi-card green-top">
                             <span class="kpi-label">Mês de Recebimento Programado</span>
-                            <div class="kpi-value green" id="kpiForecast" style="font-size:20px;">Seu pagamento de R$1.100 será em Junho</div>
+                            <div class="kpi-value green" id="kpiForecast" style="font-size:20px;">Seu pagamento de R$1.100 será em Outubro</div>
                         </div>
                     </div>
 
@@ -1366,7 +1366,7 @@
         const LS_LOAN_PAID = 'caixinha_2027_loan_paid_v1';
         const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwgBHIdt7EYgSsjDM207s11C2wE5G2zQ7zHevRXporofx0eKe7N8oSr8sezCXbxWDzvpw/exec';
 
-        // Meses de recebimento de R$ 1.100 a partir de Junho (seguindo a ordem da planilha)
+        // Meses de recebimento de R$ 1.100 a partir de Junho (fallback caso a aba individual não esteja disponível)
         const RECEIPT_MONTHS_START_JUNE = [
             'Junho/2027', 'Julho/2027', 'Agosto/2027', 'Setembro/2027',
             'Outubro/2027', 'Novembro/2027', 'Dezembro/2027', 'Janeiro/2028',
@@ -1407,7 +1407,7 @@
             { id: 'lenice', nome: 'Lenice', preposicao: 'da', gid: '1223202634', isAdmin: false },
             { id: 'mayara_lenice', nome: 'Mayara (Lenice)', preposicao: 'da', gid: '1223202634', isAdmin: false },
             { id: 'mayara', nome: 'Mayara', preposicao: 'da', gid: '1223202634', isAdmin: false },
-            { id: 'heloisa', nome: 'Heloisa', preposicao: 'da', gid: '1223202634', isAdmin: false },
+            { id: 'heloisa', nome: 'Heloisa', preposicao: 'da', gid: '513883027', isAdmin: false },
             { id: 'joabe', nome: 'Joabe', preposicao: 'do', gid: '1223202634', isAdmin: true }
         ];
 
@@ -1670,7 +1670,7 @@
             }
         }
 
-        // Persistência local (garante que Heloisa e todos os usuários padrão estejam sempre presentes)
+        // Persistência local (garante que Heloisa e todos os usuários padrão estejam sempre presentes e com GID atualizado)
         function loadLocalState() {
             try {
                 const savedUsers = JSON.parse(localStorage.getItem(LS_USERS) || 'null');
@@ -1681,9 +1681,12 @@
 
             let changedUsers = false;
             DEFAULT_USERS.forEach(defU => {
-                const exists = usersList.some(u => u.id === defU.id || normalizeText(u.nome) === normalizeText(defU.nome));
-                if (!exists) {
+                const existing = usersList.find(u => u.id === defU.id || normalizeText(u.nome) === normalizeText(defU.nome));
+                if (!existing) {
                     usersList.push({ ...defU });
+                    changedUsers = true;
+                } else if (defU.id === 'heloisa' && existing.gid !== '513883027') {
+                    existing.gid = '513883027';
                     changedUsers = true;
                 }
             });
@@ -1982,16 +1985,131 @@
 
             const loader = document.getElementById('dashboardLoader');
             const content = document.getElementById('dashboardContent');
+            if (loader) loader.style.display = 'block';
+            if (content) content.style.opacity = '0.5';
+
+            // 1. Tenta ler a aba INDIVIDUAL do participante pelo GID (ex: Heloisa gid=513883027)
+            let sheetRows = null;
+            if (user.gid && String(user.gid).trim() !== '') {
+                sheetRows = await fetchSheetViaAppsScript(user.gid);
+            }
+
+            if (sheetRows && sheetRows.length >= 6) {
+                const parseCell = (r, c) => (sheetRows[r] && sheetRows[r][c] !== undefined) ? String(sheetRows[r][c]).trim() : '';
+                const parseNum = (r, c) => parseSheetNumber(parseCell(r, c));
+
+                // Mês de recebimento direto da célula G1 (linha 0, coluna 6)
+                const forecastText = parseCell(0, 6) || `Seu pagamento de R$1.100 será em ${getReceiptMonthForMember(user.nome)}`;
+                document.getElementById('kpiForecast').innerText = forecastText;
+
+                // Coleta todas as cotas entre a linha 1 (índice 1) e "DESCONTOS E GANHOS"
+                const topRows = [];
+                let descStartIdx = -1;
+                for (let r = 1; r < sheetRows.length; r++) {
+                    const fullRowText = normalizeText((sheetRows[r] || []).join(' '));
+                    if (fullRowText.includes('descontos e ganhos')) {
+                        descStartIdx = r;
+                        break;
+                    }
+                    const nomeCota = parseCell(r, 2); // Coluna C
+                    const dep = parseNum(r, 3);       // Coluna D
+                    const transf = parseNum(r, 0) || parseNum(r, 1); // Coluna A ou B
+                    const parcelas = parseCell(r, 4); // Coluna E
+                    const juros = parseNum(r, 5);     // Coluna F
+                    if (nomeCota || dep > 0 || transf > 0) {
+                        topRows.push({ nomeCota: nomeCota || user.nome, transf, dep, parcelas, juros });
+                    }
+                }
+
+                // Tabela Superior fiel às cotas da planilha
+                const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                document.getElementById('tableHeadTop').innerHTML = `
+                    <tr>
+                        <th>VALOR PRA TRANSFERÊNCIA</th>
+                        <th>COTA / MEMBRO</th>
+                        <th>DEP MENSAL (R$150)</th>
+                        <th>QUANTIDADE DE PARCELAS PAGAS</th>
+                        <th>VALOR DOS JUROS DE EMPRESTIMO POR MEMBRO</th>
+                    </tr>
+                `;
+                document.getElementById('tableBodyTop').innerHTML = topRows.map(tr => `
+                    <tr>
+                        <td><strong>${fmt(tr.transf)}</strong></td>
+                        <td><strong>${tr.nomeCota}</strong></td>
+                        <td>${fmt(tr.dep)}</td>
+                        <td>${tr.parcelas || '0'}</td>
+                        <td>${fmt(tr.juros)}</td>
+                    </tr>
+                `).join('');
+
+                // Tabela DESCONTOS E GANHOS fiel à planilha
+                const bottomRows = [];
+                let totalGanhoSheet = 0;
+                const startLoop = descStartIdx !== -1 ? descStartIdx + 2 : 5;
+                for (let r = startLoop; r < sheetRows.length; r++) {
+                    const desc = parseCell(r, 0) || parseCell(r, 1);
+                    const desconto = parseCell(r, 2);
+                    const ganho = parseCell(r, 3);
+                    const normDesc = normalizeText(desc);
+
+                    if (!desc) continue;
+                    if (normDesc.includes('total que voce ganhou')) {
+                        for (let k = r + 1; k < Math.min(r + 6, sheetRows.length); k++) {
+                            const candidate = (sheetRows[k] || []).find(v => parseSheetNumber(v) > 0);
+                            if (candidate !== undefined) {
+                                totalGanhoSheet = parseSheetNumber(candidate);
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                    bottomRows.push({ desc, desconto: desconto || 'R$ 0,00', ganho: ganho || 'R$ 0,00' });
+                }
+
+                document.getElementById('tableHeadBottom').innerHTML = `
+                    <tr>
+                        <th>DESCRIÇÃO</th>
+                        <th>DESCONTO</th>
+                        <th>GANHO</th>
+                    </tr>
+                `;
+                document.getElementById('tableBodyBottom').innerHTML = bottomRows.map(br => `
+                    <tr>
+                        <td><strong>${br.desc}</strong></td>
+                        <td>${br.desconto}</td>
+                        <td><strong>${br.ganho}</strong></td>
+                    </tr>
+                `).join('');
+
+                // Card Total Ganho (usa o valor real da planilha ou a soma dos depósitos)
+                const totalDepositedFallback = topRows.reduce((s, r) => s + r.dep + r.juros, 0);
+                const totalGanhoFinal = totalGanhoSheet > 0 ? totalGanhoSheet : totalDepositedFallback;
+                document.getElementById('kpiTotalDeposited').innerText = fmt(totalGanhoFinal);
+
+                // Alertas e Dicas
+                const memberPayments = paymentsHistory.filter(p => normalizeText(p.participante).includes(normalizeText(user.nome)));
+                const memberLoans = loansHistory.filter(l => normalizeText(l.participante).includes(normalizeText(user.nome)));
+                renderParticipantOverdueBanner(user, memberPayments, memberLoans);
+
+                const tips = [
+                    `<strong>Parabéns pela disciplina!</strong> Você já acumulou ${fmt(totalGanhoFinal)} no seu caixinha.`,
+                    `<strong>Recebimento programado:</strong> ${forecastText}.`,
+                    `<strong>Organização fiel:</strong> os dados acima estão espelhando diretamente a sua aba na planilha.`
+                ];
+                document.getElementById('personalizedTipsList').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
+
+                if (loader) loader.style.display = 'none';
+                if (content) content.style.opacity = '1';
+                return;
+            }
+
+            // 2. Fallback caso a aba individual não seja lida
             if (paymentsHistory.length === 0 || loansHistory.length === 0 || groupOverviewMembersCache.length === 0) {
-                if (loader) loader.style.display = 'block';
-                if (content) content.style.opacity = '0.5';
                 await Promise.all([
                     paymentsHistory.length === 0 ? loadPaymentsFromSheet() : Promise.resolve(),
                     loansHistory.length === 0 ? loadLoansFromSheet() : Promise.resolve(),
                     groupOverviewMembersCache.length === 0 ? loadGroupOverviewSheet() : Promise.resolve()
                 ]);
-                if (loader) loader.style.display = 'none';
-                if (content) content.style.opacity = '1';
             }
 
             const memberPayments = paymentsHistory.filter(p => normalizeText(p.participante).includes(normalizeText(user.nome)));
@@ -2060,6 +2178,9 @@
             }
             tips.push(`<strong>Recebimento programado:</strong> seu R$ 1.100,00 está previsto para <strong>${receiptMonth}</strong>. Use o Simulador acima para planejar seus próximos ganhos!`);
             document.getElementById('personalizedTipsList').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
+
+            if (loader) loader.style.display = 'none';
+            if (content) content.style.opacity = '1';
         }
 
         // =========================================
