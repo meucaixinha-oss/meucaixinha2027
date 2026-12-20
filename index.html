@@ -620,6 +620,10 @@
                         <div class="last-update-text" id="groupOverviewTime">Sincronizando aba geral (gid=1484817366)...</div>
                     </div>
                     <div class="actions-group">
+                        <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; background:#fff; border:1px solid #cbd5e1; padding:7px 11px; border-radius:8px; cursor:pointer; user-select:none;">
+                            <input type="checkbox" id="chkIncludeJoabeTransfer" onchange="renderGroupOverviewTable()" style="width:14px; height:14px; cursor:pointer;">
+                            Incluir Joabe no Total
+                        </label>
                         <button type="button" class="btn-sm-outline" onclick="exportTableToExcel('groupOverviewTableExport', 'visao-geral-grupo-2027')">📊 Excel</button>
                         <button type="button" class="btn-sm-outline" onclick="exportSectionToPDF('Visão Geral do Grupo - Meu Caixinha 2027', 'groupOverviewTableExport')">📄 PDF</button>
                         <button type="button" class="btn-sm-primary" onclick="loadGroupOverviewSheet()">🔄 Atualizar Dados</button>
@@ -1432,7 +1436,7 @@
         try { paidLoansMap = JSON.parse(localStorage.getItem(LS_LOAN_PAID) || '{}') || {}; } catch (e) { paidLoansMap = {}; }
         let revealedPasswordsMap = {};
 
-        // Referências globais para o módulo Firebase (CORREÇÃO: senhas e status sincronizados)
+        // Referências globais para o módulo Firebase
         window.passwordsMapRef = passwordsMap;
         window.paid1100MapRef = paid1100Map;
         window.paidTransferMapRef = paidTransferMap;
@@ -1675,7 +1679,6 @@
                 usersList = [...DEFAULT_USERS];
             }
 
-            // Garante que Heloisa e demais membros padrão nunca sumam se o localStorage for antigo
             let changedUsers = false;
             DEFAULT_USERS.forEach(defU => {
                 const exists = usersList.some(u => u.id === defU.id || normalizeText(u.nome) === normalizeText(defU.nome));
@@ -2352,7 +2355,13 @@
             }
 
             const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            const remainingTransferTotal = filtered.reduce((s, m) => s + (m.pagoTransf ? 0 : (m.transferencia || 0)), 0);
+            const includeJoabe = !!document.getElementById('chkIncludeJoabeTransfer')?.checked;
+            const remainingTransferTotal = filtered.reduce((s, m) => {
+                const isJoabe = normalizeText(m.nome).startsWith('joabe');
+                if (isJoabe && !includeJoabe) return s;
+                return s + (m.pagoTransf ? 0 : (m.transferencia || 0));
+            }, 0);
+
             const elTransfTotal = document.getElementById('grpKpiTransferencia');
             if (elTransfTotal) elTransfTotal.innerText = fmt(remainingTransferTotal);
             const elTotalGeral = document.getElementById('grpKpiTotalGeral');
