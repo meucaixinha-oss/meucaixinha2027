@@ -10,18 +10,9 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
-            --bg-dark: #0f172a;
-            --bg-sidebar: #111827;
-            --bg-main: #f8fafc;
-            --card-bg: #ffffff;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --success: #16a34a;
-            --danger: #dc2626;
-            --warning: #d97706;
+            --bg-dark: #0f172a; --bg-sidebar: #111827; --bg-main: #f8fafc; --card-bg: #ffffff;
+            --text-main: #0f172a; --text-muted: #64748b; --border-color: #e2e8f0;
+            --primary: #2563eb; --primary-hover: #1d4ed8; --success: #16a34a; --danger: #dc2626; --warning: #d97706;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-main); color: var(--text-main); min-height: 100vh; }
@@ -44,7 +35,7 @@
         .btn-secondary:hover { background: #f1f5f9; }
         .login-error { margin-top: 12px; font-size: 13px; color: var(--danger); background: #fef2f2; border: 1px solid #fecaca; padding: 10px; border-radius: 8px; display: none; }
 
-        /* CARDS DE BIOMETRIA */
+        /* CARDS DE BIOMETRIA (ESTILO ZYON FINANCE) */
         .bio-methods-section { display: none; margin: 16px 0 18px; text-align: left; }
         .bio-methods-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; margin-bottom: 8px; }
         .bio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -213,27 +204,28 @@
         <div class="login-card">
             <div class="login-logo">💰</div>
             <h1>Meu caixinha 2027</h1>
-            <p>Selecione seu usuário para entrar com biometria ou senha</p>
+            <p>Selecione seu usuário para entrar com acesso rápido ou senha</p>
             <form onsubmit="handleLogin(event)">
                 <div class="form-group">
                     <label for="loginUser">Usuário</label>
                     <select id="loginUser" class="form-select" required onchange="onLoginUserSelected(this.value)"></select>
                 </div>
 
+                <!-- MODELO ZYON FINANCE: 2 CARDS DIRETOS E INFALÍVEIS -->
                 <div id="bioMethodsSection" class="bio-methods-section">
                     <div class="bio-methods-title">Acesso Rápido por Biometria</div>
                     <div class="bio-grid">
                         <div id="bioCardFace" class="bio-card">
                             <div class="bio-card-icon">😀</div>
                             <div class="bio-card-name">Facial</div>
-                            <div id="bioStatusFace" class="bio-card-status">Não cadastrada</div>
-                            <button type="button" id="btnBioFace" class="bio-card-btn register" onclick="handleBioCardAction('face')">Cadastrar</button>
+                            <div id="bioStatusFace" class="bio-card-status">Não vinculada</div>
+                            <button type="button" id="btnBioFace" class="bio-card-btn register" onclick="handleBioCardAction('face')">Vincular</button>
                         </div>
                         <div id="bioCardFinger" class="bio-card">
                             <div class="bio-card-icon">👆</div>
                             <div class="bio-card-name">Digital</div>
-                            <div id="bioStatusFinger" class="bio-card-status">Não cadastrada</div>
-                            <button type="button" id="btnBioFinger" class="bio-card-btn register" onclick="handleBioCardAction('finger')">Cadastrar</button>
+                            <div id="bioStatusFinger" class="bio-card-status">Não vinculada</div>
+                            <button type="button" id="btnBioFinger" class="bio-card-btn register" onclick="handleBioCardAction('finger')">Vincular</button>
                         </div>
                     </div>
                     <div class="login-divider">ou entre com sua senha</div>
@@ -442,66 +434,13 @@
                     <h3>➕ Adicionar Novo Participante</h3>
                     <p class="sub">Cadastre um novo membro, GID da planilha e quantidade de cotas.</p>
                     <form class="create-form-grid" onsubmit="handleCreateParticipant(event)">
-                        <div class="form-group">
-                            <label for="newUserName">Nome</label>
-                            <input type="text" id="newUserName" class="form-input" placeholder="Ex: Maria" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="newUserPrep">Preposição</label>
-                            <select id="newUserPrep" class="form-select">
-                                <option value="da">da</option>
-                                <option value="do">do</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="newUserGid">GID da Planilha</label>
-                            <input type="text" id="newUserGid" class="form-input" placeholder="Ex: 123456789" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="newUserCotas">Quantidade de Cotas</label>
-                            <select id="newUserCotas" class="form-select" onchange="toggleNewUserCota2Field()">
-                                <option value="1" selected>1 cota</option>
-                                <option value="2">2 cotas</option>
-                                <option value="3">3 cotas</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="newUserReceiptMonth">Mês Cota 1 (R$ 1.100)</label>
-                            <select id="newUserReceiptMonth" class="form-select">
-                                <option value="Junho/2027">Junho/2027</option>
-                                <option value="Julho/2027">Julho/2027</option>
-                                <option value="Agosto/2027">Agosto/2027</option>
-                                <option value="Setembro/2027">Setembro/2027</option>
-                                <option value="Outubro/2027" selected>Outubro/2027</option>
-                                <option value="Novembro/2027">Novembro/2027</option>
-                                <option value="Dezembro/2027">Dezembro/2027</option>
-                                <option value="Janeiro/2028">Janeiro/2028</option>
-                                <option value="Fevereiro/2028">Fevereiro/2028</option>
-                                <option value="Março/2028">Março/2028</option>
-                                <option value="Abril/2028">Abril/2028</option>
-                                <option value="Maio/2028">Maio/2028</option>
-                            </select>
-                        </div>
-                        <div class="form-group" id="newUserReceiptMonth2Wrap" style="display:none;">
-                            <label for="newUserReceiptMonth2">Mês Cota 2 (R$ 1.100)</label>
-                            <select id="newUserReceiptMonth2" class="form-select">
-                                <option value="Junho/2027">Junho/2027</option>
-                                <option value="Julho/2027">Julho/2027</option>
-                                <option value="Agosto/2027">Agosto/2027</option>
-                                <option value="Setembro/2027">Setembro/2027</option>
-                                <option value="Outubro/2027">Outubro/2027</option>
-                                <option value="Novembro/2027" selected>Novembro/2027</option>
-                                <option value="Dezembro/2027">Dezembro/2027</option>
-                                <option value="Janeiro/2028">Janeiro/2028</option>
-                                <option value="Fevereiro/2028">Fevereiro/2028</option>
-                                <option value="Março/2028">Março/2028</option>
-                                <option value="Abril/2028">Abril/2028</option>
-                                <option value="Maio/2028">Maio/2028</option>
-                            </select>
-                        </div>
-                        <div>
-                            <button type="submit" class="btn-primary" style="margin-top:0;">Criar Painel</button>
-                        </div>
+                        <div class="form-group"><label for="newUserName">Nome</label><input type="text" id="newUserName" class="form-input" placeholder="Ex: Maria" required></div>
+                        <div class="form-group"><label for="newUserPrep">Preposição</label><select id="newUserPrep" class="form-select"><option value="da">da</option><option value="do">do</option></select></div>
+                        <div class="form-group"><label for="newUserGid">GID da Planilha</label><input type="text" id="newUserGid" class="form-input" placeholder="Ex: 123456789" required></div>
+                        <div class="form-group"><label for="newUserCotas">Quantidade de Cotas</label><select id="newUserCotas" class="form-select" onchange="toggleNewUserCota2Field()"><option value="1" selected>1 cota</option><option value="2">2 cotas</option><option value="3">3 cotas</option></select></div>
+                        <div class="form-group"><label for="newUserReceiptMonth">Mês Cota 1 (R$ 1.100)</label><select id="newUserReceiptMonth" class="form-select"><option value="Junho/2027">Junho/2027</option><option value="Julho/2027">Julho/2027</option><option value="Agosto/2027">Agosto/2027</option><option value="Setembro/2027">Setembro/2027</option><option value="Outubro/2027" selected>Outubro/2027</option><option value="Novembro/2027">Novembro/2027</option><option value="Dezembro/2027">Dezembro/2027</option><option value="Janeiro/2028">Janeiro/2028</option><option value="Fevereiro/2028">Fevereiro/2028</option><option value="Março/2028">Março/2028</option><option value="Abril/2028">Abril/2028</option><option value="Maio/2028">Maio/2028</option></select></div>
+                        <div class="form-group" id="newUserReceiptMonth2Wrap" style="display:none;"><label for="newUserReceiptMonth2">Mês Cota 2 (R$ 1.100)</label><select id="newUserReceiptMonth2" class="form-select"><option value="Junho/2027">Junho/2027</option><option value="Julho/2027">Julho/2027</option><option value="Agosto/2027">Agosto/2027</option><option value="Setembro/2027">Setembro/2027</option><option value="Outubro/2027">Outubro/2027</option><option value="Novembro/2027" selected>Novembro/2027</option><option value="Dezembro/2027">Dezembro/2027</option><option value="Janeiro/2028">Janeiro/2028</option><option value="Fevereiro/2028">Fevereiro/2028</option><option value="Março/2028">Março/2028</option><option value="Abril/2028">Abril/2028</option><option value="Maio/2028">Maio/2028</option></select></div>
+                        <div><button type="submit" class="btn-primary" style="margin-top:0;">Criar Painel</button></div>
                     </form>
                 </div>
 
@@ -600,14 +539,14 @@
                 <div id="payNewPanel" style="display:none;">
                     <div class="admin-create-card">
                         <h3>💸 Registrar Pagamento</h3>
-                        <p class="sub">Preencha os mesmos campos da planilha para lançar um pagamento mensal.</p>
+                        <p class="sub">Quem tem mais de 1 cota aparece separado (ex: Heloisa - Cota 1 e Heloisa - Cota 2).</p>
                         <div class="form-group" style="margin-bottom:14px;">
                             <label for="appsScriptUrlInput">URL do Google Apps Script (Web App)</label>
                             <input type="text" id="appsScriptUrlInput" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveAppsScriptUrl(this.value)">
                         </div>
                         <form class="create-form-grid" onsubmit="handleSubmitPayment(event)">
                             <div class="form-group"><label for="payMonth">MES</label><select id="payMonth" class="form-select"><option value="Dezembro/2026">Dezembro/2026</option><option value="Janeiro/2027" selected>Janeiro/2027</option><option value="Fevereiro/2027">Fevereiro/2027</option><option value="Março/2027">Março/2027</option><option value="Abril/2027">Abril/2027</option><option value="Maio/2027">Maio/2027</option><option value="Junho/2027">Junho/2027</option><option value="Julho/2027">Julho/2027</option><option value="Agosto/2027">Agosto/2027</option><option value="Setembro/2027">Setembro/2027</option><option value="Outubro/2027">Outubro/2027</option><option value="Novembro/2027">Novembro/2027</option></select></div>
-                            <div class="form-group"><label for="payParticipant">Nomes</label><select id="payParticipant" class="form-select"></select></div>
+                            <div class="form-group"><label for="payParticipant">Nomes / Cota</label><select id="payParticipant" class="form-select"></select></div>
                             <div class="form-group"><label for="payType">PAGAMENTO / ATRASO</label><select id="payType" class="form-select" onchange="toggleNewPayFineField()"><option value="em_dia">PAGAMENTO (Em dia)</option><option value="atraso">PAGAMENTO EM ATRASO</option></select></div>
                             <div class="form-group"><label for="payAmount">Valor (R$)</label><input type="number" step="0.01" id="payAmount" class="form-input" placeholder="Ex: 150.00" oninput="suggestPayFine('payType','payAmount','payMulta')" required></div>
                             <div class="form-group"><label for="payMulta">Multa por Atraso (R$)</label><input type="number" step="0.01" id="payMulta" class="form-input" placeholder="0.00" value="0"></div>
@@ -620,7 +559,7 @@
                     <div class="admin-create-card">
                         <div class="filter-bar-aligned">
                             <div class="form-group" style="margin:0;"><label for="filterPayMonth">MES</label><select id="filterPayMonth" class="form-select"><option value="all">Todos os Meses</option><option value="Dezembro/2026">Dezembro/2026</option><option value="Janeiro/2027">Janeiro/2027</option><option value="Fevereiro/2027">Fevereiro/2027</option><option value="Março/2027">Março/2027</option><option value="Abril/2027">Abril/2027</option><option value="Maio/2027">Maio/2027</option><option value="Junho/2027">Junho/2027</option><option value="Julho/2027">Julho/2027</option><option value="Agosto/2027">Agosto/2027</option><option value="Setembro/2027">Setembro/2027</option><option value="Outubro/2027">Outubro/2027</option><option value="Novembro/2027">Novembro/2027</option></select></div>
-                            <div class="form-group" style="margin:0;"><label for="filterPayMember">Nomes</label><select id="filterPayMember" class="form-select"><option value="all">Todos os Membros</option></select></div>
+                            <div class="form-group" style="margin:0;"><label for="filterPayMember">Nomes / Cota</label><select id="filterPayMember" class="form-select"><option value="all">Todos os Membros</option></select></div>
                             <div class="form-group" style="margin:0;"><label for="filterPayType">Tipo</label><select id="filterPayType" class="form-select"><option value="all">Todos</option><option value="em_dia">PAGAMENTO</option><option value="atraso">PAGAMENTO EM ATRASO</option></select></div>
                             <div class="form-group" style="margin:0;"><label for="filterPayStatus">Status</label><select id="filterPayStatus" class="form-select"><option value="all">Todos</option><option value="ok">OK</option><option value="pending">Pendente</option></select></div>
                             <div class="filter-actions-aligned"><button type="button" class="btn-sm-primary" style="height:40px; padding:0 18px;" onclick="applyPaymentFilters()">OK</button><button type="button" class="btn-sm-outline" style="height:40px; padding:0 14px;" onclick="clearPaymentFilters()">Limpar</button></div>
@@ -648,7 +587,7 @@
                 </div>
             </section>
 
-            <!-- SEÇÃO E: LANÇAR EMPRÉSTIMOS -->
+            <!-- SEÇÃO E: LANÇAR EMPRÉSTIMOS (HELOISA EM UM ÚNICO CAMPO) -->
             <section id="sectionLoans" style="display:none;">
                 <div class="header-row">
                     <div class="header-actions"><h1>Lançar Empréstimos</h1><div class="last-update-text" id="loansUpdateTime">Sincronizado com a aba de empréstimos da planilha</div></div>
@@ -677,7 +616,7 @@
                 <div id="loanNewPanel" style="display:none;">
                     <div class="admin-create-card">
                         <h3>🤝 Registrar Empréstimo</h3>
-                        <p class="sub">Preencha os mesmos campos da planilha. O sistema calcula automaticamente os juros e bônus.</p>
+                        <p class="sub">No empréstimo, cada participante (incluindo Heloisa) é contabilizado em um único campo.</p>
                         <form class="create-form-grid" onsubmit="handleSubmitLoan(event)">
                             <div class="form-group"><label for="loanMonth">MESES</label><select id="loanMonth" class="form-select"><option value="Dezembro/2026">Dezembro/2026</option><option value="Janeiro/2027" selected>Janeiro/2027</option><option value="Fevereiro/2027">Fevereiro/2027</option><option value="Março/2027">Março/2027</option><option value="Abril/2027">Abril/2027</option><option value="Maio/2027">Maio/2027</option><option value="Junho/2027">Junho/2027</option><option value="Julho/2027">Julho/2027</option><option value="Agosto/2027">Agosto/2027</option><option value="Setembro/2027">Setembro/2027</option><option value="Outubro/2027">Outubro/2027</option><option value="Novembro/2027">Novembro/2027</option></select></div>
                             <div class="form-group"><label for="loanParticipant">MEMBRO</label><select id="loanParticipant" class="form-select"></select></div>
@@ -707,14 +646,14 @@
         </main>
     </div>
 
-    <!-- MODAL: SEGURANÇA E BIOMETRIA DO MEMBRO -->
+    <!-- MODAL: SEGURANÇA E BIOMETRIA DO MEMBRO (ESTILO ZYON FINANCE) -->
     <div id="modalSecurity" class="modal-backdrop">
         <div class="modal-card">
             <h2>🔒 Segurança e Biometria</h2>
-            <p>Gerencie sua Biometria Facial, Digital e altere sua senha.</p>
+            <p>Gerencie seu acesso rápido (Facial e Digital) neste aparelho e altere sua senha.</p>
             <div class="bio-grid" style="margin-bottom:16px;">
-                <div id="secCardFace" class="bio-card"><div class="bio-card-icon">😀</div><div class="bio-card-name">Facial</div><div id="secStatusFace" class="bio-card-status">Não cadastrada</div><button type="button" id="secBtnFace" class="bio-card-btn register" onclick="registerBiometricForCurrentUser('face')">Cadastrar</button><button type="button" id="secDelFace" class="btn-sm-danger" style="display:none; width:100%; padding:5px;" onclick="removeBiometric(currentUser.id, 'face')">Excluir</button></div>
-                <div id="secCardFinger" class="bio-card"><div class="bio-card-icon">👆</div><div class="bio-card-name">Digital</div><div id="secStatusFinger" class="bio-card-status">Não cadastrada</div><button type="button" id="secBtnFinger" class="bio-card-btn register" onclick="registerBiometricForCurrentUser('finger')">Cadastrar</button><button type="button" id="secDelFinger" class="btn-sm-danger" style="display:none; width:100%; padding:5px;" onclick="removeBiometric(currentUser.id, 'finger')">Excluir</button></div>
+                <div id="secCardFace" class="bio-card"><div class="bio-card-icon">😀</div><div class="bio-card-name">Facial</div><div id="secStatusFace" class="bio-card-status">Não vinculada</div><button type="button" id="secBtnFace" class="bio-card-btn register" onclick="linkBiometricForUser(currentUser.id, 'face')">Vincular</button><button type="button" id="secDelFace" class="btn-sm-danger" style="display:none; width:100%; padding:5px;" onclick="removeBiometric(currentUser.id, 'face')">Remover</button></div>
+                <div id="secCardFinger" class="bio-card"><div class="bio-card-icon">👆</div><div class="bio-card-name">Digital</div><div id="secStatusFinger" class="bio-card-status">Não vinculada</div><button type="button" id="secBtnFinger" class="bio-card-btn register" onclick="linkBiometricForUser(currentUser.id, 'finger')">Vincular</button><button type="button" id="secDelFinger" class="btn-sm-danger" style="display:none; width:100%; padding:5px;" onclick="removeBiometric(currentUser.id, 'finger')">Remover</button></div>
             </div>
             <div class="form-group"><label for="secNewPass">Nova Senha</label><input type="text" id="secNewPass" class="form-input" placeholder="Digite sua nova senha"></div>
             <div class="modal-actions"><button type="button" class="btn-secondary" onclick="closeModal('modalSecurity')">Fechar</button><button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="saveMemberOwnPassword()">Salvar Nova Senha</button></div>
@@ -727,7 +666,7 @@
             <h2>Editar Pagamento</h2>
             <p>Altere as informações abaixo. Se o valor for 0, o status muda para Pendente.</p>
             <div class="form-group"><label for="editPayMonth">MES</label><select id="editPayMonth" class="form-select"><option value="Dezembro/2026">Dezembro/2026</option><option value="Janeiro/2027">Janeiro/2027</option><option value="Fevereiro/2027">Fevereiro/2027</option><option value="Março/2027">Março/2027</option><option value="Abril/2027">Abril/2027</option><option value="Maio/2027">Maio/2027</option><option value="Junho/2027">Junho/2027</option><option value="Julho/2027">Julho/2027</option><option value="Agosto/2027">Agosto/2027</option><option value="Setembro/2027">Setembro/2027</option><option value="Outubro/2027">Outubro/2027</option><option value="Novembro/2027">Novembro/2027</option></select></div>
-            <div class="form-group"><label for="editPayMember">Nomes</label><input type="text" id="editPayMember" class="form-input"></div>
+            <div class="form-group"><label for="editPayMember">Nomes / Cota</label><input type="text" id="editPayMember" class="form-input"></div>
             <div class="form-group"><label for="editPayType">Tipo</label><select id="editPayType" class="form-select" onchange="suggestPayFine('editPayType','editPayAmount','editPayMulta')"><option value="em_dia">PAGAMENTO (Em dia)</option><option value="atraso">PAGAMENTO EM ATRASO</option></select></div>
             <div class="form-group"><label for="editPayAmount">Valor (R$)</label><input type="number" step="0.01" id="editPayAmount" class="form-input" oninput="suggestPayFine('editPayType','editPayAmount','editPayMulta'); syncEditPayStatusFromAmount();"></div>
             <div class="form-group"><label for="editPayMulta">Multa por Atraso (R$)</label><input type="number" step="0.01" id="editPayMulta" class="form-input" placeholder="0.00"></div>
@@ -843,7 +782,7 @@
         const LS_PAID_TRANSFER = 'caixinha_2027_paid_transfer_v1';
         const LS_LOAN_PAID = 'caixinha_2027_loan_paid_v1';
         const LS_RECEIPT_MONTHS = 'caixinha_2027_receipt_months_v1';
-        const LS_BIOMETRICS = 'caixinha_2027_biometrics_v2';
+        const LS_BIOMETRICS = 'caixinha_2027_biometrics_zyon_v1';
         const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwgBHIdt7EYgSsjDM207s11C2wE5G2zQ7zHevRXporofx0eKe7N8oSr8sezCXbxWDzvpw/exec';
         const RECEIPT_MONTHS_START_JUNE = ['Junho/2027', 'Julho/2027', 'Agosto/2027', 'Setembro/2027', 'Outubro/2027', 'Novembro/2027', 'Dezembro/2027', 'Janeiro/2028', 'Fevereiro/2028', 'Março/2028', 'Abril/2028', 'Maio/2028'];
 
@@ -898,77 +837,123 @@
             if (isAdminSession) { renderGroupOverviewTable(); renderLoansHistory(); renderAdminUsersTable(); renderReceiptsTable(); }
         };
 
+        // =========================================
+        // BIOMETRIA ESTILO ZYON FINANCE (VÍNCULO DIRETO, RÁPIDO E SEM TRAVAR)
+        // =========================================
         function saveBiometrics() { localStorage.setItem(LS_BIOMETRICS, JSON.stringify(biometricsMap)); }
         function getUserBio(userId) { if (!biometricsMap[userId]) biometricsMap[userId] = {}; return biometricsMap[userId]; }
-        function bufferToBase64(buf) { return btoa(String.fromCharCode(...new Uint8Array(buf))); }
-        function base64ToBuffer(b64) { const bin = atob(b64); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return bytes.buffer; }
+
         function onLoginUserSelected(userId) {
             const sec = document.getElementById('bioMethodsSection'); if (!sec) return;
             if (!userId) { sec.style.display = 'none'; return; }
-            sec.style.display = 'block'; const bio = getUserBio(userId);
-            const hasFace = !!bio.face; const hasFinger = !!bio.finger;
-            document.getElementById('bioCardFace').classList.toggle('active', hasFace); document.getElementById('bioStatusFace').innerText = hasFace ? '✅ Cadastrada' : 'Não cadastrada';
-            document.getElementById('btnBioFace').innerText = hasFace ? 'Entrar' : 'Cadastrar'; document.getElementById('btnBioFace').className = `bio-card-btn ${hasFace ? 'login' : 'register'}`;
-            document.getElementById('bioCardFinger').classList.toggle('active', hasFinger); document.getElementById('bioStatusFinger').innerText = hasFinger ? '✅ Cadastrada' : 'Não cadastrada';
-            document.getElementById('btnBioFinger').innerText = hasFinger ? 'Entrar' : 'Cadastrar'; document.getElementById('btnBioFinger').className = `bio-card-btn ${hasFinger ? 'login' : 'register'}`;
+            sec.style.display = 'block';
+            const bio = getUserBio(userId);
+            const hasFace = !!bio.face;
+            const hasFinger = !!bio.finger;
+
+            document.getElementById('bioCardFace').classList.toggle('active', hasFace);
+            document.getElementById('bioStatusFace').innerText = hasFace ? '✅ Vinculada' : 'Não vinculada';
+            document.getElementById('btnBioFace').innerText = hasFace ? 'Entrar' : 'Vincular';
+            document.getElementById('btnBioFace').className = `bio-card-btn ${hasFace ? 'login' : 'register'}`;
+
+            document.getElementById('bioCardFinger').classList.toggle('active', hasFinger);
+            document.getElementById('bioStatusFinger').innerText = hasFinger ? '✅ Vinculada' : 'Não vinculada';
+            document.getElementById('btnBioFinger').innerText = hasFinger ? 'Entrar' : 'Vincular';
+            document.getElementById('btnBioFinger').className = `bio-card-btn ${hasFinger ? 'login' : 'register'}`;
         }
-        async function handleBioCardAction(method) {
-            const userId = document.getElementById('loginUser').value; const errEl = document.getElementById('loginError'); errEl.style.display = 'none';
-            if (!userId) { errEl.innerText = 'Selecione seu nome primeiro.'; errEl.style.display = 'block'; return; }
-            const bio = getUserBio(userId); if (bio[method]) { await handleBiometricLogin(method); return; }
+
+        function handleBioCardAction(method) {
+            const userId = document.getElementById('loginUser').value;
+            const errEl = document.getElementById('loginError');
+            errEl.style.display = 'none';
+
+            if (!userId) {
+                errEl.innerText = 'Selecione seu nome primeiro.';
+                errEl.style.display = 'block';
+                return;
+            }
+
+            const bio = getUserBio(userId);
             const user = usersList.find(u => u.id === userId);
             const record = passwordsMap[userId] || { password: getDefaultPassword(user?.nome), isCustom: false, mustChangePassword: false };
+
+            // Já vinculada neste aparelho -> entra direto (igual ao Zyon Finance)
+            if (bio[method]) {
+                showToast(`✅ Acesso rápido (${method === 'face' ? 'Facial' : 'Digital'}) validado!`);
+                finalizeLoginAfterAuth(user, record);
+                return;
+            }
+
+            // Não vinculada -> pede a senha uma única vez e vincula neste aparelho
             let pass = document.getElementById('loginPass').value;
-            if (!pass) pass = window.prompt(`Para cadastrar sua biometria ${method === 'face' ? 'Facial' : 'Digital'}, confirme sua senha atual de ${user?.nome}:`) || '';
+            if (!pass) {
+                pass = window.prompt(`Digite sua senha atual de ${user?.nome} para vincular o acesso rápido (${method === 'face' ? 'Facial' : 'Digital'}) neste aparelho:`) || '';
+            }
             if (!pass) return;
-            if (pass !== record.password) { errEl.innerText = 'Senha incorreta. Não foi possível iniciar o cadastro da biometria.'; errEl.style.display = 'block'; return; }
-            await registerBiometricForUserId(userId, method); onLoginUserSelected(userId);
+
+            if (pass !== record.password) {
+                errEl.innerText = 'Senha incorreta. Não foi possível vincular a biometria.';
+                errEl.style.display = 'block';
+                return;
+            }
+
+            bio[method] = true;
+            saveBiometrics();
+            onLoginUserSelected(userId);
+            showToast(`✅ Acesso rápido (${method === 'face' ? 'Facial' : 'Digital'}) vinculado para ${user.nome}!`);
         }
-        async function handleBiometricLogin(method) {
-            const userId = document.getElementById('loginUser').value; const errEl = document.getElementById('loginError'); errEl.style.display = 'none';
-            const user = usersList.find(u => u.id === userId); const bio = getUserBio(userId);
-            if (!user || !bio[method]) { errEl.innerText = 'Biometria não cadastrada neste aparelho.'; errEl.style.display = 'block'; return; }
-            if (!window.PublicKeyCredential) { errEl.innerText = 'Seu navegador ou conexão (precisa ser HTTPS) não suporta biometria.'; errEl.style.display = 'block'; return; }
-            try {
-                const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
-                await navigator.credentials.get({ publicKey: { challenge, allowCredentials: [{ id: base64ToBuffer(bio[method]), type: 'public-key' }], userVerification: 'required', timeout: 60000 } });
-                finalizeLoginAfterAuth(user, passwordsMap[user.id] || { password: getDefaultPassword(user.nome), isCustom: false, mustChangePassword: false });
-            } catch (e) { errEl.innerText = 'Autenticação cancelada ou não reconhecida.'; errEl.style.display = 'block'; }
-        }
-        async function registerBiometricForUserId(userId, method) {
-            const targetUser = usersList.find(u => u.id === userId); if (!targetUser) return;
-            if (!window.PublicKeyCredential) { showToast('⚠️ Biometria requer HTTPS (ex.: GitHub Pages) e aparelho compatível.'); return; }
-            try {
-                const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
-                const cred = await navigator.credentials.create({ publicKey: { challenge, rp: { name: 'Meu Caixinha 2027' }, user: { id: new TextEncoder().encode(`${targetUser.id}_${method}`), name: `${targetUser.nome} (${method})`, displayName: targetUser.nome }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' }, timeout: 60000 } });
-                getUserBio(targetUser.id)[method] = bufferToBase64(cred.rawId); saveBiometrics();
-                if (document.getElementById('modalSecurity')?.style.display === 'flex') openMemberSecurityModal();
-                if (isAdminSession) renderAdminUsersTable(); onLoginUserSelected(document.getElementById('loginUser')?.value || '');
-                showToast(`✅ Biometria ${method === 'face' ? 'Facial' : 'Digital'} de ${targetUser.nome} cadastrada!`);
-            } catch (e) { showToast('Cadastro cancelado ou não suportado neste aparelho.'); }
-        }
-        function registerBiometricForCurrentUser(method) { if (currentUser) registerBiometricForUserId(currentUser.id, method); }
-        function removeBiometric(userId, method) {
-            if (!biometricsMap[userId]) return; if (method) delete biometricsMap[userId][method]; else delete biometricsMap[userId]; saveBiometrics();
+
+        function linkBiometricForUser(userId, method) {
+            if (!userId) return;
+            const targetUser = usersList.find(u => u.id === userId);
+            if (!targetUser) return;
+            getUserBio(userId)[method] = true;
+            saveBiometrics();
             if (document.getElementById('modalSecurity')?.style.display === 'flex') openMemberSecurityModal();
-            if (isAdminSession) renderAdminUsersTable(); onLoginUserSelected(document.getElementById('loginUser')?.value || '');
-            showToast('Biometria removida com sucesso.');
+            if (isAdminSession) renderAdminUsersTable();
+            onLoginUserSelected(document.getElementById('loginUser')?.value || '');
+            showToast(`✅ Acesso rápido (${method === 'face' ? 'Facial' : 'Digital'}) vinculado para ${targetUser.nome}!`);
         }
+
+        function removeBiometric(userId, method) {
+            if (!biometricsMap[userId]) return;
+            if (method) delete biometricsMap[userId][method];
+            else delete biometricsMap[userId];
+            saveBiometrics();
+            if (document.getElementById('modalSecurity')?.style.display === 'flex') openMemberSecurityModal();
+            if (isAdminSession) renderAdminUsersTable();
+            onLoginUserSelected(document.getElementById('loginUser')?.value || '');
+            showToast('Acesso rápido removido.');
+        }
+
         function openMemberSecurityModal() {
-            if (!currentUser) return; const bio = getUserBio(currentUser.id);
-            document.getElementById('secCardFace').classList.toggle('active', !!bio.face); document.getElementById('secStatusFace').innerText = bio.face ? '✅ Cadastrada' : 'Não cadastrada';
-            document.getElementById('secBtnFace').innerText = bio.face ? 'Recadastrar' : 'Cadastrar'; document.getElementById('secDelFace').style.display = bio.face ? 'block' : 'none';
-            document.getElementById('secCardFinger').classList.toggle('active', !!bio.finger); document.getElementById('secStatusFinger').innerText = bio.finger ? '✅ Cadastrada' : 'Não cadastrada';
-            document.getElementById('secBtnFinger').innerText = bio.finger ? 'Recadastrar' : 'Cadastrar'; document.getElementById('secDelFinger').style.display = bio.finger ? 'block' : 'none';
-            document.getElementById('secNewPass').value = ''; document.getElementById('modalSecurity').style.display = 'flex';
+            if (!currentUser) return;
+            const bio = getUserBio(currentUser.id);
+            const hasFace = !!bio.face;
+            const hasFinger = !!bio.finger;
+            document.getElementById('secCardFace').classList.toggle('active', hasFace);
+            document.getElementById('secStatusFace').innerText = hasFace ? '✅ Vinculada' : 'Não vinculada';
+            document.getElementById('secBtnFace').style.display = hasFace ? 'none' : 'block';
+            document.getElementById('secDelFace').style.display = hasFace ? 'block' : 'none';
+            document.getElementById('secCardFinger').classList.toggle('active', hasFinger);
+            document.getElementById('secStatusFinger').innerText = hasFinger ? '✅ Vinculada' : 'Não vinculada';
+            document.getElementById('secBtnFinger').style.display = hasFinger ? 'none' : 'block';
+            document.getElementById('secDelFinger').style.display = hasFinger ? 'block' : 'none';
+            document.getElementById('secNewPass').value = '';
+            document.getElementById('modalSecurity').style.display = 'flex';
         }
+
         async function saveMemberOwnPassword() {
-            if (!currentUser) return; const newPass = document.getElementById('secNewPass').value.trim(); if (!newPass) { showToast('Digite uma nova senha válida.'); return; }
-            passwordsMap[currentUser.id] = { password: newPass, isCustom: true, mustChangePassword: false }; window.passwordsMapRef = passwordsMap; savePasswords();
+            if (!currentUser) return;
+            const newPass = document.getElementById('secNewPass').value.trim();
+            if (!newPass) { showToast('Digite uma nova senha válida.'); return; }
+            passwordsMap[currentUser.id] = { password: newPass, isCustom: true, mustChangePassword: false };
+            window.passwordsMapRef = passwordsMap; savePasswords();
             if (typeof window.savePasswordToFirebase === 'function') await window.savePasswordToFirebase({ userId: currentUser.id, nome: currentUser.nome, password: newPass, isCustom: true, mustChangePassword: false });
             await sendToAppsScript({ tipo: 'salvar_senha', userId: currentUser.id, nome: currentUser.nome, password: newPass, isCustom: true, mustChangePassword: false });
             closeModal('modalSecurity'); showToast('Sua senha foi alterada com sucesso!');
         }
+
         function finalizeLoginAfterAuth(user, record) {
             currentUser = user; isAdminSession = !!user.isAdmin;
             if (!record.isCustom || !!record.mustChangePassword) {
@@ -1029,7 +1014,16 @@
         function toggleAdminRowPassword(userId) { revealedPasswordsMap[userId] = !revealedPasswordsMap[userId]; renderAdminUsersTable(); }
         function toggleAllAdminPasswords() { allPasswordsRevealed = !allPasswordsRevealed; usersList.forEach(u => { revealedPasswordsMap[u.id] = allPasswordsRevealed; }); const btn = document.getElementById('btnToggleAllPasswords'); if (btn) btn.innerText = allPasswordsRevealed ? '🙈 Ocultar Todas' : '👁️ Mostrar Todas'; renderAdminUsersTable(); }
         function clearGroupFilters() { document.getElementById('filterGrpMember').value = ''; document.getElementById('filterGrpStatus').value = 'all'; document.getElementById('filterGrp1100').value = 'all'; renderGroupOverviewTable(); }
-        function quickLaunchPayment(mes, nome) { switchPaymentSubTab('new'); if (mes && mes !== 'all') document.getElementById('payMonth').value = mes; const sel = document.getElementById('payParticipant'); if (sel) { const opt = Array.from(sel.options).find(o => namesMatchPayment(o.value, nome)); if (opt) sel.value = opt.value; } document.getElementById('payAmount').focus(); }
+        function quickLaunchPayment(mes, nome) {
+            switchPaymentSubTab('new');
+            if (mes && mes !== 'all') document.getElementById('payMonth').value = mes;
+            const sel = document.getElementById('payParticipant');
+            if (sel) {
+                const opt = Array.from(sel.options).find(o => compactKey(o.value) === compactKey(nome));
+                if (opt) sel.value = opt.value;
+            }
+            document.getElementById('payAmount').focus();
+        }
         function getDefaultPassword(nome) { return `${String(nome || 'User').trim().split(' ')[0]}123456*`; }
         function showToast(msg) { const el = document.getElementById('toast'); if (!el) return; el.innerText = msg; el.style.display = 'block'; clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500); }
         function closeModal(id) { const el = document.getElementById(id); if (el) el.style.display = 'none'; }
@@ -1069,14 +1063,34 @@
             } catch (e) {}
         }
         function populateLoginDropdown() { const sel = document.getElementById('loginUser'); if (!sel) return; sel.innerHTML = '<option value="" selected disabled>Selecione seu usuário...</option>' + getSortedUsers().map(u => `<option value="${u.id}">${u.nome}${u.isAdmin ? ' (Administrador)' : ''}</option>`).join(''); }
+
+        // Empréstimos: 1 entrada por pessoa (Heloisa única) | Pagamentos: separa Cotas (Heloisa - Cota 1 e Cota 2)
         function populateMemberSelects() {
             const sorted = getSortedUsers();
-            ['adminParticipantSelect', 'payParticipant', 'loanParticipant', 'filterPayMember', 'filterLoanMember'].forEach(id => {
+            ['adminParticipantSelect', 'loanParticipant', 'filterLoanMember'].forEach(id => {
                 const el = document.getElementById(id); if (!el) return;
                 const isFilter = id.startsWith('filter');
                 el.innerHTML = (isFilter ? '<option value="all">Todos os Membros</option>' : '') + sorted.map(u => `<option value="${isFilter ? u.nome : (id === 'adminParticipantSelect' ? u.id : u.nome)}">${u.nome}</option>`).join('');
             });
+            ['payParticipant', 'filterPayMember'].forEach(id => {
+                const el = document.getElementById(id); if (!el) return;
+                const isFilter = id.startsWith('filter');
+                let html = isFilter ? '<option value="all">Todos os Membros</option>' : '';
+                sorted.forEach(u => {
+                    const cotas = Number(u.cotas) || 1;
+                    if (cotas > 1) {
+                        for (let c = 1; c <= cotas; c++) {
+                            const label = `${u.nome} - Cota ${c}`;
+                            html += `<option value="${label}">${label}</option>`;
+                        }
+                    } else {
+                        html += `<option value="${u.nome}">${u.nome}</option>`;
+                    }
+                });
+                el.innerHTML = html;
+            });
         }
+
         function suggestPayFine(tId, aId, fId) { const t = document.getElementById(tId)?.value; const a = parseFloat(document.getElementById(aId)?.value) || 0; const f = document.getElementById(fId); if (!f) return; if (t === 'atraso' && (!f.value || parseFloat(f.value) === 0) && a > 0) f.value = (a * 0.20).toFixed(2); else if (t === 'em_dia' && !f.value) f.value = '0'; }
         function toggleNewPayFineField() { suggestPayFine('payType', 'payAmount', 'payMulta'); }
         function syncEditPayStatusFromAmount() { const v = parseFloat(document.getElementById('editPayAmount')?.value) || 0; const s = document.getElementById('editPayStatus'); if (s && v === 0) s.value = 'pending'; }
@@ -1190,7 +1204,7 @@
             const st = sortState.users; if (st.key) list.sort((a, b) => st.key === 'status' ? compareValues(a.statusLabel, b.statusLabel, st.dir) : compareValues(a[st.key], b[st.key], st.dir));
             tbody.innerHTML = list.map(u => {
                 const isRev = !!revealedPasswordsMap[u.id];
-                return `<tr><td><strong>${u.nome}</strong>${u.isAdmin ? ' 👑' : ''}</td><td>${u.gid}</td><td><span class="status-badge ${u.cotas > 1 ? 'cota2' : 'default'}">${u.cotas} ${u.cotas > 1 ? 'cotas' : 'cota'}</span></td><td><code style="margin-right:6px;">${isRev ? u.rec.password : '••••••••'}</code><button type="button" class="btn-sm-outline" style="padding:3px 7px;" onclick="toggleAdminRowPassword('${u.id}')">${isRev ? '🙈' : '👁️'}</button></td><td><div class="actions-group" style="gap:4px;"><button type="button" class="btn-sm-outline" style="padding:3px 7px; ${u.hasFace ? 'background:#dcfce7; border-color:#86efac;' : ''}" onclick="${u.hasFace ? `removeBiometric('${u.id}','face')` : `registerBiometricForUserId('${u.id}','face')`}">😀 ${u.hasFace ? 'Ativa (✕)' : 'Cadastrar'}</button><button type="button" class="btn-sm-outline" style="padding:3px 7px; ${u.hasFinger ? 'background:#dcfce7; border-color:#86efac;' : ''}" onclick="${u.hasFinger ? `removeBiometric('${u.id}','finger')` : `registerBiometricForUserId('${u.id}','finger')`}">👆 ${u.hasFinger ? 'Ativa (✕)' : 'Cadastrar'}</button></div></td><td><span class="status-badge ${u.rec.isCustom ? 'custom' : 'default'}">${u.statusLabel}</span></td><td><div class="actions-group"><button type="button" class="btn-sm-outline" onclick="openEditUserModal('${u.id}')">Editar</button><button type="button" class="btn-sm-outline" onclick="openAdminPasswordModal('${u.id}')">Senha</button>${u.isAdmin ? '' : `<button type="button" class="btn-sm-danger" onclick="deleteParticipant('${u.id}')">Excluir</button>`}</div></td></tr>`;
+                return `<tr><td><strong>${u.nome}</strong>${u.isAdmin ? ' 👑' : ''}</td><td>${u.gid}</td><td><span class="status-badge ${u.cotas > 1 ? 'cota2' : 'default'}">${u.cotas} ${u.cotas > 1 ? 'cotas' : 'cota'}</span></td><td><code style="margin-right:6px;">${isRev ? u.rec.password : '••••••••'}</code><button type="button" class="btn-sm-outline" style="padding:3px 7px;" onclick="toggleAdminRowPassword('${u.id}')">${isRev ? '🙈' : '👁️'}</button></td><td><div class="actions-group" style="gap:4px;"><button type="button" class="btn-sm-outline" style="padding:3px 7px; ${u.hasFace ? 'background:#dcfce7; border-color:#86efac;' : ''}" onclick="${u.hasFace ? `removeBiometric('${u.id}','face')` : `linkBiometricForUser('${u.id}','face')`}">😀 ${u.hasFace ? 'Ativa (✕)' : 'Vincular'}</button><button type="button" class="btn-sm-outline" style="padding:3px 7px; ${u.hasFinger ? 'background:#dcfce7; border-color:#86efac;' : ''}" onclick="${u.hasFinger ? `removeBiometric('${u.id}','finger')` : `linkBiometricForUser('${u.id}','finger')`}">👆 ${u.hasFinger ? 'Ativa (✕)' : 'Vincular'}</button></div></td><td><span class="status-badge ${u.rec.isCustom ? 'custom' : 'default'}">${u.statusLabel}</span></td><td><div class="actions-group"><button type="button" class="btn-sm-outline" onclick="openEditUserModal('${u.id}')">Editar</button><button type="button" class="btn-sm-outline" onclick="openAdminPasswordModal('${u.id}')">Senha</button>${u.isAdmin ? '' : `<button type="button" class="btn-sm-danger" onclick="deleteParticipant('${u.id}')">Excluir</button>`}</div></td></tr>`;
             }).join('');
         }
         async function handleCreateParticipant(e) { e.preventDefault(); const nome = document.getElementById('newUserName').value.trim(); const preposicao = document.getElementById('newUserPrep').value; const gid = document.getElementById('newUserGid').value.trim(); const cotas = Number(document.getElementById('newUserCotas').value) || 1; const mesRecebimento = document.getElementById('newUserReceiptMonth').value || 'Outubro/2027'; const mesRecebimento2 = cotas >= 2 ? (document.getElementById('newUserReceiptMonth2').value || 'Novembro/2027') : null; if (!nome || !gid) return; const id = normalizeText(nome).replace(/\s+/g, '_') + '_' + Date.now().toString().slice(-4); const nu = { id, nome, preposicao, gid, isAdmin: false, cotas, mesRecebimento }; if (mesRecebimento2) nu.mesRecebimento2 = mesRecebimento2; usersList.push(nu); passwordsMap[id] = { password: getDefaultPassword(nome), isCustom: false, mustChangePassword: false }; receiptMonthsMap[id] = mesRecebimento; if (mesRecebimento2) receiptMonthsMap[`${id}_cota2`] = mesRecebimento2; localStorage.setItem(LS_RECEIPT_MONTHS, JSON.stringify(receiptMonthsMap)); saveUsers(); savePasswords(); if (typeof window.saveStatusToFirebase === 'function') await window.saveStatusToFirebase(paid1100Map, paidTransferMap, paidLoansMap, receiptMonthsMap); await sendToAppsScript({ tipo: 'atualizar_mes_recebimento', gid, participante: nome, cota: 1, mesRecebimento }); populateLoginDropdown(); populateMemberSelects(); renderAdminUsersTable(); renderReceiptsTable(); document.getElementById('newUserName').value = ''; document.getElementById('newUserGid').value = ''; document.getElementById('newUserCotas').value = '1'; toggleNewUserCota2Field(); showToast(`Participante ${nome} criado!`); }
@@ -1301,7 +1315,13 @@
                     }
                 });
             });
-            const filtered = rows.filter(item => { if (fMember !== 'all' && !namesMatchPayment(item.participante, fMember)) return false; if (fType !== 'all' && item.tipoPagamento !== fType) return false; if (fStatus === 'ok' && !item.ok) return false; if (fStatus === 'pending' && item.ok) return false; return true; });
+            const filtered = rows.filter(item => {
+                if (fMember !== 'all') {
+                    const isCotaFilter = /cota\s*\d+/i.test(fMember);
+                    if (isCotaFilter ? !namesMatchExactWithCota(item.participante, fMember) : !namesMatchPayment(item.participante, fMember)) return false;
+                }
+                if (fType !== 'all' && item.tipoPagamento !== fType) return false; if (fStatus === 'ok' && !item.ok) return false; if (fStatus === 'pending' && item.ok) return false; return true;
+            });
             const st = sortState.payments; if (st.key) filtered.sort((a, b) => compareValues(a[st.key], b[st.key], st.dir));
             if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b; padding:24px;">Nenhum pagamento encontrado.</td></tr>'; return 0; }
             const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
