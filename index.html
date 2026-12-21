@@ -87,7 +87,9 @@
         .btn-mini.del { border-color: #fecaca; background: #fef2f2; color: #dc2626; }
 
         .kpi-grid-section { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
-        .kpi-card { background: #fff; border-radius: 14px; padding: 16px 18px; border: 1px solid var(--border-color); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); }
+        .kpi-card { background: #fff; border-radius: 14px; padding: 16px 18px; border: 1px solid var(--border-color); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); transition: transform 0.12s, box-shadow 0.12s; }
+        .kpi-card.clickable { cursor: pointer; }
+        .kpi-card.clickable:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.09); }
         .kpi-card.blue-top { border-top: 4px solid #2563eb; }
         .kpi-card.green-top { border-top: 4px solid #16a34a; }
         .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: 0.04em; }
@@ -406,7 +408,7 @@
                 </div>
             </section>
 
-            <!-- SEÇÃO B1: GERENCIAR RECEBIMENTO -->
+            <!-- SEÇÃO B1: GERENCIAR RECEBIMENTO (COM SETINHA DE ORDENAÇÃO) -->
             <section id="sectionReceipts" style="display:none;">
                 <div class="header-row">
                     <div class="header-actions"><h1>Gerenciar Recebimento (R$ 1.100)</h1><div class="last-update-text">Ordem cronológica real: Junho/2027 → Maio/2028</div></div>
@@ -419,7 +421,12 @@
                         <div class="filter-actions-aligned"><button type="button" class="btn-sm-outline" style="height:40px; padding:0 14px;" onclick="document.getElementById('filterReceiptMonth').value='all'; document.getElementById('filterReceiptSearch').value=''; renderReceiptsTable();">Limpar</button></div>
                     </div>
                 </div>
-                <div class="table-card"><div class="table-responsive"><table id="receiptsTableExport"><thead><tr><th class="sortable" onclick="toggleSort('receipts', 'mesIndex')">Ordem / Mês <span class="sort-icon" id="sort-receipts-mesIndex">▲</span></th><th class="sortable" onclick="toggleSort('receipts', 'label')">Participante / Cota <span class="sort-icon" id="sort-receipts-label">↕</span></th><th class="sortable" onclick="toggleSort('receipts', 'cotaNum')">Cota <span class="sort-icon" id="sort-receipts-cotaNum">↕</span></th><th>Alterar Mês (R$ 1.100)</th></tr></thead><tbody id="receiptsTableBody"></tbody></table></div></div>
+                <div class="table-card"><div class="table-responsive"><table id="receiptsTableExport"><thead><tr>
+                    <th class="sortable" onclick="toggleSort('receipts', 'mesIndex')">Ordem / Mês <span class="sort-icon" id="sort-receipts-mesIndex">▲</span></th>
+                    <th class="sortable" onclick="toggleSort('receipts', 'label')">Participante / Cota <span class="sort-icon" id="sort-receipts-label">↕</span></th>
+                    <th class="sortable" onclick="toggleSort('receipts', 'cotaNum')">Cota <span class="sort-icon" id="sort-receipts-cotaNum">↕</span></th>
+                    <th class="sortable" onclick="toggleSort('receipts', 'mesIndex')">Alterar Mês (R$ 1.100) <span class="sort-icon">↕</span></th>
+                </tr></thead><tbody id="receiptsTableBody"></tbody></table></div></div>
             </section>
 
             <!-- SEÇÃO B2: PAINÉIS, SENHAS E BIOMETRIA -->
@@ -443,7 +450,7 @@
                 <div class="table-card"><div class="table-responsive"><table id="adminUsersTableExport"><thead><tr><th class="sortable" onclick="toggleSort('users', 'nome')">Participante <span class="sort-icon" id="sort-users-nome">↕</span></th><th class="sortable" onclick="toggleSort('users', 'gid')">GID <span class="sort-icon" id="sort-users-gid">↕</span></th><th class="sortable" onclick="toggleSort('users', 'cotas')">Cotas <span class="sort-icon" id="sort-users-cotas">↕</span></th><th>Senha Atual (Firebase)</th><th>Biometria (Facial / Digital)</th><th class="sortable" onclick="toggleSort('users', 'status')">Status <span class="sort-icon" id="sort-users-status">↕</span></th><th>Ações</th></tr></thead><tbody id="adminUsersTableBody"></tbody></table></div></div>
             </section>
 
-            <!-- SEÇÃO C: VISÃO GERAL DO GRUPO -->
+            <!-- SEÇÃO C: VISÃO GERAL DO GRUPO (CARDS CLICÁVEIS + TESTE EXCLUÍDO DOS CÁLCULOS) -->
             <section id="sectionGroupOverview" style="display:none;">
                 <div class="header-row">
                     <div class="header-actions"><h1>Visão Geral do Grupo</h1><div class="last-update-text" id="groupOverviewTime">Sincronizando aba geral (gid=1484817366)...</div></div>
@@ -465,9 +472,9 @@
                     <div class="kpi-card" style="border-top:4px solid #16a34a;"><span class="kpi-label">Falta Pagar (PG de R$ 1.100)</span><div class="kpi-value" style="color:#15803d;" id="grpKpiFalta1100">R$ 0,00</div><div style="font-size:11px; color:#64748b; margin-top:4px;" id="grpKpiFalta1100Sub">0 pendente(s)</div></div>
                 </div>
                 <div class="kpi-grid-section">
-                    <div class="kpi-card blue-top"><span class="kpi-label">Total de Membros</span><div class="kpi-value blue" id="grpKpiTotal">0</div></div>
-                    <div class="kpi-card green-top"><span class="kpi-label">Membros Ativos / OK</span><div class="kpi-value green" id="grpKpiActive">0</div></div>
-                    <div class="kpi-card" style="border-top:4px solid #f59e0b;"><span class="kpi-label">Pendentes</span><div class="kpi-value" style="color:#d97706;" id="grpKpiPending">0</div></div>
+                    <div class="kpi-card blue-top clickable" onclick="jumpToGroupFilter('all')" title="Ver todos os membros reais"><span class="kpi-label">Total de Cotas Reais ↗</span><div class="kpi-value blue" id="grpKpiTotal">0</div></div>
+                    <div class="kpi-card green-top clickable" onclick="jumpToGroupFilter('ativo')" title="Clique para ver apenas os ativos"><span class="kpi-label">Membros Ativos / OK ↗</span><div class="kpi-value green" id="grpKpiActive">0</div></div>
+                    <div class="kpi-card clickable" style="border-top:4px solid #f59e0b;" onclick="jumpToGroupFilter('pendente')" title="Clique para ver quem está pendente"><span class="kpi-label">Pendentes ↗</span><div class="kpi-value" style="color:#d97706;" id="grpKpiPending">0</div></div>
                     <div class="kpi-card" style="border-top:4px solid #6366f1;"><span class="kpi-label">Saúde do Grupo</span><div class="kpi-value" style="color:#4f46e5;" id="grpKpiHealth">0%</div></div>
                 </div>
                 <div class="admin-create-card">
@@ -517,11 +524,23 @@
                 </div>
             </section>
 
-            <!-- SEÇÃO E: LANÇAR EMPRÉSTIMOS (COM GERENCIADOR DE FILA + RANKING + GRÁFICOS + FILTRO DE PERÍODO) -->
+            <!-- SEÇÃO E: LANÇAR EMPRÉSTIMOS (TETO EDITÁVEL + FILA + RANKING + GRÁFICOS) -->
             <section id="sectionLoans" style="display:none;">
                 <div class="header-row">
                     <div class="header-actions"><h1>Lançar Empréstimos &amp; Métricas</h1><div class="last-update-text" id="loansUpdateTime">Sincronizado com a aba de empréstimos da planilha</div></div>
                     <div class="actions-group"><button type="button" class="btn-sm-outline" onclick="exportTableToExcel('loansTableExport', 'emprestimos-caixinha-2027')">📊 Excel</button><button type="button" class="btn-sm-outline" onclick="exportSectionToPDF('Empréstimos - Meu Caixinha 2027', 'loansTableExport')">📄 PDF</button><button type="button" class="btn-sm-primary" onclick="loadLoansFromSheet()">🔄 Atualizar</button></div>
+                </div>
+
+                <!-- CONTROLE DO TETO DE EMPRÉSTIMO DO MÊS (EDITÁVEL PELO ADMIN) -->
+                <div class="admin-create-card" style="display:flex; flex-wrap:wrap; align-items:end; gap:10px; border:1.5px solid #2563eb; background:#eff6ff;">
+                    <div class="form-group" style="margin:0; min-width:220px; flex:1;">
+                        <label for="adminLoanCapInput" style="color:#1e40af;">🎯 Teto de Empréstimo do Mês (R$/membro)</label>
+                        <input type="number" step="10" id="adminLoanCapInput" class="form-input" placeholder="Ex: 100, 150, 200...">
+                    </div>
+                    <button type="button" class="btn-sm-primary" style="height:42px; padding:0 18px;" onclick="saveAdminLoanCap()">💾 Salvar Teto</button>
+                    <div style="font-size:12px; color:#1e3a8a; flex:2; min-width:220px;" id="adminLoanCapHint">
+                        Ajuste o teto mensal com base na análise do Contador Sênior. Ele reflete na hora no painel de todos os membros.
+                    </div>
                 </div>
 
                 <div class="kpi-grid-section">
@@ -535,27 +554,16 @@
                     <div class="kpi-card" style="border-top:4px solid #0ea5e9;"><span class="kpi-label">Recebido / Quitado</span><div class="kpi-value" style="color:#0284c7;" id="loanKpiReceived">R$ 0,00</div></div>
                 </div>
 
-                <!-- RANKING: MAIS PRODUTIVO DO ANO & DO MÊS -->
                 <div class="kpi-grid-section" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
-                    <div class="kpi-card" style="border-left:5px solid #f59e0b; background:#fffbeb;">
-                        <span class="kpi-label" style="color:#92400e;">🏆 Mais Produtivo do Ano</span>
-                        <div class="kpi-value" style="font-size:18px; color:#0f172a;" id="loanTopYearMember">—</div>
-                        <div style="font-size:12px; color:#78350f; margin-top:4px;" id="loanTopYearSub">Aguardando dados...</div>
-                    </div>
-                    <div class="kpi-card" style="border-left:5px solid #2563eb; background:#eff6ff;">
-                        <span class="kpi-label" style="color:#1e40af;">🔥 Mais Produtivo do Mês / Período</span>
-                        <div class="kpi-value" style="font-size:18px; color:#0f172a;" id="loanTopMonthMember">—</div>
-                        <div style="font-size:12px; color:#1e3a8a; margin-top:4px;" id="loanTopMonthSub">Aguardando dados...</div>
-                    </div>
+                    <div class="kpi-card" style="border-left:5px solid #f59e0b; background:#fffbeb;"><span class="kpi-label" style="color:#92400e;">🏆 Mais Produtivo do Ano</span><div class="kpi-value" style="font-size:18px; color:#0f172a;" id="loanTopYearMember">—</div><div style="font-size:12px; color:#78350f; margin-top:4px;" id="loanTopYearSub">Aguardando dados...</div></div>
+                    <div class="kpi-card" style="border-left:5px solid #2563eb; background:#eff6ff;"><span class="kpi-label" style="color:#1e40af;">🔥 Mais Produtivo do Mês / Período</span><div class="kpi-value" style="font-size:18px; color:#0f172a;" id="loanTopMonthMember">—</div><div style="font-size:12px; color:#1e3a8a; margin-top:4px;" id="loanTopMonthSub">Aguardando dados...</div></div>
                 </div>
 
-                <!-- GRÁFICOS DE EMPRÉSTIMOS -->
                 <div class="charts-grid">
                     <div class="chart-card"><h3>📅 Quanto Saiu em Cada Mês</h3><div class="chart-box"><canvas id="loansByMonthChart"></canvas></div></div>
                     <div class="chart-card"><h3>🏆 Quem Pediu Mais (Ranking)</h3><div class="chart-box"><canvas id="loansByMemberChart"></canvas></div></div>
                 </div>
 
-                <!-- GERENCIADOR DA FILA DE PRIORIDADES (EXCLUSIVO ADMIN JOABE) -->
                 <div class="admin-create-card" style="border:1.5px solid #2563eb;">
                     <h3>📋 Gerenciar Fila de Empréstimos (Ordem Oficial)</h3>
                     <p class="sub">Altere a ordem das prioridades com ▲/▼ ou adicione pessoas em Prioridades, Membros ou Não Membros. Tudo sincroniza na hora com a tela de todos.</p>
@@ -732,6 +740,7 @@
                         if (d.paidTransferMap) window.paidTransferMapRef = d.paidTransferMap;
                         if (d.paidLoansMap) window.paidLoansMapRef = d.paidLoansMap;
                         if (d.receiptMonthsMap) window.receiptMonthsMapRef = d.receiptMonthsMap;
+                        if (typeof d.customLoanCap === 'number' && d.customLoanCap > 0) window.customLoanCapRef = d.customLoanCap;
                         if (typeof window.onFirebaseStatusUpdated === 'function') window.onFirebaseStatusUpdated();
                     }
                 });
@@ -749,9 +758,14 @@
             if (!firebaseReady || !db || !auth.currentUser) return false;
             try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'senhas', String(payload.userId)), { userId: String(payload.userId), nome: String(payload.nome || ''), password: String(payload.password || ''), isCustom: !!payload.isCustom, mustChangePassword: !!payload.mustChangePassword, updatedAt: new Date().toISOString() }, { merge: true }); return true; } catch (e) { return false; }
         };
-        window.saveStatusToFirebase = async function (paid1100, paidTransfer, paidLoans, receiptMonths) {
+        window.saveStatusToFirebase = async function (paid1100, paidTransfer, paidLoans, receiptMonths, customLoanCap) {
             if (!firebaseReady || !db || !auth.currentUser) return false;
-            try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'status_geral', 'controle'), { paid1100Map: paid1100 || {}, paidTransferMap: paidTransfer || {}, paidLoansMap: paidLoans || {}, receiptMonthsMap: receiptMonths || {}, updatedAt: new Date().toISOString() }, { merge: true }); return true; } catch (e) { return false; }
+            try {
+                const payload = { paid1100Map: paid1100 || {}, paidTransferMap: paidTransfer || {}, paidLoansMap: paidLoans || {}, receiptMonthsMap: receiptMonths || {}, updatedAt: new Date().toISOString() };
+                if (typeof customLoanCap === 'number' && customLoanCap > 0) payload.customLoanCap = customLoanCap;
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'status_geral', 'controle'), payload, { merge: true });
+                return true;
+            } catch (e) { return false; }
         };
         window.saveQueueToFirebase = async function (queue, requests) {
             if (!firebaseReady || !db || !auth.currentUser) return false;
@@ -778,6 +792,7 @@
 
         function normalizeText(str) { return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase(); }
         function compactKey(str) { return normalizeText(str).replace(/[^a-z0-9]/g, ''); }
+        function isTestUser(nome) { return compactKey(nome) === 'teste'; }
         function getMonthOrderIndex(mesStr) { const norm = normalizeText(mesStr); const idx = RECEIPT_MONTHS_START_JUNE.findIndex(m => normalizeText(m) === norm || norm.includes(normalizeText(m.split('/')[0]))); return idx === -1 ? 999 : idx; }
         function formatDatePtBr(dateObj) { return dateObj.toLocaleDateString('pt-BR'); }
         function namesMatchPayment(sheetName, userName) {
@@ -794,14 +809,34 @@
             if (s.includes(',')) return parseFloat(s.replace(',', '.')) || 0;
             return parseFloat(s) || 0;
         }
+
+        let adminCustomLoanCap = Number(localStorage.getItem('caixinha_2027_custom_cap')) || 0;
         function getCurrentLoanLimitInfo() {
+            if (adminCustomLoanCap > 0) return { limit: adminCustomLoanCap, phase: 'Teto definido por você' };
             const now = new Date();
             const ymKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
             if (ymKey === '2027-02') return { limit: 200, phase: 'Fevereiro/2027' };
             if (ymKey === '2027-03') return { limit: 300, phase: 'Março/2027' };
             if (ymKey === '2027-04') return { limit: 400, phase: 'Abril/2027' };
             if (ymKey >= '2027-05') return { limit: 500, phase: 'Maio/2027+ (Teto Máximo)' };
-            return { limit: 100, phase: 'Dez/2026–Jan/2027' };
+            return { limit: 100, phase: 'Dez/2026–Jan/2027 (1º mês)' };
+        }
+        async function saveAdminLoanCap() {
+            const val = parseFloat(document.getElementById('adminLoanCapInput')?.value) || 0;
+            if (val <= 0) { showToast('Informe um valor válido para o teto.'); return; }
+            adminCustomLoanCap = val;
+            localStorage.setItem('caixinha_2027_custom_cap', String(val));
+            if (typeof window.saveStatusToFirebase === 'function') {
+                await window.saveStatusToFirebase(paid1100Map, paidTransferMap, paidLoansMap, receiptMonthsMap, val);
+            }
+            renderGroupOverviewTable();
+            showToast(`✅ Novo teto de empréstimo salvo: R$ ${val.toFixed(2)}/membro!`);
+        }
+        function jumpToGroupFilter(status) {
+            const sel = document.getElementById('filterGrpStatus');
+            if (sel) sel.value = status;
+            renderGroupOverviewTable();
+            document.getElementById('groupOverviewTableExport')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
         const DEFAULT_USERS = [
@@ -837,12 +872,12 @@
         window.onFirebasePasswordsUpdated = function () { passwordsMap = window.passwordsMapRef || passwordsMap; savePasswords(); if (isAdminSession) renderAdminUsersTable(); };
         window.onFirebaseStatusUpdated = function () {
             paid1100Map = window.paid1100MapRef || paid1100Map; paidTransferMap = window.paidTransferMapRef || paidTransferMap; paidLoansMap = window.paidLoansMapRef || paidLoansMap; receiptMonthsMap = window.receiptMonthsMapRef || receiptMonthsMap;
+            if (window.customLoanCapRef > 0) { adminCustomLoanCap = window.customLoanCapRef; localStorage.setItem('caixinha_2027_custom_cap', String(adminCustomLoanCap)); const inp = document.getElementById('adminLoanCapInput'); if (inp) inp.value = adminCustomLoanCap; }
             localStorage.setItem(LS_PAID_1100, JSON.stringify(paid1100Map)); localStorage.setItem(LS_PAID_TRANSFER, JSON.stringify(paidTransferMap)); localStorage.setItem(LS_LOAN_PAID, JSON.stringify(paidLoansMap)); localStorage.setItem(LS_RECEIPT_MONTHS, JSON.stringify(receiptMonthsMap));
             if (isAdminSession) { renderGroupOverviewTable(); renderLoansHistory(); renderAdminUsersTable(); renderReceiptsTable(); }
         };
         window.onFirebaseQueueUpdated = function () {
-            loanQueue = window.loanQueueRef || loanQueue;
-            loanRequests = window.loanRequestsRef || loanRequests;
+            loanQueue = window.loanQueueRef || loanQueue; loanRequests = window.loanRequestsRef || loanRequests;
             if (!Array.isArray(loanQueue.prioridades)) loanQueue.prioridades = [];
             if (!Array.isArray(loanQueue.membros)) loanQueue.membros = [];
             if (!Array.isArray(loanQueue.naoMembros)) loanQueue.naoMembros = [];
@@ -851,9 +886,7 @@
             if (currentUser) renderMyPendingLoanRequests(currentUser);
         };
 
-        // =========================================
         // BIOMETRIA FACIAL REAL (CÂMERA + face-api.js)
-        // =========================================
         let faceModelsLoaded = false; let faceStream = null; let faceModalContext = { mode: 'login', userId: null };
         function saveBiometrics() { localStorage.setItem(LS_BIOMETRICS, JSON.stringify(biometricsMap)); }
         function getUserBio(userId) { if (!biometricsMap[userId]) biometricsMap[userId] = {}; return biometricsMap[userId]; }
@@ -870,7 +903,6 @@
                 faceModelsLoaded = true; return true;
             } catch (e) { return false; }
         }
-
         async function openFaceCameraModal(mode, userId) {
             faceModalContext = { mode, userId };
             const user = usersList.find(u => u.id === userId);
@@ -934,13 +966,11 @@
             document.getElementById('bioCardFinger').classList.toggle('active', hasFinger); document.getElementById('bioStatusFinger').innerText = hasFinger ? '✅ Vinculada' : 'Não vinculada';
             document.getElementById('btnBioFinger').innerText = hasFinger ? 'Entrar' : 'Vincular'; document.getElementById('btnBioFinger').className = `bio-card-btn ${hasFinger ? 'login' : 'register'}`;
         }
-
         async function handleBioCardAction(method) {
             const userId = document.getElementById('loginUser').value; const errEl = document.getElementById('loginError'); errEl.style.display = 'none';
             if (!userId) { errEl.innerText = 'Selecione seu nome primeiro.'; errEl.style.display = 'block'; return; }
             const bio = getUserBio(userId); const user = usersList.find(u => u.id === userId);
             const record = passwordsMap[userId] || { password: getDefaultPassword(user?.nome), isCustom: false, mustChangePassword: false };
-
             if (method === 'face') {
                 if (Array.isArray(bio.face)) { await openFaceCameraModal('login', userId); return; }
                 let pass = document.getElementById('loginPass').value;
@@ -956,7 +986,6 @@
             if (pass !== record.password) { errEl.innerText = 'Senha incorreta.'; errEl.style.display = 'block'; return; }
             bio.finger = true; saveBiometrics(); onLoginUserSelected(userId); showToast(`✅ Digital vinculada para ${user.nome}!`);
         }
-
         function linkBiometricForUser(userId, method) {
             if (method === 'face') { openFaceCameraModal('register', userId); return; }
             const u = usersList.find(x => x.id === userId); if (!u) return;
@@ -999,116 +1028,58 @@
             openApp();
         }
 
-        // =========================================
         // GERENCIADOR DA FILA DE EMPRÉSTIMOS (ADMIN)
-        // =========================================
         function renderAdminQueueManager() {
             const grid = document.getElementById('adminQueueManagerGrid'); if (!grid) return;
             const buildCol = (listKey, title, cssClass) => {
                 const arr = loanQueue[listKey] || [];
-                const rows = arr.length ? arr.map((name, i) => `
-                    <div class="queue-item-row">
-                        <span><strong>${i + 1}º</strong> ${name}</span>
-                        <div style="display:flex; gap:3px;">
-                            <button type="button" class="btn-mini" onclick="moveQueueItem('${listKey}', ${i}, -1)" ${i === 0 ? 'disabled' : ''}>▲</button>
-                            <button type="button" class="btn-mini" onclick="moveQueueItem('${listKey}', ${i}, 1)" ${i === arr.length - 1 ? 'disabled' : ''}>▼</button>
-                            <button type="button" class="btn-mini del" onclick="removeQueueItem('${listKey}', ${i})">✕</button>
-                        </div>
-                    </div>`).join('') : '<div style="font-size:12px; color:#64748b; margin-top:6px;">Lista vazia.</div>';
+                const rows = arr.length ? arr.map((name, i) => `<div class="queue-item-row"><span><strong>${i + 1}º</strong> ${name}</span><div style="display:flex; gap:3px;"><button type="button" class="btn-mini" onclick="moveQueueItem('${listKey}', ${i}, -1)" ${i === 0 ? 'disabled' : ''}>▲</button><button type="button" class="btn-mini" onclick="moveQueueItem('${listKey}', ${i}, 1)" ${i === arr.length - 1 ? 'disabled' : ''}>▼</button><button type="button" class="btn-mini del" onclick="removeQueueItem('${listKey}', ${i})">✕</button></div></div>`).join('') : '<div style="font-size:12px; color:#64748b; margin-top:6px;">Lista vazia.</div>';
                 return `<div class="queue-col ${cssClass}"><strong style="font-size:12px;">${title}</strong>${rows}</div>`;
             };
             grid.innerHTML = buildCol('prioridades', '⭐ Prioridades', 'prio') + buildCol('membros', '👥 Membros', 'memb') + buildCol('naoMembros', '🌐 Não Membros', 'naom');
         }
-        async function handleAdminAddQueuePerson(e) {
-            e.preventDefault();
-            const name = document.getElementById('qAddName').value.trim();
-            const listKey = document.getElementById('qAddList').value;
-            if (!name) return;
-            if (!Array.isArray(loanQueue[listKey])) loanQueue[listKey] = [];
-            loanQueue[listKey].push(name);
-            document.getElementById('qAddName').value = '';
-            renderAdminQueueManager(); renderLoanQueueDisplay();
-            if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests);
-            showToast(`✅ ${name} adicionado(a) à fila!`);
-        }
-        async function moveQueueItem(listKey, index, dir) {
-            const arr = loanQueue[listKey]; if (!arr) return;
-            const target = index + dir; if (target < 0 || target >= arr.length) return;
-            const tmp = arr[index]; arr[index] = arr[target]; arr[target] = tmp;
-            renderAdminQueueManager(); renderLoanQueueDisplay();
-            if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests);
-        }
-        async function removeQueueItem(listKey, index) {
-            if (!loanQueue[listKey]) return;
-            loanQueue[listKey].splice(index, 1);
-            renderAdminQueueManager(); renderLoanQueueDisplay();
-            if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests);
-        }
+        async function handleAdminAddQueuePerson(e) { e.preventDefault(); const name = document.getElementById('qAddName').value.trim(); const listKey = document.getElementById('qAddList').value; if (!name) return; if (!Array.isArray(loanQueue[listKey])) loanQueue[listKey] = []; loanQueue[listKey].push(name); document.getElementById('qAddName').value = ''; renderAdminQueueManager(); renderLoanQueueDisplay(); if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests); showToast(`✅ ${name} adicionado(a) à fila!`); }
+        async function moveQueueItem(listKey, index, dir) { const arr = loanQueue[listKey]; if (!arr) return; const target = index + dir; if (target < 0 || target >= arr.length) return; const tmp = arr[index]; arr[index] = arr[target]; arr[target] = tmp; renderAdminQueueManager(); renderLoanQueueDisplay(); if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests); }
+        async function removeQueueItem(listKey, index) { if (!loanQueue[listKey]) return; loanQueue[listKey].splice(index, 1); renderAdminQueueManager(); renderLoanQueueDisplay(); if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests); }
 
         function renderLoanQueueDisplay() {
             const el = document.getElementById('loanQueueDisplay'); if (!el) return;
             const rList = (arr, empty) => arr && arr.length ? arr.map((n, i) => `<div style="padding:5px 8px; background:#fff; border-radius:6px; border:1px solid #e2e8f0; margin-top:4px; font-size:12px;"><strong>${i + 1}º</strong> ${n}</div>`).join('') : `<div style="font-size:12px; color:#94a3b8; margin-top:4px;">${empty}</div>`;
             el.innerHTML = `<div style="background:#fef3c7; border:1px solid #fcd34d; border-radius:10px; padding:10px;"><strong style="font-size:12px; color:#92400e;">⭐ Prioridades (Até 20/01)</strong>${rList(loanQueue.prioridades, 'Ninguém na fila.')}</div><div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px;"><strong style="font-size:12px; color:#1e40af;">👥 Membros</strong>${rList(loanQueue.membros, 'Nenhum membro aguardando.')}</div><div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px;"><strong style="font-size:12px; color:#475569;">🌐 Não Membros</strong>${rList(loanQueue.naoMembros, 'Nenhum não membro aguardando.')}</div>`;
         }
-
-        function updateReqLoanDuePreview() {
-            const el = document.getElementById('reqLoanDuePreview'); if (!el) return;
-            const d30 = new Date(); d30.setDate(d30.getDate() + 30);
-            const d20 = new Date(); d20.setDate(d20.getDate() + 20);
-            el.innerHTML = `📅 Devolução em <strong>30 dias: ${formatDatePtBr(d30)}</strong> • Devolva em até <strong>20 dias (${formatDatePtBr(d20)})</strong> e garanta seu nome na <strong>Fila de Prioridade</strong>!`;
-        }
-
-        async function handleMemberLoanRequest(e) {
-            e.preventDefault(); if (!currentUser) return;
-            const valor = parseFloat(document.getElementById('reqLoanAmount').value) || 0;
-            const pix = document.getElementById('reqLoanPix').value.trim();
-            if (valor <= 0 || !pix) { showToast('Informe o valor e sua chave Pix.'); return; }
-            const d30 = new Date(); d30.setDate(d30.getDate() + 30);
-            loanRequests.unshift({ id: 'req-' + Date.now(), userId: currentUser.id, nome: currentUser.nome, valor, pix, vencimento: d30.toISOString().slice(0, 10), status: 'pending', createdAt: new Date().toLocaleDateString('pt-BR') });
-            if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests);
-            document.getElementById('reqLoanAmount').value = ''; document.getElementById('reqLoanPix').value = '';
-            renderMyPendingLoanRequests(currentUser); if (isAdminSession) renderAdminLoanRequests();
-            showToast('✅ Solicitação enviada!');
-        }
-        function renderMyPendingLoanRequests(user) {
-            const el = document.getElementById('myPendingLoanRequests'); if (!el || !user) return;
-            const mine = loanRequests.filter(r => r.userId === user.id && r.status === 'pending');
-            if (!mine.length) { el.innerHTML = ''; return; }
-            const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            el.innerHTML = mine.map(r => `<div style="background:#fef3c7; border:1px solid #fcd34d; color:#92400e; padding:8px 12px; border-radius:8px; font-size:12px; margin-top:6px;">⏳ <strong>Solicitação pendente:</strong> ${fmt(r.valor)} • Pix: <code>${r.pix}</code> (aguardando confirmação).</div>`).join('');
-        }
-        function renderAdminLoanRequests() {
-            const card = document.getElementById('adminLoanRequestsCard'); const body = document.getElementById('adminLoanRequestsBody'); if (!card || !body) return;
-            const pend = loanRequests.filter(r => r.status === 'pending'); if (!pend.length) { card.style.display = 'none'; return; }
-            card.style.display = 'block'; const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            body.innerHTML = pend.map(r => `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#fff; border:1px solid #fcd34d; border-radius:10px; padding:10px 12px; margin-top:8px;"><div style="font-size:13px;"><strong>${r.nome}</strong> pediu <strong>${fmt(r.valor)}</strong> • Pix: <code>${r.pix}</code> (${r.createdAt})</div><div class="actions-group"><button type="button" class="btn-sm-primary" onclick="approveLoanRequest('${r.id}')">✅ OK (Fiz o Pix)</button><button type="button" class="btn-sm-danger" onclick="rejectLoanRequest('${r.id}')">Recusar</button></div></div>`).join('');
-        }
-        async function approveLoanRequest(reqId) {
-            const req = loanRequests.find(r => r.id === reqId); if (!req) return;
-            const mes = document.getElementById('loanMonth')?.value || 'Janeiro/2027'; const vencimento = req.vencimento || document.getElementById('loanVencimento')?.value || '2027-01-21';
-            await sendToAppsScript({ tipo: 'emprestimo', gid: GID_LOANS, mes, participante: req.nome, indicado: '********', valor: req.valor, multa: 0, vencimento });
-            loansHistory.unshift({ id: 'local-' + Date.now(), mes, participante: req.nome, indicado: '********', valor: req.valor, multa: 0, vencimento, ok: true });
-            req.status = 'approved'; if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests);
-            renderAdminLoanRequests(); renderLoansHistory(); renderGroupOverviewTable(); showToast(`✅ Pix confirmado! Empréstimo lançado.`);
-        }
+        function updateReqLoanDuePreview() { const el = document.getElementById('reqLoanDuePreview'); if (!el) return; const d30 = new Date(); d30.setDate(d30.getDate() + 30); const d20 = new Date(); d20.setDate(d20.getDate() + 20); el.innerHTML = `📅 Devolução em <strong>30 dias: ${formatDatePtBr(d30)}</strong> • Devolva em até <strong>20 dias (${formatDatePtBr(d20)})</strong> e garanta seu nome na <strong>Fila de Prioridade</strong>!`; }
+        async function handleMemberLoanRequest(e) { e.preventDefault(); if (!currentUser) return; const valor = parseFloat(document.getElementById('reqLoanAmount').value) || 0; const pix = document.getElementById('reqLoanPix').value.trim(); if (valor <= 0 || !pix) return; const d30 = new Date(); d30.setDate(d30.getDate() + 30); loanRequests.unshift({ id: 'req-' + Date.now(), userId: currentUser.id, nome: currentUser.nome, valor, pix, vencimento: d30.toISOString().slice(0, 10), status: 'pending', createdAt: new Date().toLocaleDateString('pt-BR') }); if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests); document.getElementById('reqLoanAmount').value = ''; document.getElementById('reqLoanPix').value = ''; renderMyPendingLoanRequests(currentUser); if (isAdminSession) renderAdminLoanRequests(); showToast('✅ Solicitação enviada!'); }
+        function renderMyPendingLoanRequests(user) { const el = document.getElementById('myPendingLoanRequests'); if (!el || !user) return; const mine = loanRequests.filter(r => r.userId === user.id && r.status === 'pending'); if (!mine.length) { el.innerHTML = ''; return; } const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); el.innerHTML = mine.map(r => `<div style="background:#fef3c7; border:1px solid #fcd34d; color:#92400e; padding:8px 12px; border-radius:8px; font-size:12px; margin-top:6px;">⏳ <strong>Solicitação pendente:</strong> ${fmt(r.valor)} • Pix: <code>${r.pix}</code> (aguardando confirmação).</div>`).join(''); }
+        function renderAdminLoanRequests() { const card = document.getElementById('adminLoanRequestsCard'); const body = document.getElementById('adminLoanRequestsBody'); if (!card || !body) return; const pend = loanRequests.filter(r => r.status === 'pending'); if (!pend.length) { card.style.display = 'none'; return; } card.style.display = 'block'; const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); body.innerHTML = pend.map(r => `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#fff; border:1px solid #fcd34d; border-radius:10px; padding:10px 12px; margin-top:8px;"><div style="font-size:13px;"><strong>${r.nome}</strong> pediu <strong>${fmt(r.valor)}</strong> • Pix: <code>${r.pix}</code> (${r.createdAt})</div><div class="actions-group"><button type="button" class="btn-sm-primary" onclick="approveLoanRequest('${r.id}')">✅ OK (Fiz o Pix)</button><button type="button" class="btn-sm-danger" onclick="rejectLoanRequest('${r.id}')">Recusar</button></div></div>`).join(''); }
+        async function approveLoanRequest(reqId) { const req = loanRequests.find(r => r.id === reqId); if (!req) return; const mes = document.getElementById('loanMonth')?.value || 'Janeiro/2027'; const vencimento = req.vencimento || document.getElementById('loanVencimento')?.value || '2027-01-21'; await sendToAppsScript({ tipo: 'emprestimo', gid: GID_LOANS, mes, participante: req.nome, indicado: '********', valor: req.valor, multa: 0, vencimento }); loansHistory.unshift({ id: 'local-' + Date.now(), mes, participante: req.nome, indicado: '********', valor: req.valor, multa: 0, vencimento, ok: true }); req.status = 'approved'; if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests); renderAdminLoanRequests(); renderLoansHistory(); renderGroupOverviewTable(); showToast(`✅ Pix confirmado! Empréstimo lançado.`); }
         async function rejectLoanRequest(reqId) { loanRequests = loanRequests.filter(r => r.id !== reqId); if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests); renderAdminLoanRequests(); showToast('Solicitação recusada.'); }
 
-        // CONSULTOR CONTADOR SÊNIOR
-        function renderSeniorAccountantTips(cashBalance, pending1100Count, overdueCount) {
+        // CONTADOR SÊNIOR CORRIGIDO (IGNORA TESTE, APONTA LUIZ E SUGERE BOM CLIENTE)
+        function renderSeniorAccountantTips(cashBalance, pending1100Count, realOverdueNames) {
             const el = document.getElementById('seniorAccountantTips'); if (!el) return;
             const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
             const limInfo = getCurrentLoanLimitInfo();
             const monthCounts = {};
-            getSortedUsers().forEach(u => { const cotas = Number(u.cotas) || 1; for (let c = 1; c <= cotas; c++) { const key = cotas > 1 ? `${u.nome} - Cota ${c}` : u.nome; if (paid1100Map[normalizeText(key)] || paid1100Map[normalizeText(u.nome)]) continue; const mes = getReceiptMonthForMember(u.nome, c); monthCounts[mes] = (monthCounts[mes] || 0) + 1; } });
+            getSortedUsers().filter(u => !isTestUser(u.nome)).forEach(u => {
+                const cotas = Number(u.cotas) || 1;
+                for (let c = 1; c <= cotas; c++) {
+                    const key = cotas > 1 ? `${u.nome} - Cota ${c}` : u.nome;
+                    if (paid1100Map[normalizeText(key)] || paid1100Map[normalizeText(u.nome)]) continue;
+                    const mes = getReceiptMonthForMember(u.nome, c);
+                    monthCounts[mes] = (monthCounts[mes] || 0) + 1;
+                }
+            });
             const sortedMonths = Object.keys(monthCounts).sort((a, b) => getMonthOrderIndex(a) - getMonthOrderIndex(b));
             const nextMonth = sortedMonths[0] || 'Junho/2027'; const nextMonthQty = monthCounts[nextMonth] || 1; const reserva = nextMonthQty * 1100;
-            const lblM = nextMonthQty === 3 ? 'TRIPLICADO' : (nextMonthQty === 2 ? 'DOBRADO' : `${nextMonthQty} cota`);
-            const livre = Math.max(0, cashBalance - reserva);
+            const labelMult = nextMonthQty === 3 ? 'TRIPLICADO' : (nextMonthQty === 2 ? 'DOBRADO' : `${nextMonthQty} cota`);
+            const suggestedCandidate = (loanQueue.prioridades || []).find(n => !realOverdueNames.some(o => compactKey(o) === compactKey(n))) || 'Nenhum na fila';
             el.innerHTML = [
-                `<strong>Próximo pagamento (${nextMonth} — ${lblM}):</strong> reserve <strong>${fmt(reserva)}</strong> em liquidez diária para ${nextMonthQty} cota(s).`,
-                `<strong>Teto de empréstimo (${limInfo.phase}):</strong> <strong>${fmt(limInfo.limit)}/membro</strong>.`,
-                livre > 0 ? `<strong>Rendimento do caixa livre:</strong> <strong>${fmt(livre)}</strong> acima da reserva — mantenha em <strong>CDB 100% CDI (liquidez diária)</strong>.` : `<strong>Atenção à liquidez:</strong> saldo justo para a reserva de ${nextMonth}.`,
-                overdueCount > 0 ? `<strong>Alerta:</strong> há <strong>${overdueCount} pendência(s) em atraso</strong>.` : `<strong>Inadimplência zero.</strong>`
+                `<strong>Próximo pagamento (${nextMonth} — ${labelMult}):</strong> reserve obrigatoriamente <strong>${fmt(reserva)}</strong> em liquidez diária para pagar ${nextMonthQty} cota(s).`,
+                `<strong>Teto de empréstimo (${limInfo.phase}):</strong> <strong>${fmt(limInfo.limit)}/membro</strong>. Você pode alterar em <strong>Lançar Empréstimos</strong>. Bom cliente da fila: <strong>${suggestedCandidate}</strong>.`,
+                `<strong>Liquidez (1º mês do projeto):</strong> o saldo atual (${fmt(cashBalance)}) ainda está em fase inicial de acumulação até maio/2027 — mantenha tudo em <strong>CDB 100% CDI (liquidez diária)</strong>.`,
+                realOverdueNames.length > 0
+                    ? `<strong style="color:#fca5a5;">Inadimplência detectada (${realOverdueNames.length}):</strong> <strong>${realOverdueNames.join(', ')}</strong> — já passou do dia 20.`
+                    : `<strong>Inadimplência zero.</strong>`
             ].map(t => `<li>${t}</li>`).join('');
         }
 
@@ -1193,6 +1164,7 @@
             usersList.forEach(u => { if (!passwordsMap[u.id]) passwordsMap[u.id] = { password: getDefaultPassword(u.nome), isCustom: false, mustChangePassword: false }; });
             window.passwordsMapRef = passwordsMap;
             const ui = document.getElementById('appsScriptUrlInput'); if (ui) ui.value = localStorage.getItem(LS_SCRIPT_URL) || DEFAULT_APPS_SCRIPT_URL;
+            const capInp = document.getElementById('adminLoanCapInput'); if (capInp && adminCustomLoanCap > 0) capInp.value = adminCustomLoanCap;
         }
         function saveUsers() { localStorage.setItem(LS_USERS, JSON.stringify(usersList)); }
         function savePasswords() { localStorage.setItem(LS_PASSWORDS, JSON.stringify(passwordsMap)); }
@@ -1249,7 +1221,7 @@
             const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
             const items = []; const today = new Date(); today.setHours(0, 0, 0, 0);
             const hasCur = mp.some(p => normalizeText(p.mes).includes('dezembro') && Number(p.valor) > 0 && p.ok);
-            if (today.getDate() > 20 && !hasCur) items.push(`<strong>Mensalidade em atraso (Dezembro/2026):</strong> ${fmt(150)} + multa 20% (${fmt(30)}) = <strong style="color:#dc2626;">Novo valor: ${fmt(180)}</strong>.`);
+            if (!isTestUser(user.nome) && today.getDate() > 20 && !hasCur) items.push(`<strong>Mensalidade em atraso (Dezembro/2026):</strong> ${fmt(150)} + multa 20% (${fmt(30)}) = <strong style="color:#dc2626;">Novo valor: ${fmt(180)}</strong>.`);
             mp.filter(p => p.tipoPagamento === 'atraso').forEach(p => { const base = Number(p.valor) || 0; const m = Number(p.multa) > 0 ? Number(p.multa) : base * 0.20; items.push(`<strong>Mensalidade em atraso (${p.mes}):</strong> ${fmt(base)} + multa 20% (${fmt(m)}) = <strong style="color:#dc2626;">Novo valor: ${fmt(base + m)}</strong>.`); });
             ml.forEach(l => {
                 const st = getLoanStatusInfo(l);
@@ -1258,15 +1230,16 @@
             if (!items.length) { b.style.display = 'none'; return; }
             b.className = 'alert-banner danger'; b.innerHTML = `<strong>⚠️ Atenção, ${user.nome.split(' ')[0]}! Consta pendência em atraso no seu painel:</strong><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`; b.style.display = 'block';
         }
-        function renderAdminOverdueBanner() {
-            const b = document.getElementById('adminOverdueBanner'); if (!b) return 0;
+        function renderAdminOverdueBanner(extraOverdueNames = []) {
+            const b = document.getElementById('adminOverdueBanner'); if (!b) return [];
             const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
             const map = {};
+            extraOverdueNames.forEach(n => { if (!map[n]) map[n] = []; map[n].push(`Mensalidade não paga (após dia 20: ${fmt(180)} c/ multa 20%)`); });
             paymentsHistory.filter(p => p.tipoPagamento === 'atraso').forEach(p => { const k = p.participante || 'Sem Nome'; if (!map[k]) map[k] = []; const base = Number(p.valor) || 0; map[k].push(`Mensalidade (${p.mes}: ${fmt(base + (Number(p.multa) > 0 ? Number(p.multa) : base * 0.20))})`); });
             loansHistory.filter(l => getLoanStatusInfo(l).code === 'vencido').forEach(l => { const k = l.participante || 'Sem Nome'; if (!map[k]) map[k] = []; const d30 = (Number(l.valor) || 0) * 1.30; map[k].push(`Empréstimo vencido (${l.mes}: ${fmt(d30 + (Number(l.multa) > 0 ? Number(l.multa) : d30 * 0.20))})`); });
-            const names = Object.keys(map); if (!names.length) { b.style.display = 'none'; return 0; }
+            const names = Object.keys(map); if (!names.length) { b.style.display = 'none'; return []; }
             b.innerHTML = `<strong>🚨 Atenção, Joabe! ${names.length} participante(s) com atraso:</strong><ul>${names.map(n => `<li><strong>${n}:</strong> ${map[n].join(' • ')}</li>`).join('')}</ul>`; b.style.display = 'block';
-            return names.length;
+            return names;
         }
 
         async function carregarDashboard(userId) {
@@ -1315,17 +1288,25 @@
             renderGroupOverviewTable();
         };
         function populateGroupLoanPeriodFilter() { const sel = document.getElementById('filterGrpLoanPeriod'); if (!sel) return; const cv = sel.value || 'all'; const ms = [...new Set(loansHistory.map(l => l.mes).filter(Boolean))]; sel.innerHTML = '<option value="all">Todo o Ano</option>' + ms.map(m => `<option value="${m}" ${m === cv ? 'selected' : ''}>${m}</option>`).join(''); }
+
         function renderGroupOverviewTable() {
-            const oc = renderAdminOverdueBanner(); populateGroupLoanPeriodFilter();
-            const members = groupOverviewMembersCache.length ? groupOverviewMembersCache : usersList.map(u => ({ nome: u.nome, transferencia: 0, depMensal: 0, juros: 0 }));
+            populateGroupLoanPeriodFilter();
+            const allMembers = groupOverviewMembersCache.length ? groupOverviewMembersCache : usersList.map(u => ({ nome: u.nome, transferencia: 0, depMensal: 0, juros: 0 }));
+            // Exclui o usuário fictício TESTE de todos os cálculos reais
+            const realMembers = allMembers.filter(m => !isTestUser(m.nome));
+            const overdueNamesUnpaid = realMembers.filter(m => !(m.depMensal > 0 || m.transferencia > 0) && new Date().getDate() > 20).map(m => m.nome);
+            const allOverdueNames = renderAdminOverdueBanner(overdueNamesUnpaid);
+
             const fs = normalizeText(document.getElementById('filterGrpMember')?.value || ''); const fst = document.getElementById('filterGrpStatus')?.value || 'all'; const f11 = document.getElementById('filterGrp1100')?.value || 'all';
-            let filtered = members.filter(m => { const ia = m.depMensal > 0 || m.transferencia > 0; const ip = !!paid1100Map[normalizeText(m.nome)]; if (fs && !normalizeText(m.nome).includes(fs)) return false; if (fst === 'ativo' && !ia) return false; if (fst === 'pendente' && ia) return false; if (f11 === 'pago' && !ip) return false; if (f11 === 'pendente' && ip) return false; return true; }).map(m => ({ ...m, mesRecebimento: getReceiptMonthForMember(m.nome, /cota\s*2/i.test(m.nome) ? 2 : 1), ordemRecebimento: getMonthOrderIndex(getReceiptMonthForMember(m.nome, /cota\s*2/i.test(m.nome) ? 2 : 1)), pagoTransf: !!paidTransferMap[normalizeText(m.nome)], pago1100: !!paid1100Map[normalizeText(m.nome)], ativo: (m.depMensal > 0 || m.transferencia > 0) }));
+            let filtered = realMembers.filter(m => { const ia = m.depMensal > 0 || m.transferencia > 0; const ip = !!paid1100Map[normalizeText(m.nome)]; if (fs && !normalizeText(m.nome).includes(fs)) return false; if (fst === 'ativo' && !ia) return false; if (fst === 'pendente' && ia) return false; if (f11 === 'pago' && !ip) return false; if (f11 === 'pendente' && ip) return false; return true; }).map(m => ({ ...m, mesRecebimento: getReceiptMonthForMember(m.nome, /cota\s*2/i.test(m.nome) ? 2 : 1), ordemRecebimento: getMonthOrderIndex(getReceiptMonthForMember(m.nome, /cota\s*2/i.test(m.nome) ? 2 : 1)), pagoTransf: !!paidTransferMap[normalizeText(m.nome)], pago1100: !!paid1100Map[normalizeText(m.nome)], ativo: (m.depMensal > 0 || m.transferencia > 0) }));
             const st = sortState.group; if (st.key) filtered.sort((a, b) => compareValues(a[st.key], b[st.key], st.dir));
             const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
             const incJ = !!document.getElementById('chkIncludeJoabeTransfer')?.checked;
             const lp = document.getElementById('filterGrpLoanPeriod')?.value || 'all';
             const lip = lp === 'all' ? loansHistory : loansHistory.filter(l => normalizeText(l.mes) === normalizeText(lp));
-            const p11 = members.filter(m => !paid1100Map[normalizeText(m.nome)]).length;
+            const p11 = realMembers.filter(m => !paid1100Map[normalizeText(m.nome)]).length;
+            const ac = realMembers.filter(m => m.depMensal > 0 || m.transferencia > 0).length;
+
             document.getElementById('grpKpiTransferencia').innerText = fmt(filtered.reduce((s, m) => (normalizeText(m.nome).startsWith('joabe') && !incJ) ? s : s + (m.pagoTransf ? 0 : (m.transferencia || 0)), 0));
             document.getElementById('grpKpiTotalGeral').innerText = fmt(groupGlobalSummary.totalGeral);
             document.getElementById('grpKpiEmprestado').innerText = fmt(lip.reduce((s, l) => s + (Number(l.valor) || 0), 0) || (lp === 'all' ? groupGlobalSummary.emprestado : 0));
@@ -1333,15 +1314,20 @@
             document.getElementById('grpKpiForaCaixa').innerText = fmt(groupGlobalSummary.foraCaixa);
             document.getElementById('grpKpiMulta').innerText = fmt(groupGlobalSummary.multa);
             document.getElementById('grpKpiFalta1100').innerText = fmt(p11 * 1100);
-            document.getElementById('grpKpiFalta1100Sub').innerText = `${p11} pendente(s) • ${members.length - p11} pago(s)`;
-            const ac = filtered.filter(m => m.ativo).length;
-            document.getElementById('grpKpiTotal').innerText = filtered.length; document.getElementById('grpKpiActive').innerText = ac; document.getElementById('grpKpiPending').innerText = filtered.length - ac; document.getElementById('grpKpiHealth').innerText = `${filtered.length ? Math.round((ac / filtered.length) * 100) : 0}%`;
-            renderSeniorAccountantTips(Number(groupGlobalSummary.totalGeral) || 0, p11, oc);
+            document.getElementById('grpKpiFalta1100Sub').innerText = `${p11} pendente(s) • ${realMembers.length - p11} pago(s)`;
+
+            document.getElementById('grpKpiTotal').innerText = realMembers.length;
+            document.getElementById('grpKpiActive').innerText = ac;
+            document.getElementById('grpKpiPending').innerText = realMembers.length - ac;
+            document.getElementById('grpKpiHealth').innerText = `${realMembers.length ? Math.round((ac / realMembers.length) * 100) : 0}%`;
+
+            renderSeniorAccountantTips(Number(groupGlobalSummary.totalGeral) || 0, p11, allOverdueNames);
+
             document.getElementById('groupOverviewHead').innerHTML = `<tr><th class="sortable" onclick="toggleSort('group','nome')">Membro <span class="sort-icon" id="sort-group-nome">↕</span></th><th class="sortable" onclick="toggleSort('group','ordemRecebimento')">Mês de Recebimento R$ 1.100 <span class="sort-icon" id="sort-group-ordemRecebimento">↕</span></th><th class="sortable" onclick="toggleSort('group','transferencia')">Valor para Transferência Final <span class="sort-icon" id="sort-group-transferencia">↕</span></th><th class="sortable" onclick="toggleSort('group','depMensal')">Dep. Mensal <span class="sort-icon" id="sort-group-depMensal">↕</span></th><th class="sortable" onclick="toggleSort('group','juros')">Juros <span class="sort-icon" id="sort-group-juros">↕</span></th><th>Transf. Paga?</th><th>PG de R$ 1.100</th><th>Status</th><th>Diagnóstico</th></tr>`;
             document.getElementById('groupOverviewBody').innerHTML = filtered.map(m => `<tr><td><strong>${m.nome}</strong></td><td><span class="status-badge default">${m.mesRecebimento}</span></td><td><strong>${fmt(m.pagoTransf ? 0 : (m.transferencia || 0))}</strong></td><td>${fmt(m.depMensal)}</td><td>${fmt(m.juros)}</td><td><button type="button" class="btn-sm-outline" onclick="togglePaidTransfer('${m.nome.replace(/'/g, "\\'")}', ${m.transferencia || 0})">${m.pagoTransf ? '✅ OK' : '⏳ Pendente'}</button></td><td><button type="button" class="btn-sm-outline" onclick="togglePaid1100('${m.nome.replace(/'/g, "\\'")}')">${m.pago1100 ? '✅ Pago' : '⏳ Pendente'}</button></td><td><span class="status-badge ${m.ativo ? 'custom' : 'pending'}">${m.ativo ? '✅ Ativo' : '⏳ Pendente'}</span></td><td>${m.ativo ? 'Em dia / Regular.' : 'Enviar lembrete no WhatsApp.'}</td></tr>`).join('');
             if (typeof Chart !== 'undefined') {
                 const bc = document.getElementById('groupBarChart')?.getContext('2d'); if (bc) { if (groupBarChartInstance) groupBarChartInstance.destroy(); groupBarChartInstance = new Chart(bc, { type: 'bar', data: { labels: filtered.map(m => m.nome.split(' ')[0]), datasets: [{ label: 'Depósito (R$)', data: filtered.map(m => m.depMensal || m.transferencia), backgroundColor: '#2563eb', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false } }); }
-                const dc = document.getElementById('groupDoughnutChart')?.getContext('2d'); if (dc) { if (groupDoughnutChartInstance) groupDoughnutChartInstance.destroy(); groupDoughnutChartInstance = new Chart(dc, { type: 'doughnut', data: { labels: ['Ativos', 'Pendentes'], datasets: [{ data: [ac, filtered.length - ac], backgroundColor: ['#16a34a', '#f59e0b'] }] }, options: { responsive: true, maintainAspectRatio: false } }); }
+                const dc = document.getElementById('groupDoughnutChart')?.getContext('2d'); if (dc) { if (groupDoughnutChartInstance) groupDoughnutChartInstance.destroy(); groupDoughnutChartInstance = new Chart(dc, { type: 'doughnut', data: { labels: ['Ativos', 'Pendentes'], datasets: [{ data: [ac, realMembers.length - ac], backgroundColor: ['#16a34a', '#f59e0b'] }] }, options: { responsive: true, maintainAspectRatio: false } }); }
             }
         }
 
@@ -1381,13 +1367,9 @@
 
         function renderLoansHistory() {
             const tbody = document.getElementById('loansLogBody'); if (!tbody) return 0;
-            const fm = document.getElementById('filterLoanMonth')?.value || 'all';
-            const fmb = document.getElementById('filterLoanMember')?.value || 'all';
-            const fs = (document.getElementById('filterLoanSearch')?.value || '').trim().toLowerCase();
-            const fst = document.getElementById('filterLoanStatus')?.value || 'all';
-            const dFrom = document.getElementById('filterLoanDateFrom')?.value || '';
-            const dTo = document.getElementById('filterLoanDateTo')?.value || '';
-
+            const fm = document.getElementById('filterLoanMonth')?.value || 'all'; const fmb = document.getElementById('filterLoanMember')?.value || 'all';
+            const fs = (document.getElementById('filterLoanSearch')?.value || '').trim().toLowerCase(); const fst = document.getElementById('filterLoanStatus')?.value || 'all';
+            const dFrom = document.getElementById('filterLoanDateFrom')?.value || ''; const dTo = document.getElementById('filterLoanDateTo')?.value || '';
             const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
             let filtered = loansHistory.filter(item => {
@@ -1395,75 +1377,32 @@
                 if (fmb !== 'all' && !namesMatchPayment(item.participante, fmb)) return false;
                 if (fs && !String(item.indicado || '').toLowerCase().includes(fs)) return false;
                 const st = getLoanStatusInfo(item);
-                if (fst === 'ok' && st.code !== 'ok') return false;
-                if (fst === 'pending' && st.code !== 'pending') return false;
-                if (fst === 'vencido' && st.code !== 'vencido') return false;
-                if (dFrom || dTo) {
-                    const due = parsePtBrDate(item.vencimento);
-                    if (due) {
-                        if (dFrom && due < new Date(dFrom + 'T00:00:00')) return false;
-                        if (dTo && due > new Date(dTo + 'T23:59:59')) return false;
-                    }
-                }
+                if (fst === 'ok' && st.code !== 'ok') return false; if (fst === 'pending' && st.code !== 'pending') return false; if (fst === 'vencido' && st.code !== 'vencido') return false;
+                if (dFrom || dTo) { const due = parsePtBrDate(item.vencimento); if (due) { if (dFrom && due < new Date(dFrom + 'T00:00:00')) return false; if (dTo && due > new Date(dTo + 'T23:59:59')) return false; } }
                 return true;
-            }).map(item => {
-                const base = Number(item.valor) || 0; const juros30 = base * 0.30; const multa = Number(item.multa) || 0;
-                const somaComMulta = multa > 0 ? (base + juros30 + multa) : 0; const stInfo = getLoanStatusInfo(item);
-                return { ...item, juros30, multa, somaComMulta, pctMembro: juros30 / 2, pctAdmin: juros30 / 2, totalEmprestado: base + juros30, valorPago: stInfo.code === 'ok' ? (somaComMulta > 0 ? somaComMulta : base + juros30) : 0, statusInfo: stInfo, status: stInfo.label };
-            });
+            }).map(item => { const base = Number(item.valor) || 0; const juros30 = base * 0.30; const multa = Number(item.multa) || 0; const somaComMulta = multa > 0 ? (base + juros30 + multa) : 0; const stInfo = getLoanStatusInfo(item); return { ...item, juros30, multa, somaComMulta, pctMembro: juros30 / 2, pctAdmin: juros30 / 2, totalEmprestado: base + juros30, valorPago: stInfo.code === 'ok' ? (somaComMulta > 0 ? somaComMulta : base + juros30) : 0, statusInfo: stInfo, status: stInfo.label }; });
 
             const sc = sortState.loans; if (sc.key) filtered.sort((a, b) => compareValues(a[sc.key], b[sc.key], sc.dir));
-            const totalPeriod = filtered.reduce((s, i) => s + (Number(i.valor) || 0), 0);
-            const totalYear = loansHistory.reduce((s, i) => s + (Number(i.valor) || 0), 0);
+            const totalPeriod = filtered.reduce((s, i) => s + (Number(i.valor) || 0), 0); const totalYear = loansHistory.reduce((s, i) => s + (Number(i.valor) || 0), 0);
 
-            document.getElementById('loanKpiCount').innerText = filtered.length;
-            document.getElementById('loanKpiTotal').innerText = fmt(totalPeriod);
-            document.getElementById('loanKpiYearTotal').innerText = fmt(totalYear);
-            document.getElementById('loanKpiReturn').innerText = fmt(totalPeriod * 1.30);
-            document.getElementById('loanKpiBonus').innerText = fmt(totalPeriod * 0.15);
+            document.getElementById('loanKpiCount').innerText = filtered.length; document.getElementById('loanKpiTotal').innerText = fmt(totalPeriod); document.getElementById('loanKpiYearTotal').innerText = fmt(totalYear);
+            document.getElementById('loanKpiReturn').innerText = fmt(totalPeriod * 1.30); document.getElementById('loanKpiBonus').innerText = fmt(totalPeriod * 0.15);
             document.getElementById('loanKpiOut').innerText = fmt(filtered.reduce((s, i) => i.statusInfo.code !== 'ok' ? s + (i.totalEmprestado + i.multa) : s, 0));
             document.getElementById('loanKpiInCash').innerText = fmt(Number(groupGlobalSummary.totalGeral) || 0);
             document.getElementById('loanKpiReceived').innerText = fmt(filtered.reduce((s, i) => i.statusInfo.code === 'ok' ? s + i.valorPago : s, 0));
 
-            // Ranking Mais Produtivo do Ano e do Período
-            const calcTop = (arr) => {
-                const map = {};
-                arr.forEach(l => { const k = String(l.participante || 'Sem Nome').trim(); map[k] = (map[k] || 0) + (Number(l.valor) || 0); });
-                const sorted = Object.entries(map).sort((a, b) => b[1] - a[1]);
-                return sorted[0] || null;
-            };
-            const topYear = calcTop(loansHistory);
-            document.getElementById('loanTopYearMember').innerText = topYear ? topYear[0] : '—';
-            document.getElementById('loanTopYearSub').innerText = topYear ? `${fmt(topYear[1])} em empréstimos no ano` : 'Sem registros ainda.';
-            const topMonth = calcTop(filtered);
-            document.getElementById('loanTopMonthMember').innerText = topMonth ? topMonth[0] : '—';
-            document.getElementById('loanTopMonthSub').innerText = topMonth ? `${fmt(topMonth[1])} no período selecionado` : 'Sem registros no período.';
+            const calcTop = (arr) => { const map = {}; arr.forEach(l => { const k = String(l.participante || 'Sem Nome').trim(); map[k] = (map[k] || 0) + (Number(l.valor) || 0); }); return Object.entries(map).sort((a, b) => b[1] - a[1])[0] || null; };
+            const topYear = calcTop(loansHistory); document.getElementById('loanTopYearMember').innerText = topYear ? topYear[0] : '—'; document.getElementById('loanTopYearSub').innerText = topYear ? `${fmt(topYear[1])} em empréstimos no ano` : 'Sem registros ainda.';
+            const topMonth = calcTop(filtered); document.getElementById('loanTopMonthMember').innerText = topMonth ? topMonth[0] : '—'; document.getElementById('loanTopMonthSub').innerText = topMonth ? `${fmt(topMonth[1])} no período selecionado` : 'Sem registros no período.';
 
-            // Gráficos de Empréstimos
             if (typeof Chart !== 'undefined') {
-                const byMonth = {};
-                loansHistory.forEach(l => { byMonth[l.mes] = (byMonth[l.mes] || 0) + (Number(l.valor) || 0); });
+                const byMonth = {}; loansHistory.forEach(l => { byMonth[l.mes] = (byMonth[l.mes] || 0) + (Number(l.valor) || 0); });
                 const mc = document.getElementById('loansByMonthChart')?.getContext('2d');
-                if (mc) {
-                    if (loansByMonthChartInstance) loansByMonthChartInstance.destroy();
-                    loansByMonthChartInstance = new Chart(mc, {
-                        type: 'bar',
-                        data: { labels: Object.keys(byMonth), datasets: [{ label: 'Total Emprestado (R$)', data: Object.values(byMonth), backgroundColor: '#16a34a', borderRadius: 6 }] },
-                        options: { responsive: true, maintainAspectRatio: false }
-                    });
-                }
-                const byMember = {};
-                filtered.forEach(l => { const k = String(l.participante || '').split(' ')[0]; byMember[k] = (byMember[k] || 0) + (Number(l.valor) || 0); });
+                if (mc) { if (loansByMonthChartInstance) loansByMonthChartInstance.destroy(); loansByMonthChartInstance = new Chart(mc, { type: 'bar', data: { labels: Object.keys(byMonth), datasets: [{ label: 'Total Emprestado (R$)', data: Object.values(byMonth), backgroundColor: '#16a34a', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false } }); }
+                const byMember = {}; filtered.forEach(l => { const k = String(l.participante || '').split(' ')[0]; byMember[k] = (byMember[k] || 0) + (Number(l.valor) || 0); });
                 const mbSorted = Object.entries(byMember).sort((a, b) => b[1] - a[1]);
                 const mbc = document.getElementById('loansByMemberChart')?.getContext('2d');
-                if (mbc) {
-                    if (loansByMemberChartInstance) loansByMemberChartInstance.destroy();
-                    loansByMemberChartInstance = new Chart(mbc, {
-                        type: 'bar',
-                        data: { labels: mbSorted.map(x => x[0]), datasets: [{ label: 'Volume (R$)', data: mbSorted.map(x => x[1]), backgroundColor: '#2563eb', borderRadius: 6 }] },
-                        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false }
-                    });
-                }
+                if (mbc) { if (loansByMemberChartInstance) loansByMemberChartInstance.destroy(); loansByMemberChartInstance = new Chart(mbc, { type: 'bar', data: { labels: mbSorted.map(x => x[0]), datasets: [{ label: 'Volume (R$)', data: mbSorted.map(x => x[1]), backgroundColor: '#2563eb', borderRadius: 6 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false } }); }
             }
 
             if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="14" style="text-align:center; padding:24px;">Nenhum empréstimo encontrado.</td></tr>'; return 0; }
