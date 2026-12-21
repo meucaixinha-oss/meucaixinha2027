@@ -232,10 +232,10 @@
         <div class="login-card">
             <div class="login-logo">💰</div>
             <h1>Meu caixinha 2027</h1>
-            <p>Selecione seu usuário para entrar com biometria facial automática, digital ou senha</p>
+            <p>Selecione seu usuário (Membro) para entrar com biometria facial automática, digital ou senha</p>
             <form onsubmit="handleLogin(event)">
                 <div class="form-group">
-                    <label for="loginUser">Usuário (Membro ou Visitante)</label>
+                    <label for="loginUser">Usuário (Membro)</label>
                     <select id="loginUser" class="form-select" required onchange="onLoginUserSelected(this.value)"></select>
                 </div>
 
@@ -270,7 +270,7 @@
             </form>
 
             <div class="login-divider">não faz parte do caixinha?</div>
-            <button type="button" class="btn-secondary" style="width:100%;" onclick="openVisitorRegisterModal()">
+            <button type="button" class="btn-secondary" style="width:100%;" onclick="openVisitorRegisterModal('login')">
                 👤 Entrar / Cadastrar como Visitante (Não Membro)
             </button>
         </div>
@@ -454,6 +454,13 @@
                         <div><button type="submit" class="btn-primary" style="margin-top:0;">Criar Painel</button></div>
                     </form>
                 </div>
+
+                <!-- SUB-ABAS SEPARADAS: MEMBROS vs VISITANTES -->
+                <div class="sub-tabs" style="margin-bottom:12px;">
+                    <button type="button" class="sub-tab-btn active" id="subTabUsersMembers" onclick="switchUsersSubTab('members')">👥 Membros do Caixinha</button>
+                    <button type="button" class="sub-tab-btn" id="subTabUsersVisitors" onclick="switchUsersSubTab('visitors')">👤 Visitantes (Não Membros)</button>
+                </div>
+
                 <div class="table-card"><div class="table-responsive"><table id="adminUsersTableExport"><thead><tr><th class="sortable" onclick="toggleSort('users', 'nome')">Participante / Tipo <span class="sort-icon" id="sort-users-nome">↕</span></th><th class="sortable" onclick="toggleSort('users', 'gid')">GID / Contato <span class="sort-icon" id="sort-users-gid">↕</span></th><th class="sortable" onclick="toggleSort('users', 'cotas')">Cotas <span class="sort-icon" id="sort-users-cotas">↕</span></th><th>Senha Atual (Firebase)</th><th>Biometria (Facial / Digital)</th><th class="sortable" onclick="toggleSort('users', 'status')">Status <span class="sort-icon" id="sort-users-status">↕</span></th><th>Ações</th></tr></thead><tbody id="adminUsersTableBody"></tbody></table></div></div>
             </section>
 
@@ -620,15 +627,35 @@
         </main>
     </div>
 
-    <!-- MODAL: CADASTRO DE VISITANTE (NÃO MEMBRO) -->
+    <!-- MODAL: ÁREA DO VISITANTE (ENTRAR POR CPF OU CADASTRAR) -->
     <div id="modalVisitorRegister" class="modal-backdrop">
         <div class="modal-card">
-            <h2>👤 Cadastro de Visitante</h2>
-            <p>Não é membro do caixinha? Cadastre-se para solicitar empréstimos e acompanhar a fila.</p>
-            <div style="background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:8px 10px; border-radius:8px; font-size:11px; font-weight:700; margin-bottom:12px;">
-                ⚠️ Não importa quantos dias você fique com o valor, o pagamento será sempre o valor integral combinado (+30%).
+            <h2>👤 Área do Visitante</h2>
+            <div class="sub-tabs" style="width:100%; display:flex; margin:10px 0 14px;">
+                <button type="button" class="sub-tab-btn active" id="tabVisLogin" style="flex:1;" onclick="switchVisitorModalTab('login')">Entrar (CPF)</button>
+                <button type="button" class="sub-tab-btn" id="tabVisReg" style="flex:1;" onclick="switchVisitorModalTab('register')">Cadastrar</button>
             </div>
-            <form onsubmit="handleVisitorRegister(event)">
+
+            <form id="formVisitorLogin" onsubmit="handleVisitorLogin(event)">
+                <div class="form-group">
+                    <label for="visLoginCpf">Seu CPF</label>
+                    <input type="text" id="visLoginCpf" class="form-input" placeholder="000.000.000-00" required>
+                </div>
+                <div class="form-group">
+                    <label for="visLoginPass">Sua Senha</label>
+                    <input type="password" id="visLoginPass" class="form-input" placeholder="Digite sua senha" required>
+                </div>
+                <div id="visLoginError" class="login-error" style="margin-bottom:10px;"></div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('modalVisitorRegister')">Cancelar</button>
+                    <button type="submit" class="btn-primary" style="width:auto; margin:0;">Entrar</button>
+                </div>
+            </form>
+
+            <form id="formVisitorRegister" onsubmit="handleVisitorRegister(event)" style="display:none;">
+                <div style="background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:8px 10px; border-radius:8px; font-size:11px; font-weight:700; margin-bottom:12px;">
+                    ⚠️ Não importa quantos dias você fique com o valor, o pagamento será sempre o valor integral combinado (+30%).
+                </div>
                 <div class="form-group"><label for="visName">Nome Completo</label><input type="text" id="visName" class="form-input" placeholder="Ex: Carlos Silva" required></div>
                 <div class="form-group"><label for="visCpf">CPF</label><input type="text" id="visCpf" class="form-input" placeholder="000.000.000-00" required></div>
                 <div class="form-group"><label for="visPhone">Telefone / WhatsApp</label><input type="text" id="visPhone" class="form-input" placeholder="(21) 99999-9999" required></div>
@@ -915,6 +942,7 @@
         ];
 
         let usersList = []; let visitorsList = []; let passwordsMap = {}; let biometricsMap = {};
+        let usersViewMode = 'members';
         try { visitorsList = JSON.parse(localStorage.getItem(LS_VISITORS) || '[]') || []; } catch (e) { visitorsList = []; }
         try { biometricsMap = JSON.parse(localStorage.getItem(LS_BIOMETRICS) || '{}') || {}; } catch (e) { biometricsMap = {}; }
         let paymentsHistory = []; let loansHistory = []; let editingPaymentId = null; let editingLoanId = null;
@@ -970,7 +998,51 @@
             return [...members, ...visitors];
         }
 
-        function openVisitorRegisterModal() { document.getElementById('modalVisitorRegister').style.display = 'flex'; }
+        function switchUsersSubTab(mode) {
+            usersViewMode = mode;
+            document.getElementById('subTabUsersMembers').classList.toggle('active', mode === 'members');
+            document.getElementById('subTabUsersVisitors').classList.toggle('active', mode === 'visitors');
+            renderAdminUsersTable();
+        }
+
+        function switchVisitorModalTab(mode) {
+            const isLogin = mode === 'login';
+            document.getElementById('formVisitorLogin').style.display = isLogin ? 'block' : 'none';
+            document.getElementById('formVisitorRegister').style.display = isLogin ? 'none' : 'block';
+            document.getElementById('tabVisLogin').classList.toggle('active', isLogin);
+            document.getElementById('tabVisReg').classList.toggle('active', !isLogin);
+            const err = document.getElementById('visLoginError');
+            if (err) err.style.display = 'none';
+        }
+
+        function openVisitorRegisterModal(tab = 'login') {
+            switchVisitorModalTab(tab);
+            document.getElementById('modalVisitorRegister').style.display = 'flex';
+        }
+
+        function handleVisitorLogin(e) {
+            e.preventDefault();
+            const cpfInput = String(document.getElementById('visLoginCpf').value || '').replace(/\D/g, '');
+            const pass = document.getElementById('visLoginPass').value;
+            const err = document.getElementById('visLoginError');
+            err.style.display = 'none';
+
+            const visitor = (visitorsList || []).find(v => String(v.cpf || '').replace(/\D/g, '') === cpfInput);
+            if (!visitor) {
+                err.innerText = 'CPF não encontrado. Clique na aba "Cadastrar" para criar sua conta.';
+                err.style.display = 'block';
+                return;
+            }
+            const rec = passwordsMap[visitor.id] || { password: '', isCustom: true, mustChangePassword: false };
+            if (pass !== rec.password) {
+                err.innerText = 'Senha incorreta.';
+                err.style.display = 'block';
+                return;
+            }
+            closeModal('modalVisitorRegister');
+            finalizeLoginAfterAuth(visitor, rec);
+        }
+
         async function handleVisitorRegister(e) {
             e.preventDefault();
             const nome = document.getElementById('visName').value.trim();
@@ -1288,7 +1360,6 @@
             const availableCota = Math.max(0, maxCotaLimit - usedWithInterest); const availableMonth = Math.max(0, monthLimit - usedWithInterest);
             const pct = maxCotaLimit > 0 ? Math.min(100, Math.round((usedWithInterest / maxCotaLimit) * 100)) : 0;
 
-            // Visitante NÃO possui "Teto do Mês"
             const monthBox = document.getElementById('memLimMonthBox');
             const statsGrid = document.getElementById('memLimStatsGrid');
             const maxLbl = document.getElementById('memLimMaxCotaLabel');
@@ -1379,10 +1450,12 @@
         }
         function saveUsers() { localStorage.setItem(LS_USERS, JSON.stringify(usersList)); }
         function savePasswords() { localStorage.setItem(LS_PASSWORDS, JSON.stringify(passwordsMap)); }
+
+        // Login dropdown exibe APENAS membros do caixinha (visitantes entram por CPF)
         function populateLoginDropdown() {
             const s = document.getElementById('loginUser'); if (!s) return;
-            s.innerHTML = '<option value="" selected disabled>Selecione seu usuário...</option>' +
-                getAllAccounts().map(u => `<option value="${u.id}">${u.nome}${u.isAdmin ? ' (Administrador)' : (u.isVisitor ? ' (Visitante)' : '')}</option>`).join('');
+            s.innerHTML = '<option value="" selected disabled>Selecione seu usuário (Membro)...</option>' +
+                getSortedUsers().map(u => `<option value="${u.id}">${u.nome}${u.isAdmin ? ' (Administrador)' : ''}</option>`).join('');
         }
         function populateMemberSelects() {
             const all = getAllAccounts();
@@ -1407,7 +1480,7 @@
         function handleLogin(e) {
             e.preventDefault(); const uid = document.getElementById('loginUser').value; const pass = document.getElementById('loginPass').value;
             const err = document.getElementById('loginError'); err.style.display = 'none';
-            const user = getAllAccounts().find(u => u.id === uid); if (!user) { err.innerText = 'Selecione um usuário válido.'; err.style.display = 'block'; return; }
+            const user = getSortedUsers().find(u => u.id === uid); if (!user) { err.innerText = 'Selecione um usuário válido.'; err.style.display = 'block'; return; }
             const rec = passwordsMap[user.id] || { password: getDefaultPassword(user.nome), isCustom: false, mustChangePassword: false };
             if (pass !== rec.password) { err.innerText = 'Senha incorreta.'; err.style.display = 'block'; return; }
             finalizeLoginAfterAuth(user, rec);
@@ -1505,7 +1578,11 @@
 
         function renderAdminUsersTable() {
             const tbody = document.getElementById('adminUsersTableBody'); if (!tbody) return;
-            let list = getAllAccounts().map(u => {
+            const baseSource = usersViewMode === 'visitors'
+                ? (visitorsList || []).map(v => ({ ...v, isVisitor: true, isAdmin: false, cotas: 0 }))
+                : getSortedUsers().map(u => ({ ...u, isVisitor: false }));
+
+            let list = baseSource.map(u => {
                 const rec = passwordsMap[u.id] || { password: getDefaultPassword(u.nome), isCustom: false, mustChangePassword: false };
                 const bio = getUserBio(u.id);
                 const hasFace = Array.isArray(bio.face) && bio.face.length > 0;
@@ -1513,6 +1590,10 @@
                 return { ...u, rec, cotas: Number(u.cotas) || 0, hasFace, hasFinger, statusLabel: rec.isCustom ? 'Personalizada' : 'Padrão' };
             });
             const st = sortState.users; if (st.key) list.sort((a, b) => compareValues(a[st.key], b[st.key], st.dir));
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b; padding:24px;">Nenhum ${usersViewMode === 'visitors' ? 'visitante cadastrado' : 'membro encontrado'}.</td></tr>`;
+                return;
+            }
             tbody.innerHTML = list.map(u => {
                 const ir = !!revealedPasswordsMap[u.id];
                 const infoCol = u.isVisitor ? `<div style="font-size:11px; color:#475569;">CPF: ${u.cpf || '—'}<br>${u.telefone || '—'}</div>` : u.gid;
