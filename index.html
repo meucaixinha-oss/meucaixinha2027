@@ -415,16 +415,15 @@
                 </div>
             </section>
 
-            <!-- SEÇÃO B2: PAINÉIS, SENHAS E BIOMETRIA -->
+            <!-- SEÇÃO B2: PAINÉIS, SENHAS E BIOMETRIA (100% FIREBASE) -->
             <section id="sectionUsers" style="display:none;">
                 <div class="header-row">
                     <div class="header-actions">
                         <h1>Painéis, Senhas e Biometria</h1>
-                        <div class="last-update-text" id="usersSyncStatus">Visualize senhas, gerencie a biometria (Facial e Digital) de todos, inclusive do Joabe</div>
+                        <div class="last-update-text" id="usersSyncStatus">Senhas sincronizadas em tempo real 100% pelo Firebase Firestore</div>
                     </div>
                     <div class="actions-group">
                         <button type="button" class="btn-sm-outline" id="btnToggleAllPasswords" onclick="toggleAllAdminPasswords()">👁️ Mostrar Todas</button>
-                        <button type="button" class="btn-sm-primary" onclick="fetchPasswordsFromSheet(true)">🔄 Sincronizar</button>
                         <button type="button" class="btn-sm-outline" onclick="exportTableToExcel('adminUsersTableExport', 'usuarios-caixinha-2027')">📊 Excel</button>
                         <button type="button" class="btn-sm-outline" onclick="exportSectionToPDF('Usuários e Painéis - Meu Caixinha 2027', 'adminUsersTableExport')">📄 PDF</button>
                     </div>
@@ -452,7 +451,7 @@
                                     <th class="sortable" onclick="toggleSort('users', 'nome')">Participante <span class="sort-icon" id="sort-users-nome">↕</span></th>
                                     <th class="sortable" onclick="toggleSort('users', 'gid')">GID <span class="sort-icon" id="sort-users-gid">↕</span></th>
                                     <th class="sortable" onclick="toggleSort('users', 'cotas')">Cotas <span class="sort-icon" id="sort-users-cotas">↕</span></th>
-                                    <th>Senha Atual</th>
+                                    <th>Senha Atual (Firebase)</th>
                                     <th>Biometria (Facial / Digital)</th>
                                     <th class="sortable" onclick="toggleSort('users', 'status')">Status <span class="sort-icon" id="sort-users-status">↕</span></th>
                                     <th>Ações</th>
@@ -650,7 +649,7 @@
     <div id="modalSecurity" class="modal-backdrop">
         <div class="modal-card">
             <h2>🔒 Segurança e Biometria</h2>
-            <p>Gerencie seu acesso rápido (Facial e Digital) neste aparelho e altere sua senha.</p>
+            <p>Gerencie seu acesso rápido (Facial e Digital) neste aparelho e altere sua senha no Firebase.</p>
             <div class="bio-grid" style="margin-bottom:16px;">
                 <div id="secCardFace" class="bio-card"><div class="bio-card-icon">😀</div><div class="bio-card-name">Facial</div><div id="secStatusFace" class="bio-card-status">Não vinculada</div><button type="button" id="secBtnFace" class="bio-card-btn register" onclick="linkBiometricForUser(currentUser.id, 'face')">Vincular</button><button type="button" id="secDelFace" class="btn-sm-danger" style="display:none; width:100%; padding:5px;" onclick="removeBiometric(currentUser.id, 'face')">Remover</button></div>
                 <div id="secCardFinger" class="bio-card"><div class="bio-card-icon">👆</div><div class="bio-card-name">Digital</div><div id="secStatusFinger" class="bio-card-status">Não vinculada</div><button type="button" id="secBtnFinger" class="bio-card-btn register" onclick="linkBiometricForUser(currentUser.id, 'finger')">Vincular</button><button type="button" id="secDelFinger" class="btn-sm-danger" style="display:none; width:100%; padding:5px;" onclick="removeBiometric(currentUser.id, 'finger')">Remover</button></div>
@@ -709,10 +708,10 @@
     <div id="modalPassword" class="modal-backdrop">
         <div class="modal-card">
             <h2 id="modalPassTitle">Alterar Senha</h2>
-            <p id="modalPassSub">Defina uma nova senha para o participante.</p>
+            <p id="modalPassSub">Defina uma nova senha para o participante (salva 100% no Firebase).</p>
             <div class="form-group"><label for="modalNewPass">Nova Senha</label><input type="text" id="modalNewPass" class="form-input" placeholder="Digite a nova senha"></div>
             <div id="modalForceWrap" class="form-group" style="display:flex; align-items:center; gap:8px; margin-top:8px;"><input type="checkbox" id="modalForceChange" style="width:16px; height:16px;"><label for="modalForceChange" style="margin:0; text-transform:none; font-size:13px; color:#334155;">Forçar usuário a trocar a senha no próximo login</label></div>
-            <div class="modal-actions"><button type="button" id="modalCancelBtn" class="btn-secondary" onclick="closeModal('modalPassword')">Cancelar</button><button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="confirmPasswordChange()">Salvar Senha</button></div>
+            <div class="modal-actions"><button type="button" id="modalCancelBtn" class="btn-secondary" onclick="closeModal('modalPassword')">Cancelar</button><button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="confirmPasswordChange()">Salvar no Firebase</button></div>
         </div>
     </div>
 
@@ -761,11 +760,26 @@
         }
         window.savePasswordToFirebase = async function (payload) {
             if (!firebaseReady || !db || !auth.currentUser) return false;
-            try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'senhas', String(payload.userId)), { userId: String(payload.userId), nome: String(payload.nome || ''), password: String(payload.password || ''), isCustom: !!payload.isCustom, mustChangePassword: !!payload.mustChangePassword, updatedAt: new Date().toISOString() }, { merge: true }); return true; } catch (e) { return false; }
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'senhas', String(payload.userId)), {
+                    userId: String(payload.userId), nome: String(payload.nome || ''), password: String(payload.password || ''),
+                    isCustom: !!payload.isCustom, mustChangePassword: !!payload.mustChangePassword, updatedAt: new Date().toISOString()
+                }, { merge: true });
+                return true;
+            } catch (e) {
+                console.error('Erro ao salvar senha no Firebase:', e);
+                return false;
+            }
         };
         window.saveStatusToFirebase = async function (paid1100, paidTransfer, paidLoans, receiptMonths) {
             if (!firebaseReady || !db || !auth.currentUser) return false;
-            try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'status_geral', 'controle'), { paid1100Map: paid1100 || {}, paidTransferMap: paidTransfer || {}, paidLoansMap: paidLoans || {}, receiptMonthsMap: receiptMonths || {}, updatedAt: new Date().toISOString() }, { merge: true }); return true; } catch (e) { return false; }
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'status_geral', 'controle'), {
+                    paid1100Map: paid1100 || {}, paidTransferMap: paidTransfer || {}, paidLoansMap: paidLoans || {},
+                    receiptMonthsMap: receiptMonths || {}, updatedAt: new Date().toISOString()
+                }, { merge: true });
+                return true;
+            } catch (e) { return false; }
         };
         initFirebase();
     </script>
@@ -838,7 +852,7 @@
         };
 
         // =========================================
-        // BIOMETRIA ESTILO ZYON FINANCE (VÍNCULO DIRETO, RÁPIDO E SEM TRAVAR)
+        // BIOMETRIA ESTILO ZYON FINANCE
         // =========================================
         function saveBiometrics() { localStorage.setItem(LS_BIOMETRICS, JSON.stringify(biometricsMap)); }
         function getUserBio(userId) { if (!biometricsMap[userId]) biometricsMap[userId] = {}; return biometricsMap[userId]; }
@@ -864,51 +878,31 @@
 
         function handleBioCardAction(method) {
             const userId = document.getElementById('loginUser').value;
-            const errEl = document.getElementById('loginError');
-            errEl.style.display = 'none';
-
-            if (!userId) {
-                errEl.innerText = 'Selecione seu nome primeiro.';
-                errEl.style.display = 'block';
-                return;
-            }
-
+            const errEl = document.getElementById('loginError'); errEl.style.display = 'none';
+            if (!userId) { errEl.innerText = 'Selecione seu nome primeiro.'; errEl.style.display = 'block'; return; }
             const bio = getUserBio(userId);
             const user = usersList.find(u => u.id === userId);
             const record = passwordsMap[userId] || { password: getDefaultPassword(user?.nome), isCustom: false, mustChangePassword: false };
 
-            // Já vinculada neste aparelho -> entra direto (igual ao Zyon Finance)
             if (bio[method]) {
                 showToast(`✅ Acesso rápido (${method === 'face' ? 'Facial' : 'Digital'}) validado!`);
                 finalizeLoginAfterAuth(user, record);
                 return;
             }
 
-            // Não vinculada -> pede a senha uma única vez e vincula neste aparelho
             let pass = document.getElementById('loginPass').value;
-            if (!pass) {
-                pass = window.prompt(`Digite sua senha atual de ${user?.nome} para vincular o acesso rápido (${method === 'face' ? 'Facial' : 'Digital'}) neste aparelho:`) || '';
-            }
+            if (!pass) pass = window.prompt(`Digite sua senha atual de ${user?.nome} para vincular o acesso rápido (${method === 'face' ? 'Facial' : 'Digital'}) neste aparelho:`) || '';
             if (!pass) return;
+            if (pass !== record.password) { errEl.innerText = 'Senha incorreta. Não foi possível vincular a biometria.'; errEl.style.display = 'block'; return; }
 
-            if (pass !== record.password) {
-                errEl.innerText = 'Senha incorreta. Não foi possível vincular a biometria.';
-                errEl.style.display = 'block';
-                return;
-            }
-
-            bio[method] = true;
-            saveBiometrics();
-            onLoginUserSelected(userId);
+            bio[method] = true; saveBiometrics(); onLoginUserSelected(userId);
             showToast(`✅ Acesso rápido (${method === 'face' ? 'Facial' : 'Digital'}) vinculado para ${user.nome}!`);
         }
 
         function linkBiometricForUser(userId, method) {
             if (!userId) return;
-            const targetUser = usersList.find(u => u.id === userId);
-            if (!targetUser) return;
-            getUserBio(userId)[method] = true;
-            saveBiometrics();
+            const targetUser = usersList.find(u => u.id === userId); if (!targetUser) return;
+            getUserBio(userId)[method] = true; saveBiometrics();
             if (document.getElementById('modalSecurity')?.style.display === 'flex') openMemberSecurityModal();
             if (isAdminSession) renderAdminUsersTable();
             onLoginUserSelected(document.getElementById('loginUser')?.value || '');
@@ -917,8 +911,7 @@
 
         function removeBiometric(userId, method) {
             if (!biometricsMap[userId]) return;
-            if (method) delete biometricsMap[userId][method];
-            else delete biometricsMap[userId];
+            if (method) delete biometricsMap[userId][method]; else delete biometricsMap[userId];
             saveBiometrics();
             if (document.getElementById('modalSecurity')?.style.display === 'flex') openMemberSecurityModal();
             if (isAdminSession) renderAdminUsersTable();
@@ -929,8 +922,7 @@
         function openMemberSecurityModal() {
             if (!currentUser) return;
             const bio = getUserBio(currentUser.id);
-            const hasFace = !!bio.face;
-            const hasFinger = !!bio.finger;
+            const hasFace = !!bio.face; const hasFinger = !!bio.finger;
             document.getElementById('secCardFace').classList.toggle('active', hasFace);
             document.getElementById('secStatusFace').innerText = hasFace ? '✅ Vinculada' : 'Não vinculada';
             document.getElementById('secBtnFace').style.display = hasFace ? 'none' : 'block';
@@ -943,15 +935,22 @@
             document.getElementById('modalSecurity').style.display = 'flex';
         }
 
+        // Senhas 100% no Firebase Firestore (com alerta se falhar)
         async function saveMemberOwnPassword() {
             if (!currentUser) return;
             const newPass = document.getElementById('secNewPass').value.trim();
             if (!newPass) { showToast('Digite uma nova senha válida.'); return; }
+            const savedOk = (typeof window.savePasswordToFirebase === 'function')
+                ? await window.savePasswordToFirebase({ userId: currentUser.id, nome: currentUser.nome, password: newPass, isCustom: true, mustChangePassword: false })
+                : false;
+            if (!savedOk) {
+                showToast('⚠️ Não foi possível salvar no Firebase. Verifique sua internet e tente novamente.');
+                return;
+            }
             passwordsMap[currentUser.id] = { password: newPass, isCustom: true, mustChangePassword: false };
             window.passwordsMapRef = passwordsMap; savePasswords();
-            if (typeof window.savePasswordToFirebase === 'function') await window.savePasswordToFirebase({ userId: currentUser.id, nome: currentUser.nome, password: newPass, isCustom: true, mustChangePassword: false });
-            await sendToAppsScript({ tipo: 'salvar_senha', userId: currentUser.id, nome: currentUser.nome, password: newPass, isCustom: true, mustChangePassword: false });
-            closeModal('modalSecurity'); showToast('Sua senha foi alterada com sucesso!');
+            closeModal('modalSecurity');
+            showToast('✅ Sua senha foi salva no Firebase com sucesso!');
         }
 
         function finalizeLoginAfterAuth(user, record) {
@@ -1052,19 +1051,9 @@
         }
         function saveUsers() { localStorage.setItem(LS_USERS, JSON.stringify(usersList)); }
         function savePasswords() { localStorage.setItem(LS_PASSWORDS, JSON.stringify(passwordsMap)); }
-        async function fetchPasswordsFromSheet(notify = false) {
-            const url = getAppsScriptUrl(); if (!url) return;
-            try {
-                const res = await fetch(`${url}?action=get_senhas&t=${Date.now()}`); const data = await res.json();
-                if (data && data.ok && Array.isArray(data.senhas)) {
-                    data.senhas.forEach(item => { if (!item.userId) return; passwordsMap[item.userId] = { password: item.password || passwordsMap[item.userId]?.password || '', isCustom: !!item.isCustom, mustChangePassword: !!item.mustChangePassword }; });
-                    window.passwordsMapRef = passwordsMap; savePasswords(); if (isAdminSession) renderAdminUsersTable(); if (notify) showToast('Senhas sincronizadas!');
-                }
-            } catch (e) {}
-        }
+
         function populateLoginDropdown() { const sel = document.getElementById('loginUser'); if (!sel) return; sel.innerHTML = '<option value="" selected disabled>Selecione seu usuário...</option>' + getSortedUsers().map(u => `<option value="${u.id}">${u.nome}${u.isAdmin ? ' (Administrador)' : ''}</option>`).join(''); }
 
-        // Empréstimos: 1 entrada por pessoa (Heloisa única) | Pagamentos: separa Cotas (Heloisa - Cota 1 e Cota 2)
         function populateMemberSelects() {
             const sorted = getSortedUsers();
             ['adminParticipantSelect', 'loanParticipant', 'filterLoanMember'].forEach(id => {
@@ -1109,7 +1098,7 @@
             document.getElementById('sidebarUserBadge').innerText = isAdminSession ? `${currentUser.nome} (Admin)` : currentUser.nome;
             ['navGroupOverview', 'navPayments', 'navLoans', 'navReceipts', 'navUsers', 'mobGroupOverview', 'mobPayments', 'mobLoans', 'mobReceipts', 'mobUsers'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = isAdminSession ? (id.startsWith('mob') ? 'inline-block' : 'flex') : 'none'; });
             document.getElementById('adminSwitcher').style.display = isAdminSession ? 'flex' : 'none';
-            populateMemberSelects(); if (isAdminSession) { fetchPasswordsFromSheet(false); switchAdminTab('groupOverview'); } else switchAdminTab('dashboard');
+            populateMemberSelects(); if (isAdminSession) switchAdminTab('groupOverview'); else switchAdminTab('dashboard');
         }
         function logout() { currentUser = null; isAdminSession = false; document.getElementById('appShell').style.display = 'none'; document.getElementById('loginScreen').style.display = 'flex'; document.getElementById('loginPass').value = ''; document.getElementById('bioMethodsSection').style.display = 'none'; populateLoginDropdown(); }
         function switchAdminTab(tab) {
@@ -1211,8 +1200,26 @@
         function openEditUserModal(id) { const u = usersList.find(x => x.id === id); if (!u) return; editTargetUserId = id; document.getElementById('editUserName').value = u.nome; document.getElementById('editUserPrep').value = u.preposicao || 'da'; document.getElementById('editUserGid').value = u.gid; document.getElementById('editUserCotas').value = String(u.cotas || 1); document.getElementById('editUserReceiptMonth').value = getReceiptMonthForMember(u.nome, 1); document.getElementById('editUserReceiptMonth2').value = getReceiptMonthForMember(u.nome, 2); toggleEditUserCota2Field(); document.getElementById('modalEditUser').style.display = 'flex'; }
         async function confirmEditUser() { const u = usersList.find(x => x.id === editTargetUserId); if (!u) return; u.nome = document.getElementById('editUserName').value.trim() || u.nome; u.preposicao = document.getElementById('editUserPrep').value; u.gid = document.getElementById('editUserGid').value.trim() || u.gid; u.cotas = Number(document.getElementById('editUserCotas').value) || 1; u.mesRecebimento = document.getElementById('editUserReceiptMonth').value || u.mesRecebimento; receiptMonthsMap[u.id] = u.mesRecebimento; if (u.cotas >= 2) { u.mesRecebimento2 = document.getElementById('editUserReceiptMonth2').value || 'Novembro/2027'; receiptMonthsMap[`${u.id}_cota2`] = u.mesRecebimento2; } localStorage.setItem(LS_RECEIPT_MONTHS, JSON.stringify(receiptMonthsMap)); saveUsers(); if (typeof window.saveStatusToFirebase === 'function') await window.saveStatusToFirebase(paid1100Map, paidTransferMap, paidLoansMap, receiptMonthsMap); await sendToAppsScript({ tipo: 'atualizar_mes_recebimento', gid: u.gid, participante: u.nome, cota: 1, mesRecebimento: u.mesRecebimento }); populateLoginDropdown(); populateMemberSelects(); renderAdminUsersTable(); renderReceiptsTable(); renderGroupOverviewTable(); closeModal('modalEditUser'); showToast('Dados atualizados!'); }
         function deleteParticipant(id) { const u = usersList.find(x => x.id === id); if (!u || u.isAdmin) return; usersList = usersList.filter(x => x.id !== id); delete passwordsMap[id]; delete biometricsMap[id]; saveUsers(); savePasswords(); saveBiometrics(); populateLoginDropdown(); populateMemberSelects(); renderAdminUsersTable(); renderReceiptsTable(); showToast('Participante removido.'); }
-        function openAdminPasswordModal(id) { const u = usersList.find(x => x.id === id); if (!u) return; modalTargetUserId = id; modalIsForcedSelf = false; document.getElementById('modalPassTitle').innerText = `Alterar Senha — ${u.nome}`; document.getElementById('modalPassSub').innerText = 'Defina uma nova senha e escolha se deseja forçar a troca no próximo login.'; document.getElementById('modalNewPass').value = passwordsMap[id]?.password || getDefaultPassword(u.nome); document.getElementById('modalForceChange').checked = !!passwordsMap[id]?.mustChangePassword; document.getElementById('modalForceWrap').style.display = 'flex'; document.getElementById('modalCancelBtn').style.display = 'inline-block'; document.getElementById('modalPassword').style.display = 'flex'; }
-        async function confirmPasswordChange() { const np = document.getElementById('modalNewPass').value.trim(); if (!np) { showToast('Digite uma senha válida.'); return; } const u = usersList.find(x => x.id === modalTargetUserId); if (!u) return; const mc = modalIsForcedSelf ? false : document.getElementById('modalForceChange').checked; passwordsMap[u.id] = { password: np, isCustom: true, mustChangePassword: mc }; window.passwordsMapRef = passwordsMap; savePasswords(); if (typeof window.savePasswordToFirebase === 'function') await window.savePasswordToFirebase({ userId: u.id, nome: u.nome, password: np, isCustom: true, mustChangePassword: mc }); await sendToAppsScript({ tipo: 'salvar_senha', userId: u.id, nome: u.nome, password: np, isCustom: true, mustChangePassword: mc }); closeModal('modalPassword'); if (modalIsForcedSelf) { modalIsForcedSelf = false; openApp(); showToast('Senha atualizada!'); } else { renderAdminUsersTable(); showToast('Senha salva!'); } }
+        function openAdminPasswordModal(id) { const u = usersList.find(x => x.id === id); if (!u) return; modalTargetUserId = id; modalIsForcedSelf = false; document.getElementById('modalPassTitle').innerText = `Alterar Senha — ${u.nome}`; document.getElementById('modalPassSub').innerText = 'Defina uma nova senha (salva 100% no Firebase) e escolha se deseja forçar a troca no próximo login.'; document.getElementById('modalNewPass').value = passwordsMap[id]?.password || getDefaultPassword(u.nome); document.getElementById('modalForceChange').checked = !!passwordsMap[id]?.mustChangePassword; document.getElementById('modalForceWrap').style.display = 'flex'; document.getElementById('modalCancelBtn').style.display = 'inline-block'; document.getElementById('modalPassword').style.display = 'flex'; }
+
+        async function confirmPasswordChange() {
+            const np = document.getElementById('modalNewPass').value.trim();
+            if (!np) { showToast('Digite uma senha válida.'); return; }
+            const u = usersList.find(x => x.id === modalTargetUserId); if (!u) return;
+            const mc = modalIsForcedSelf ? false : document.getElementById('modalForceChange').checked;
+            const savedOk = (typeof window.savePasswordToFirebase === 'function')
+                ? await window.savePasswordToFirebase({ userId: u.id, nome: u.nome, password: np, isCustom: true, mustChangePassword: mc })
+                : false;
+            if (!savedOk) {
+                showToast('⚠️ Erro ao salvar no Firebase. Verifique sua internet e tente novamente.');
+                return;
+            }
+            passwordsMap[u.id] = { password: np, isCustom: true, mustChangePassword: mc };
+            window.passwordsMapRef = passwordsMap; savePasswords();
+            closeModal('modalPassword');
+            if (modalIsForcedSelf) { modalIsForcedSelf = false; openApp(); showToast('✅ Senha salva no Firebase!'); }
+            else { renderAdminUsersTable(); showToast(`✅ Senha de ${u.nome} salva no Firebase!`); }
+        }
 
         async function fetchSheetViaAppsScript(gid) { const url = getAppsScriptUrl(); if (!url) return null; try { const r = await fetch(`${url}?action=get_planilha&gid=${encodeURIComponent(gid)}&t=${Date.now()}`); const d = await r.json(); if (d && d.ok && Array.isArray(d.rows)) return d.rows; } catch (e) {} return null; }
         async function loadGroupOverviewSheet() {
@@ -1385,7 +1392,6 @@
             ['filterGrpMember', 'filterGrpStatus', 'filterGrp1100'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => renderGroupOverviewTable()); });
             ['filterPayMonth', 'filterPayMember', 'filterPayType', 'filterPayStatus'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('change', () => renderPaymentsHistory()); });
             ['filterLoanMonth', 'filterLoanMember', 'filterLoanSearch', 'filterLoanStatus'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => renderLoansHistory()); });
-            fetchPasswordsFromSheet(false);
         };
     </script>
 </body>
