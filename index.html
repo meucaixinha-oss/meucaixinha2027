@@ -97,7 +97,6 @@
         .kpi-value.blue { color: #2563eb; }
         .kpi-value.green { color: #16a34a; }
 
-        /* FILA EDITÁVEL ADMIN */
         .queue-admin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
         .queue-col { border-radius: 12px; padding: 12px; border: 1px solid #e2e8f0; }
         .queue-col.prio { background: #fef3c7; border-color: #fcd34d; }
@@ -105,7 +104,6 @@
         .queue-col.naom { background: #f8fafc; border-color: #cbd5e1; }
         .queue-item-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 8px; margin-top: 6px; font-size: 12px; }
 
-        /* CARD DE LIMITE INDIVIDUAL DE EMPRÉSTIMO */
         .member-loan-limit-card { background: #ffffff; border: 2px solid #2563eb; border-radius: 16px; padding: 18px 20px; margin-bottom: 18px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08); }
         .member-loan-limit-card.maxed { border-color: #dc2626; background: #fef2f2; }
         .member-loan-limit-card.warning { border-color: #f59e0b; background: #fffbeb; }
@@ -245,7 +243,7 @@
             <p>Selecione seu usuário para entrar com biometria facial automática, digital ou senha</p>
             <form onsubmit="handleLogin(event)">
                 <div class="form-group">
-                    <label for="loginUser">Usuário</label>
+                    <label for="loginUser">Usuário (Membro ou Visitante)</label>
                     <select id="loginUser" class="form-select" required onchange="onLoginUserSelected(this.value)"></select>
                 </div>
 
@@ -278,6 +276,11 @@
                 <button type="submit" class="btn-primary">Entrar com Senha</button>
                 <div id="loginError" class="login-error"></div>
             </form>
+
+            <div class="login-divider">não faz parte do caixinha?</div>
+            <button type="button" class="btn-secondary" style="width:100%;" onclick="openVisitorRegisterModal()">
+                👤 Entrar / Cadastrar como Visitante (Não Membro)
+            </button>
         </div>
     </div>
 
@@ -291,8 +294,8 @@
                 <button type="button" class="nav-btn" id="navPayments" onclick="switchAdminTab('payments')" style="display:none;">💸 Lançar Pagamentos</button>
                 <button type="button" class="nav-btn" id="navLoans" onclick="switchAdminTab('loans')" style="display:none;">🤝 Lançar Empréstimos</button>
                 <button type="button" class="nav-btn" id="navReceipts" onclick="switchAdminTab('receipts')" style="display:none;">📅 Gerenciar Recebimento</button>
-                <button type="button" class="nav-btn" id="navUsers" onclick="switchAdminTab('users')" style="display:none;">🔑 Painéis, Senhas e Biometria</button>
                 <button type="button" class="nav-btn active" id="navDashboard" onclick="switchAdminTab('dashboard')">📊 Visão Geral (Participantes)</button>
+                <button type="button" class="nav-btn" id="navUsers" onclick="switchAdminTab('users')" style="display:none;">🔑 Painéis, Senhas e Biometria</button>
             </nav>
             <button type="button" class="logout-btn" onclick="logout()">🚪 Sair da conta</button>
         </aside>
@@ -306,13 +309,13 @@
             <button type="button" id="mobPayments" onclick="switchAdminTab('payments')" style="display:none;">💸 Pagamentos</button>
             <button type="button" id="mobLoans" onclick="switchAdminTab('loans')" style="display:none;">🤝 Empréstimos</button>
             <button type="button" id="mobReceipts" onclick="switchAdminTab('receipts')" style="display:none;">📅 Recebimento</button>
-            <button type="button" id="mobUsers" onclick="switchAdminTab('users')" style="display:none;">🔑 Senhas/Bio</button>
             <button type="button" id="mobDashboard" class="active" onclick="switchAdminTab('dashboard')">📊 Meu Painel</button>
+            <button type="button" id="mobUsers" onclick="switchAdminTab('users')" style="display:none;">🔑 Senhas/Bio</button>
         </div>
 
         <main class="main-content">
 
-            <!-- SEÇÃO A: VISÃO GERAL (PARTICIPANTES) -->
+            <!-- SEÇÃO A: VISÃO GERAL (PARTICIPANTES & VISITANTES) -->
             <section id="sectionDashboard">
                 <div class="header-row">
                     <div class="header-actions">
@@ -337,19 +340,24 @@
 
                 <div id="participantOverdueBanner" class="alert-banner danger"></div>
 
-                <div id="dashboardLoader" class="loader-box" style="display:none;">
-                    <div class="spinner"></div>
-                    <div id="dashboardLoaderText">Sincronizando base de dados...</div>
+                <!-- BANNER INFORMATIVO EXCLUSIVO PARA VISITANTES (NÃO MEMBROS) -->
+                <div id="visitorWelcomeBanner" class="accountant-card" style="display:none; background:linear-gradient(135deg,#0f172a 0%,#334155 100%);">
+                    <h3>👤 Painel do Visitante (Não Membro) — Limite Máximo de R$ 100,00</h3>
+                    <ul>
+                        <li>Você pediu <strong id="visTotalYear">R$ 0,00</strong> no ano em empréstimos.</li>
+                        <li>Se você fosse <strong>Membro do Caixinha</strong>, teria acumulado <strong id="visWouldEarn">R$ 0,00</strong> de bônus (15% dos juros)!</li>
+                        <li>Seu cadastro está salvo com segurança (CPF, telefone e endereço) para agilizar seus pedidos.</li>
+                    </ul>
                 </div>
 
                 <div id="dashboardContent">
-                    <div class="kpi-grid-section" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                    <div class="kpi-grid-section" id="memberTopKpis" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
                         <div class="kpi-card blue-top">
-                            <span class="kpi-label">Total Ganho no Caixinha Este Ano</span>
+                            <span class="kpi-label" id="kpiTotalLabel">Total Ganho no Caixinha Este Ano</span>
                             <div class="kpi-value blue" id="kpiTotalDeposited">R$ 0,00</div>
                         </div>
-                        <div class="kpi-card green-top">
-                            <span class="kpi-label">Mês de Recebimento Programado</span>
+                        <div class="kpi-card green-top" id="kpiForecastCard">
+                            <span class="kpi-label" id="kpiForecastLabel">Mês de Recebimento Programado</span>
                             <div class="kpi-value green" id="kpiForecast" style="font-size:17px; line-height:1.4;">Seu pagamento de R$1.100 será em Outubro</div>
                         </div>
                     </div>
@@ -363,7 +371,7 @@
                             <span id="memberLoanLimitBadge" class="status-badge default">Disponível</span>
                         </div>
                         <div class="limit-stats-grid">
-                            <div class="limit-stat-box"><div class="lbl">Limite Máx. (Cota)</div><div class="val" id="memLimMaxCota" style="color:#2563eb;">R$ 500,00</div></div>
+                            <div class="limit-stat-box"><div class="lbl">Limite Máx.</div><div class="val" id="memLimMaxCota" style="color:#2563eb;">R$ 500,00</div></div>
                             <div class="limit-stat-box"><div class="lbl">Teto do Mês</div><div class="val" id="memLimTotal">R$ 100,00</div></div>
                             <div class="limit-stat-box"><div class="lbl">Já Pegou (c/ +30%)</div><div class="val" id="memLimUsed" style="color:#d97706;">R$ 0,00</div></div>
                             <div class="limit-stat-box"><div class="lbl">Ainda Pode Pegar</div><div class="val" id="memLimAvail" style="color:#16a34a;">R$ 100,00</div></div>
@@ -402,13 +410,12 @@
                         </div>
                     </div>
 
-                    <div class="table-card"><div class="table-responsive"><table><thead id="tableHeadTop"></thead><tbody id="tableBodyTop"></tbody></table></div></div>
-                    <div class="table-card"><div class="table-header-blue">Descontos e Ganhos</div><div class="table-responsive"><table id="tableBottomExport"><thead id="tableHeadBottom"></thead><tbody id="tableBodyBottom"></tbody></table></div></div>
-                    <div class="tips-card" id="personalizedTipsCard"><h3>💡 Dicas Personalizadas para Turbinar seu Caixinha</h3><ul id="personalizedTipsList"></ul></div>
+                    <div class="table-card" id="memberTopTableCard"><div class="table-responsive"><table><thead id="tableHeadTop"></thead><tbody id="tableBodyTop"></tbody></table></div></div>
+                    <div class="table-card" id="memberBottomTableCard"><div class="table-header-blue">Descontos e Ganhos</div><div class="table-responsive"><table id="tableBottomExport"><thead id="tableHeadBottom"></thead><tbody id="tableBodyBottom"></tbody></table></div></div>
                 </div>
             </section>
 
-            <!-- SEÇÃO B1: GERENCIAR RECEBIMENTO (COM SETINHA DE ORDENAÇÃO) -->
+            <!-- SEÇÃO B1: GERENCIAR RECEBIMENTO -->
             <section id="sectionReceipts" style="display:none;">
                 <div class="header-row">
                     <div class="header-actions"><h1>Gerenciar Recebimento (R$ 1.100)</h1><div class="last-update-text">Ordem cronológica real: Junho/2027 → Maio/2028</div></div>
@@ -429,10 +436,10 @@
                 </tr></thead><tbody id="receiptsTableBody"></tbody></table></div></div>
             </section>
 
-            <!-- SEÇÃO B2: PAINÉIS, SENHAS E BIOMETRIA -->
+            <!-- SEÇÃO B2: PAINÉIS, SENHAS E BIOMETRIA (ÚLTIMA OPÇÃO DO MENU) -->
             <section id="sectionUsers" style="display:none;">
                 <div class="header-row">
-                    <div class="header-actions"><h1>Painéis, Senhas e Biometria</h1><div class="last-update-text" id="usersSyncStatus">Senhas e biometrias sincronizadas em tempo real no Firebase Firestore</div></div>
+                    <div class="header-actions"><h1>Painéis, Senhas e Biometria</h1><div class="last-update-text" id="usersSyncStatus">Senhas, biometrias e visitantes sincronizados em tempo real no Firebase Firestore</div></div>
                     <div class="actions-group"><button type="button" class="btn-sm-outline" id="btnToggleAllPasswords" onclick="toggleAllAdminPasswords()">👁️ Mostrar Todas</button><button type="button" class="btn-sm-outline" onclick="exportTableToExcel('adminUsersTableExport', 'usuarios-caixinha-2027')">📊 Excel</button><button type="button" class="btn-sm-outline" onclick="exportSectionToPDF('Usuários e Painéis - Meu Caixinha 2027', 'adminUsersTableExport')">📄 PDF</button></div>
                 </div>
                 <div class="admin-create-card">
@@ -447,10 +454,10 @@
                         <div><button type="submit" class="btn-primary" style="margin-top:0;">Criar Painel</button></div>
                     </form>
                 </div>
-                <div class="table-card"><div class="table-responsive"><table id="adminUsersTableExport"><thead><tr><th class="sortable" onclick="toggleSort('users', 'nome')">Participante <span class="sort-icon" id="sort-users-nome">↕</span></th><th class="sortable" onclick="toggleSort('users', 'gid')">GID <span class="sort-icon" id="sort-users-gid">↕</span></th><th class="sortable" onclick="toggleSort('users', 'cotas')">Cotas <span class="sort-icon" id="sort-users-cotas">↕</span></th><th>Senha Atual (Firebase)</th><th>Biometria (Facial / Digital)</th><th class="sortable" onclick="toggleSort('users', 'status')">Status <span class="sort-icon" id="sort-users-status">↕</span></th><th>Ações</th></tr></thead><tbody id="adminUsersTableBody"></tbody></table></div></div>
+                <div class="table-card"><div class="table-responsive"><table id="adminUsersTableExport"><thead><tr><th class="sortable" onclick="toggleSort('users', 'nome')">Participante / Tipo <span class="sort-icon" id="sort-users-nome">↕</span></th><th class="sortable" onclick="toggleSort('users', 'gid')">GID / Contato <span class="sort-icon" id="sort-users-gid">↕</span></th><th class="sortable" onclick="toggleSort('users', 'cotas')">Cotas <span class="sort-icon" id="sort-users-cotas">↕</span></th><th>Senha Atual (Firebase)</th><th>Biometria (Facial / Digital)</th><th class="sortable" onclick="toggleSort('users', 'status')">Status <span class="sort-icon" id="sort-users-status">↕</span></th><th>Ações</th></tr></thead><tbody id="adminUsersTableBody"></tbody></table></div></div>
             </section>
 
-            <!-- SEÇÃO C: VISÃO GERAL DO GRUPO (CARDS CLICÁVEIS + TESTE DO PAINEL EXCLUÍDO) -->
+            <!-- SEÇÃO C: VISÃO GERAL DO GRUPO -->
             <section id="sectionGroupOverview" style="display:none;">
                 <div class="header-row">
                     <div class="header-actions"><h1>Visão Geral do Grupo</h1><div class="last-update-text" id="groupOverviewTime">Sincronizando aba geral (gid=1484817366)...</div></div>
@@ -524,23 +531,17 @@
                 </div>
             </section>
 
-            <!-- SEÇÃO E: LANÇAR EMPRÉSTIMOS (TETO EDITÁVEL + FILA + RANKING + GRÁFICOS) -->
+            <!-- SEÇÃO E: LANÇAR EMPRÉSTIMOS -->
             <section id="sectionLoans" style="display:none;">
                 <div class="header-row">
                     <div class="header-actions"><h1>Lançar Empréstimos &amp; Métricas</h1><div class="last-update-text" id="loansUpdateTime">Sincronizado com a aba de empréstimos da planilha</div></div>
                     <div class="actions-group"><button type="button" class="btn-sm-outline" onclick="exportTableToExcel('loansTableExport', 'emprestimos-caixinha-2027')">📊 Excel</button><button type="button" class="btn-sm-outline" onclick="exportSectionToPDF('Empréstimos - Meu Caixinha 2027', 'loansTableExport')">📄 PDF</button><button type="button" class="btn-sm-primary" onclick="loadLoansFromSheet()">🔄 Atualizar</button></div>
                 </div>
 
-                <!-- CONTROLE DO TETO DE EMPRÉSTIMO DO MÊS (EDITÁVEL PELO ADMIN) -->
                 <div class="admin-create-card" style="display:flex; flex-wrap:wrap; align-items:end; gap:10px; border:1.5px solid #2563eb; background:#eff6ff;">
-                    <div class="form-group" style="margin:0; min-width:220px; flex:1;">
-                        <label for="adminLoanCapInput" style="color:#1e40af;">🎯 Teto de Empréstimo do Mês (R$/membro)</label>
-                        <input type="number" step="10" id="adminLoanCapInput" class="form-input" placeholder="Ex: 100, 150, 200...">
-                    </div>
+                    <div class="form-group" style="margin:0; min-width:220px; flex:1;"><label for="adminLoanCapInput" style="color:#1e40af;">🎯 Teto de Empréstimo do Mês (R$/membro)</label><input type="number" step="10" id="adminLoanCapInput" class="form-input" placeholder="Ex: 100, 150, 200..."></div>
                     <button type="button" class="btn-sm-primary" style="height:42px; padding:0 18px;" onclick="saveAdminLoanCap()">💾 Salvar Teto</button>
-                    <div style="font-size:12px; color:#1e3a8a; flex:2; min-width:220px;" id="adminLoanCapHint">
-                        Ajuste o teto mensal com base na análise do Contador Sênior. Ele reflete na hora no painel de todos os membros.
-                    </div>
+                    <div style="font-size:12px; color:#1e3a8a; flex:2; min-width:220px;" id="adminLoanCapHint">Ajuste o teto mensal com base na análise do Contador Sênior. Visitantes têm limite fixo de R$ 100,00.</div>
                 </div>
 
                 <div class="kpi-grid-section">
@@ -566,7 +567,7 @@
 
                 <div class="admin-create-card" style="border:1.5px solid #2563eb;">
                     <h3>📋 Gerenciar Fila de Empréstimos (Ordem Oficial)</h3>
-                    <p class="sub">Altere a ordem das prioridades com ▲/▼ ou adicione pessoas em Prioridades, Membros ou Não Membros. Tudo sincroniza na hora com a tela de todos.</p>
+                    <p class="sub">Altere a ordem das prioridades com ▲/▼ ou adicione pessoas em Prioridades, Membros ou Não Membros.</p>
                     <form onsubmit="handleAdminAddQueuePerson(event)" style="display:flex; flex-wrap:wrap; gap:8px; align-items:end; margin-bottom:8px;">
                         <div class="form-group" style="margin:0; flex:1; min-width:180px;"><label for="qAddName">Nome da Pessoa</label><input type="text" id="qAddName" class="form-input" placeholder="Ex: Maria, João..." required></div>
                         <div class="form-group" style="margin:0; min-width:160px;"><label for="qAddList">Adicionar em:</label><select id="qAddList" class="form-select"><option value="prioridades">⭐ Prioridades</option><option value="membros">👥 Membros</option><option value="naoMembros">🌐 Não Membros</option></select></div>
@@ -579,17 +580,16 @@
 
                 <div id="adminLoanRequestsCard" class="admin-create-card" style="border:2px solid #f59e0b; background:#fffbeb; display:none;">
                     <h3 style="color:#92400e;">🔔 Solicitações de Empréstimo Pendentes</h3>
-                    <p class="sub">Confirme apenas depois de fazer o Pix para o membro. Ao clicar em OK, o empréstimo é lançado automaticamente na planilha.</p>
+                    <p class="sub">Confirme apenas depois de fazer o Pix. Visitantes exibem CPF, telefone e endereço.</p>
                     <div id="adminLoanRequestsBody"></div>
                 </div>
 
                 <div id="loanNewPanel" style="display:none;">
                     <div class="admin-create-card">
                         <h3>🤝 Registrar Empréstimo</h3>
-                        <p class="sub">No empréstimo, cada participante (incluindo Heloisa) é contabilizado em um único campo.</p>
                         <form class="create-form-grid" onsubmit="handleSubmitLoan(event)">
                             <div class="form-group"><label for="loanMonth">MESES</label><select id="loanMonth" class="form-select"><option value="Dezembro/2026">Dezembro/2026</option><option value="Janeiro/2027" selected>Janeiro/2027</option><option value="Fevereiro/2027">Fevereiro/2027</option><option value="Março/2027">Março/2027</option><option value="Abril/2027">Abril/2027</option><option value="Maio/2027">Maio/2027</option><option value="Junho/2027">Junho/2027</option><option value="Julho/2027">Julho/2027</option><option value="Agosto/2027">Agosto/2027</option><option value="Setembro/2027">Setembro/2027</option><option value="Outubro/2027">Outubro/2027</option><option value="Novembro/2027">Novembro/2027</option></select></div>
-                            <div class="form-group"><label for="loanParticipant">MEMBRO</label><select id="loanParticipant" class="form-select"></select></div>
+                            <div class="form-group"><label for="loanParticipant">MEMBRO / VISITANTE</label><select id="loanParticipant" class="form-select"></select></div>
                             <div class="form-group"><label for="loanIndicado">NOME DO INDICADO</label><input type="text" id="loanIndicado" class="form-input" placeholder="********"></div>
                             <div class="form-group"><label for="loanAmount">EMPRESTIMO SEM MULTA</label><input type="number" step="0.01" id="loanAmount" class="form-input" placeholder="Ex: 500" oninput="previewLoanCalc()" required></div>
                             <div class="form-group"><label for="loanVencimento">Data Vencimento</label><input type="date" id="loanVencimento" class="form-input" required></div>
@@ -618,12 +618,31 @@
         </main>
     </div>
 
+    <!-- MODAL: CADASTRO DE VISITANTE (NÃO MEMBRO) -->
+    <div id="modalVisitorRegister" class="modal-backdrop">
+        <div class="modal-card">
+            <h2>👤 Cadastro de Visitante</h2>
+            <p>Não é membro do caixinha? Cadastre-se para solicitar empréstimos (limite máximo de <strong>R$ 100,00</strong>) e acompanhar a fila.</p>
+            <form onsubmit="handleVisitorRegister(event)">
+                <div class="form-group"><label for="visName">Nome Completo</label><input type="text" id="visName" class="form-input" placeholder="Ex: Carlos Silva" required></div>
+                <div class="form-group"><label for="visCpf">CPF</label><input type="text" id="visCpf" class="form-input" placeholder="000.000.000-00" required></div>
+                <div class="form-group"><label for="visPhone">Telefone / WhatsApp</label><input type="text" id="visPhone" class="form-input" placeholder="(21) 99999-9999" required></div>
+                <div class="form-group"><label for="visAddress">Endereço Completo</label><input type="text" id="visAddress" class="form-input" placeholder="Rua, número, bairro, cidade" required></div>
+                <div class="form-group"><label for="visPass">Crie sua Senha</label><input type="text" id="visPass" class="form-input" placeholder="Digite uma senha pessoal" required></div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('modalVisitorRegister')">Cancelar</button>
+                    <button type="submit" class="btn-primary" style="width:auto; margin:0;">Criar Conta e Entrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- MODAL: CÂMERA DE RECONHECIMENTO FACIAL AUTOMÁTICO -->
     <div id="modalFaceCamera" class="modal-backdrop">
         <div class="modal-card" style="text-align:center;">
             <h2 id="faceModalTitle">😀 Reconhecimento Facial</h2>
-            <p id="faceModalSub">Olhe para a câmera — tudo é automático!</p>
-            <div style="position:relative; width:100%; max-width:280px; height:280px; margin:0 auto 14px; border-radius:50%; overflow:hidden; border:4px solid #2563eb; background:#0f172a;">
+            <p id="faceModalSub">Olhe para a câmera — a leitura é automática!</p>
+            <div id="faceRing" style="position:relative; width:100%; max-width:280px; height:280px; margin:0 auto 14px; border-radius:50%; overflow:hidden; border:5px solid #2563eb; background:#0f172a; transition:border-color 0.2s;">
                 <video id="faceVideo" autoplay muted playsinline style="width:100%; height:100%; object-fit:cover; transform:scaleX(-1);"></video>
             </div>
             <div id="faceModalStatus" style="font-size:13px; font-weight:700; color:#2563eb; margin-bottom:14px;">Carregando câmera...</div>
@@ -652,7 +671,6 @@
     <div id="modalEditPayment" class="modal-backdrop">
         <div class="modal-card">
             <h2>Editar Pagamento</h2>
-            <p>Altere as informações abaixo. Se o valor for 0, o status muda para Pendente.</p>
             <div class="form-group"><label for="editPayMonth">MES</label><select id="editPayMonth" class="form-select"><option value="Dezembro/2026">Dezembro/2026</option><option value="Janeiro/2027">Janeiro/2027</option><option value="Fevereiro/2027">Fevereiro/2027</option><option value="Março/2027">Março/2027</option><option value="Abril/2027">Abril/2027</option><option value="Maio/2027">Maio/2027</option><option value="Junho/2027">Junho/2027</option><option value="Julho/2027">Julho/2027</option><option value="Agosto/2027">Agosto/2027</option><option value="Setembro/2027">Setembro/2027</option><option value="Outubro/2027">Outubro/2027</option><option value="Novembro/2027">Novembro/2027</option></select></div>
             <div class="form-group"><label for="editPayMember">Nomes / Cota</label><input type="text" id="editPayMember" class="form-input"></div>
             <div class="form-group"><label for="editPayType">Tipo</label><select id="editPayType" class="form-select" onchange="suggestPayFine('editPayType','editPayAmount','editPayMulta')"><option value="em_dia">PAGAMENTO (Em dia)</option><option value="atraso">PAGAMENTO EM ATRASO</option></select></div>
@@ -733,6 +751,12 @@
                     snapshot.forEach(docSnap => { const d = docSnap.data(); if (d && d.userId) window.passwordsMapRef[d.userId] = { password: d.password || '', isCustom: !!d.isCustom, mustChangePassword: !!d.mustChangePassword }; });
                     if (typeof window.onFirebasePasswordsUpdated === 'function') window.onFirebasePasswordsUpdated();
                 });
+                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'visitantes'), (snapshot) => {
+                    const list = [];
+                    snapshot.forEach(docSnap => { const d = docSnap.data(); if (d && d.id) list.push(d); });
+                    window.visitorsListRef = list;
+                    if (typeof window.onFirebaseVisitorsUpdated === 'function') window.onFirebaseVisitorsUpdated();
+                });
                 onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'status_geral', 'controle'), (docSnap) => {
                     if (docSnap.exists()) {
                         const d = docSnap.data() || {};
@@ -752,7 +776,6 @@
                         if (typeof window.onFirebaseQueueUpdated === 'function') window.onFirebaseQueueUpdated();
                     }
                 });
-                // Biometrias salvas no Firebase Firestore (tempo real + migração automática)
                 onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'biometrias'), (snapshot) => {
                     if (!window.biometricsMapRef) window.biometricsMapRef = {};
                     snapshot.forEach(docSnap => {
@@ -760,8 +783,8 @@
                         if (d && d.userId) {
                             window.biometricsMapRef[d.userId] = {
                                 ...(window.biometricsMapRef[d.userId] || {}),
-                                face: Array.isArray(d.face) ? d.face : (window.biometricsMapRef[d.userId]?.face || null),
-                                finger: !!d.finger || !!(window.biometricsMapRef[d.userId]?.finger)
+                                face: Array.isArray(d.face) ? d.face : null,
+                                finger: !!d.finger
                             };
                         }
                     });
@@ -772,6 +795,10 @@
         window.savePasswordToFirebase = async function (payload) {
             if (!firebaseReady || !db || !auth.currentUser) return false;
             try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'senhas', String(payload.userId)), { userId: String(payload.userId), nome: String(payload.nome || ''), password: String(payload.password || ''), isCustom: !!payload.isCustom, mustChangePassword: !!payload.mustChangePassword, updatedAt: new Date().toISOString() }, { merge: true }); return true; } catch (e) { return false; }
+        };
+        window.saveVisitorToFirebase = async function (visitorObj) {
+            if (!firebaseReady || !db || !auth.currentUser) return false;
+            try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'visitantes', String(visitorObj.id)), { ...visitorObj, updatedAt: new Date().toISOString() }, { merge: true }); return true; } catch (e) { return false; }
         };
         window.saveStatusToFirebase = async function (paid1100, paidTransfer, paidLoans, receiptMonths, customLoanCap) {
             if (!firebaseReady || !db || !auth.currentUser) return false;
@@ -796,10 +823,7 @@
                     updatedAt: new Date().toISOString()
                 }, { merge: true });
                 return true;
-            } catch (e) {
-                console.error('Erro ao salvar biometria no Firebase:', e);
-                return false;
-            }
+            } catch (e) { return false; }
         };
         initFirebase();
     </script>
@@ -810,6 +834,7 @@
         const GID_PAYMENTS = '1193249988';
         const GID_LOANS = '2046538494';
         const LS_USERS = 'caixinha_2027_users_v2';
+        const LS_VISITORS = 'caixinha_2027_visitors_v1';
         const LS_PASSWORDS = 'caixinha_2027_passwords_v2';
         const LS_SCRIPT_URL = 'caixinha_2027_script_url_v2';
         const LS_PAID_1100 = 'caixinha_2027_paid_1100_v1';
@@ -881,7 +906,8 @@
             { id: 'joabe', nome: 'Joabe', preposicao: 'do', gid: '1223202634', isAdmin: true, cotas: 1, mesRecebimento: 'Dezembro/2027' }
         ];
 
-        let usersList = []; let passwordsMap = {}; let biometricsMap = {};
+        let usersList = []; let visitorsList = []; let passwordsMap = {}; let biometricsMap = {};
+        try { visitorsList = JSON.parse(localStorage.getItem(LS_VISITORS) || '[]') || []; } catch (e) { visitorsList = []; }
         try { biometricsMap = JSON.parse(localStorage.getItem(LS_BIOMETRICS) || '{}') || {}; } catch (e) { biometricsMap = {}; }
         let paymentsHistory = []; let loansHistory = []; let editingPaymentId = null; let editingLoanId = null;
         let currentUser = null; let isAdminSession = false; let modalTargetUserId = null; let modalIsForcedSelf = false; let editTargetUserId = null;
@@ -898,9 +924,15 @@
         let loanRequests = [];
         window.loanQueueRef = loanQueue; window.loanRequestsRef = loanRequests;
         window.passwordsMapRef = passwordsMap; window.paid1100MapRef = paid1100Map; window.paidTransferMapRef = paidTransferMap; window.paidLoansMapRef = paidLoansMap; window.receiptMonthsMapRef = receiptMonthsMap;
-        window.biometricsMapRef = biometricsMap;
+        window.biometricsMapRef = biometricsMap; window.visitorsListRef = visitorsList;
 
         window.onFirebasePasswordsUpdated = function () { passwordsMap = window.passwordsMapRef || passwordsMap; savePasswords(); if (isAdminSession) renderAdminUsersTable(); };
+        window.onFirebaseVisitorsUpdated = function () {
+            visitorsList = window.visitorsListRef || visitorsList;
+            localStorage.setItem(LS_VISITORS, JSON.stringify(visitorsList));
+            populateLoginDropdown(); populateMemberSelects();
+            if (isAdminSession) renderAdminUsersTable();
+        };
         window.onFirebaseStatusUpdated = function () {
             paid1100Map = window.paid1100MapRef || paid1100Map; paidTransferMap = window.paidTransferMapRef || paidTransferMap; paidLoansMap = window.paidLoansMapRef || paidLoansMap; receiptMonthsMap = window.receiptMonthsMapRef || receiptMonthsMap;
             if (window.customLoanCapRef > 0) { adminCustomLoanCap = window.customLoanCapRef; localStorage.setItem('caixinha_2027_custom_cap', String(adminCustomLoanCap)); const inp = document.getElementById('adminLoanCapInput'); if (inp) inp.value = adminCustomLoanCap; }
@@ -919,16 +951,53 @@
         window.onFirebaseBiometricsUpdated = function () {
             biometricsMap = window.biometricsMapRef || biometricsMap;
             localStorage.setItem(LS_BIOMETRICS, JSON.stringify(biometricsMap));
-            Object.keys(biometricsMap).forEach(uid => {
-                if (Array.isArray(biometricsMap[uid]?.face) && typeof window.saveBiometricToFirebase === 'function') {
-                    window.saveBiometricToFirebase(uid, biometricsMap[uid]);
-                }
-            });
             if (isAdminSession) renderAdminUsersTable();
             onLoginUserSelected(document.getElementById('loginUser')?.value || '');
         };
 
-        // BIOMETRIA FACIAL REAL AUTOMÁTICA (CÂMERA + face-api.js + FIREBASE)
+        function getAllAccounts() {
+            const members = getSortedUsers().map(u => ({ ...u, isVisitor: false }));
+            const visitors = (visitorsList || []).map(v => ({ ...v, isVisitor: true, isAdmin: false, cotas: 0 }));
+            return [...members, ...visitors];
+        }
+
+        // CADASTRO DE VISITANTE (NÃO MEMBRO)
+        function openVisitorRegisterModal() {
+            document.getElementById('modalVisitorRegister').style.display = 'flex';
+        }
+        async function handleVisitorRegister(e) {
+            e.preventDefault();
+            const nome = document.getElementById('visName').value.trim();
+            const cpf = document.getElementById('visCpf').value.trim();
+            const telefone = document.getElementById('visPhone').value.trim();
+            const endereco = document.getElementById('visAddress').value.trim();
+            const pass = document.getElementById('visPass').value.trim();
+            if (!nome || !cpf || !telefone || !endereco || !pass) return;
+
+            const id = 'vis_' + normalizeText(nome).replace(/\s+/g, '_') + '_' + Date.now().toString().slice(-4);
+            const visitor = { id, nome, cpf, telefone, endereco, isVisitor: true, isAdmin: false, cotas: 0, gid: '', createdAt: new Date().toLocaleDateString('pt-BR') };
+
+            visitorsList.push(visitor);
+            localStorage.setItem(LS_VISITORS, JSON.stringify(visitorsList));
+            passwordsMap[id] = { password: pass, isCustom: true, mustChangePassword: false };
+            savePasswords();
+
+            if (typeof window.saveVisitorToFirebase === 'function') await window.saveVisitorToFirebase(visitor);
+            if (typeof window.savePasswordToFirebase === 'function') await window.savePasswordToFirebase({ userId: id, nome, password: pass, isCustom: true, mustChangePassword: false });
+
+            // Adiciona automaticamente na fila de Não Membros se ainda não estiver lá
+            if (!loanQueue.naoMembros.some(n => compactKey(n) === compactKey(nome))) {
+                loanQueue.naoMembros.push(nome);
+                if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests);
+            }
+
+            populateLoginDropdown(); populateMemberSelects();
+            closeModal('modalVisitorRegister');
+            showToast(`✅ Cadastro de Visitante concluído! Bem-vindo(a), ${nome}.`);
+            finalizeLoginAfterAuth(visitor, passwordsMap[id]);
+        }
+
+        // BIOMETRIA FACIAL AUTOMÁTICA COM GUIA ("APROXIMA" / "AFASTA" / "LENDO")
         let faceModelsLoaded = false; let faceStream = null; let faceModalContext = { mode: 'login', userId: null };
         let faceAutoLoopTimer = null; let faceProcessingFrame = false;
 
@@ -949,11 +1018,12 @@
         }
         async function openFaceCameraModal(mode, userId) {
             faceModalContext = { mode, userId };
-            const user = usersList.find(u => u.id === userId);
+            const user = getAllAccounts().find(u => u.id === userId);
             document.getElementById('faceModalTitle').innerText = mode === 'register' ? `😀 Cadastrar Rosto — ${user?.nome || ''}` : `😀 Reconhecimento Facial — ${user?.nome || ''}`;
             document.getElementById('faceModalSub').innerText = mode === 'register' ? 'Olhe para a câmera — a captura será automática!' : 'Olhe para a câmera — o login será automático!';
             document.getElementById('faceModalStatus').innerText = 'Abrindo câmera e detector facial...';
             document.getElementById('faceModalStatus').style.color = '#2563eb';
+            document.getElementById('faceRing').style.borderColor = '#2563eb';
             document.getElementById('btnCaptureFace').style.display = 'none';
             document.getElementById('modalFaceCamera').style.display = 'flex';
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -967,7 +1037,6 @@
                 const video = document.getElementById('faceVideo');
                 video.srcObject = faceStream;
                 document.getElementById('faceModalStatus').innerText = '👀 Procurando seu rosto...';
-                document.getElementById('faceModalStatus').style.color = '#2563eb';
                 clearInterval(faceAutoLoopTimer);
                 faceAutoLoopTimer = setInterval(executeFaceCaptureAuto, 600);
             } catch (e) {
@@ -987,36 +1056,50 @@
             if (!video || video.readyState < 2) return;
             faceProcessingFrame = true;
             const statusEl = document.getElementById('faceModalStatus');
+            const ringEl = document.getElementById('faceRing');
             try {
                 const detection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
                 if (!detection) {
-                    statusEl.innerText = '👀 Centralize seu rosto na câmera...';
-                    statusEl.style.color = '#d97706';
+                    statusEl.innerText = '👀 Rosto não encontrado. Centralize seu rosto em local iluminado.';
+                    statusEl.style.color = '#d97706'; ringEl.style.borderColor = '#f59e0b';
                     faceProcessingFrame = false; return;
                 }
-                const { mode, userId } = faceModalContext; const bio = getUserBio(userId); const user = usersList.find(u => u.id === userId);
+                const faceRatio = detection.detection.box.width / (video.videoWidth || 320);
+                if (faceRatio < 0.28) {
+                    statusEl.innerText = '📏 Aproxime um pouco mais o rosto da câmera.';
+                    statusEl.style.color = '#d97706'; ringEl.style.borderColor = '#f59e0b';
+                    faceProcessingFrame = false; return;
+                }
+                if (faceRatio > 0.72) {
+                    statusEl.innerText = '📏 Afaste um pouco o rosto da câmera.';
+                    statusEl.style.color = '#d97706'; ringEl.style.borderColor = '#f59e0b';
+                    faceProcessingFrame = false; return;
+                }
+                const { mode, userId } = faceModalContext; const bio = getUserBio(userId); const user = getAllAccounts().find(u => u.id === userId);
                 if (mode === 'register') {
+                    statusEl.innerText = '✅ Rosto enquadrado! Salvando no Firebase...'; statusEl.style.color = '#16a34a'; ringEl.style.borderColor = '#16a34a';
                     bio.face = Array.from(detection.descriptor); saveBiometrics();
                     if (typeof window.saveBiometricToFirebase === 'function') await window.saveBiometricToFirebase(userId, bio);
                     closeFaceCameraModal();
                     if (document.getElementById('modalSecurity')?.style.display === 'flex') openMemberSecurityModal();
                     if (isAdminSession) renderAdminUsersTable(); onLoginUserSelected(document.getElementById('loginUser')?.value || '');
-                    showToast(`✅ Rosto de ${user?.nome || ''} salvo automaticamente no Firebase!`);
+                    showToast(`✅ Biometria facial de ${user?.nome || ''} cadastrada e habilitada!`);
                 } else {
-                    if (!Array.isArray(bio.face)) {
-                        statusEl.innerText = '⚠️ Nenhum rosto cadastrado.'; statusEl.style.color = '#dc2626';
+                    if (!Array.isArray(bio.face) || bio.face.length === 0) {
+                        statusEl.innerText = '⚠️ Nenhum rosto cadastrado para este usuário.'; statusEl.style.color = '#dc2626'; ringEl.style.borderColor = '#dc2626';
                         faceProcessingFrame = false; return;
                     }
+                    statusEl.innerText = '🔍 Lendo e comparando seu rosto... mantenha parado.'; statusEl.style.color = '#2563eb'; ringEl.style.borderColor = '#2563eb';
                     const dist = faceapi.euclideanDistance(detection.descriptor, new Float32Array(bio.face));
                     if (dist < 0.55) {
-                        statusEl.innerText = '✅ Rosto reconhecido! Entrando...'; statusEl.style.color = '#16a34a';
+                        statusEl.innerText = `✅ Bem-vindo(a), ${user?.nome || ''}! Entrando...`; statusEl.style.color = '#16a34a'; ringEl.style.borderColor = '#16a34a';
                         closeFaceCameraModal();
                         finalizeLoginAfterAuth(user, passwordsMap[user.id] || { password: getDefaultPassword(user.nome), isCustom: false, mustChangePassword: false });
                     } else {
-                        statusEl.innerText = '🔄 Ajustando leitura... mantenha o rosto parado.'; statusEl.style.color = '#d97706';
+                        statusEl.innerText = '🔄 Ajustando leitura... evite sombras e olhe de frente.'; statusEl.style.color = '#d97706'; ringEl.style.borderColor = '#f59e0b';
                     }
                 }
-            } catch (e) { statusEl.innerText = '🔄 Lendo imagem...'; }
+            } catch (e) { statusEl.innerText = '🔄 Processando imagem...'; }
             faceProcessingFrame = false;
         }
 
@@ -1024,7 +1107,7 @@
             const sec = document.getElementById('bioMethodsSection'); if (!sec) return;
             if (!userId) { sec.style.display = 'none'; return; }
             sec.style.display = 'block'; const bio = getUserBio(userId);
-            const hasFace = Array.isArray(bio.face); const hasFinger = !!bio.finger;
+            const hasFace = Array.isArray(bio.face) && bio.face.length > 0; const hasFinger = !!bio.finger;
             document.getElementById('bioCardFace').classList.toggle('active', hasFace); document.getElementById('bioStatusFace').innerText = hasFace ? '✅ Cadastrada' : 'Não cadastrada';
             document.getElementById('btnBioFace').innerText = hasFace ? 'Entrar' : 'Cadastrar'; document.getElementById('btnBioFace').className = `bio-card-btn ${hasFace ? 'login' : 'register'}`;
             document.getElementById('bioCardFinger').classList.toggle('active', hasFinger); document.getElementById('bioStatusFinger').innerText = hasFinger ? '✅ Vinculada' : 'Não vinculada';
@@ -1033,10 +1116,10 @@
         async function handleBioCardAction(method) {
             const userId = document.getElementById('loginUser').value; const errEl = document.getElementById('loginError'); errEl.style.display = 'none';
             if (!userId) { errEl.innerText = 'Selecione seu nome primeiro.'; errEl.style.display = 'block'; return; }
-            const bio = getUserBio(userId); const user = usersList.find(u => u.id === userId);
+            const bio = getUserBio(userId); const user = getAllAccounts().find(u => u.id === userId);
             const record = passwordsMap[userId] || { password: getDefaultPassword(user?.nome), isCustom: false, mustChangePassword: false };
             if (method === 'face') {
-                if (Array.isArray(bio.face)) { await openFaceCameraModal('login', userId); return; }
+                if (Array.isArray(bio.face) && bio.face.length > 0) { await openFaceCameraModal('login', userId); return; }
                 let pass = document.getElementById('loginPass').value;
                 if (!pass) pass = window.prompt(`Para cadastrar seu rosto, confirme sua senha de ${user?.nome}:`) || '';
                 if (!pass) return;
@@ -1054,23 +1137,28 @@
         }
         function linkBiometricForUser(userId, method) {
             if (method === 'face') { openFaceCameraModal('register', userId); return; }
-            const u = usersList.find(x => x.id === userId); if (!u) return;
+            const u = getAllAccounts().find(x => x.id === userId); if (!u) return;
             getUserBio(userId).finger = true; saveBiometrics();
             if (typeof window.saveBiometricToFirebase === 'function') window.saveBiometricToFirebase(userId, biometricsMap[userId]);
             if (document.getElementById('modalSecurity')?.style.display === 'flex') openMemberSecurityModal();
             if (isAdminSession) renderAdminUsersTable(); onLoginUserSelected(document.getElementById('loginUser')?.value || '');
             showToast(`✅ Digital vinculada para ${u.nome}!`);
         }
-        function removeBiometric(userId, method) {
-            if (!biometricsMap[userId]) return; if (method) delete biometricsMap[userId][method]; else delete biometricsMap[userId]; saveBiometrics();
-            if (typeof window.saveBiometricToFirebase === 'function') window.saveBiometricToFirebase(userId, biometricsMap[userId] || {});
+        async function removeBiometric(userId, method) {
+            const target = getAllAccounts().find(u => u.id === userId);
+            const label = method === 'face' ? 'Biometria Facial' : (method === 'finger' ? 'Biometria Digital' : 'todas as biometrias');
+            if (!confirm(`Deseja realmente excluir ${label} de ${target?.nome || 'este usuário'}?`)) return;
+            if (!biometricsMap[userId]) biometricsMap[userId] = {};
+            if (method) delete biometricsMap[userId][method]; else delete biometricsMap[userId];
+            saveBiometrics();
+            if (typeof window.saveBiometricToFirebase === 'function') await window.saveBiometricToFirebase(userId, biometricsMap[userId] || {});
             if (document.getElementById('modalSecurity')?.style.display === 'flex') openMemberSecurityModal();
             if (isAdminSession) renderAdminUsersTable(); onLoginUserSelected(document.getElementById('loginUser')?.value || '');
-            showToast('Biometria removida.');
+            showToast(`🗑️ ${label} removida com sucesso!`);
         }
         function openMemberSecurityModal() {
             if (!currentUser) return; const bio = getUserBio(currentUser.id);
-            const hasFace = Array.isArray(bio.face); const hasFinger = !!bio.finger;
+            const hasFace = Array.isArray(bio.face) && bio.face.length > 0; const hasFinger = !!bio.finger;
             document.getElementById('secCardFace').classList.toggle('active', hasFace); document.getElementById('secStatusFace').innerText = hasFace ? '✅ Cadastrada' : 'Não cadastrada';
             document.getElementById('secBtnFace').innerText = hasFace ? 'Recadastrar' : 'Cadastrar'; document.getElementById('secDelFace').style.display = hasFace ? 'block' : 'none';
             document.getElementById('secCardFinger').classList.toggle('active', hasFinger); document.getElementById('secStatusFinger').innerText = hasFinger ? '✅ Vinculada' : 'Não vinculada';
@@ -1086,7 +1174,7 @@
         }
         function finalizeLoginAfterAuth(user, record) {
             currentUser = user; isAdminSession = !!user.isAdmin;
-            if (!record.isCustom || !!record.mustChangePassword) {
+            if (!user.isVisitor && (!record.isCustom || !!record.mustChangePassword)) {
                 modalTargetUserId = user.id; modalIsForcedSelf = true;
                 document.getElementById('modalPassTitle').innerText = 'Troca de Senha Obrigatória';
                 document.getElementById('modalPassSub').innerText = 'Defina uma nova senha pessoal para continuar.';
@@ -1096,7 +1184,7 @@
             openApp();
         }
 
-        // GERENCIADOR DA FILA DE EMPRÉSTIMOS (ADMIN)
+        // GERENCIADOR DA FILA DE EMPRÉSTIMOS
         function renderAdminQueueManager() {
             const grid = document.getElementById('adminQueueManagerGrid'); if (!grid) return;
             const buildCol = (listKey, title, cssClass) => {
@@ -1116,13 +1204,46 @@
             el.innerHTML = `<div style="background:#fef3c7; border:1px solid #fcd34d; border-radius:10px; padding:10px;"><strong style="font-size:12px; color:#92400e;">⭐ Prioridades (Até 20/01)</strong>${rList(loanQueue.prioridades, 'Ninguém na fila.')}</div><div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px;"><strong style="font-size:12px; color:#1e40af;">👥 Membros</strong>${rList(loanQueue.membros, 'Nenhum membro aguardando.')}</div><div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px;"><strong style="font-size:12px; color:#475569;">🌐 Não Membros</strong>${rList(loanQueue.naoMembros, 'Nenhum não membro aguardando.')}</div>`;
         }
         function updateReqLoanDuePreview() { const el = document.getElementById('reqLoanDuePreview'); if (!el) return; const d30 = new Date(); d30.setDate(d30.getDate() + 30); const d20 = new Date(); d20.setDate(d20.getDate() + 20); el.innerHTML = `📅 Devolução em <strong>30 dias: ${formatDatePtBr(d30)}</strong> • Devolva em até <strong>20 dias (${formatDatePtBr(d20)})</strong> e garanta seu nome na <strong>Fila de Prioridade</strong>!`; }
-        async function handleMemberLoanRequest(e) { e.preventDefault(); if (!currentUser) return; const valor = parseFloat(document.getElementById('reqLoanAmount').value) || 0; const pix = document.getElementById('reqLoanPix').value.trim(); if (valor <= 0 || !pix) return; const d30 = new Date(); d30.setDate(d30.getDate() + 30); loanRequests.unshift({ id: 'req-' + Date.now(), userId: currentUser.id, nome: currentUser.nome, valor, pix, vencimento: d30.toISOString().slice(0, 10), status: 'pending', createdAt: new Date().toLocaleDateString('pt-BR') }); if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests); document.getElementById('reqLoanAmount').value = ''; document.getElementById('reqLoanPix').value = ''; renderMyPendingLoanRequests(currentUser); if (isAdminSession) renderAdminLoanRequests(); showToast('✅ Solicitação enviada!'); }
+        async function handleMemberLoanRequest(e) {
+            e.preventDefault(); if (!currentUser) return;
+            const valor = parseFloat(document.getElementById('reqLoanAmount').value) || 0;
+            const pix = document.getElementById('reqLoanPix').value.trim();
+            if (valor <= 0 || !pix) return;
+            if (currentUser.isVisitor && valor > 100) {
+                showToast('⚠️ Visitantes têm limite máximo de R$ 100,00 por empréstimo.');
+                return;
+            }
+            const d30 = new Date(); d30.setDate(d30.getDate() + 30);
+            loanRequests.unshift({
+                id: 'req-' + Date.now(), userId: currentUser.id, nome: currentUser.nome,
+                isVisitor: !!currentUser.isVisitor, cpf: currentUser.cpf || '', telefone: currentUser.telefone || '', endereco: currentUser.endereco || '',
+                valor, pix, vencimento: d30.toISOString().slice(0, 10), status: 'pending', createdAt: new Date().toLocaleDateString('pt-BR')
+            });
+            if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests);
+            document.getElementById('reqLoanAmount').value = ''; document.getElementById('reqLoanPix').value = '';
+            renderMyPendingLoanRequests(currentUser); if (isAdminSession) renderAdminLoanRequests();
+            showToast('✅ Solicitação enviada!');
+        }
         function renderMyPendingLoanRequests(user) { const el = document.getElementById('myPendingLoanRequests'); if (!el || !user) return; const mine = loanRequests.filter(r => r.userId === user.id && r.status === 'pending'); if (!mine.length) { el.innerHTML = ''; return; } const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); el.innerHTML = mine.map(r => `<div style="background:#fef3c7; border:1px solid #fcd34d; color:#92400e; padding:8px 12px; border-radius:8px; font-size:12px; margin-top:6px;">⏳ <strong>Solicitação pendente:</strong> ${fmt(r.valor)} • Pix: <code>${r.pix}</code> (aguardando confirmação).</div>`).join(''); }
-        function renderAdminLoanRequests() { const card = document.getElementById('adminLoanRequestsCard'); const body = document.getElementById('adminLoanRequestsBody'); if (!card || !body) return; const pend = loanRequests.filter(r => r.status === 'pending'); if (!pend.length) { card.style.display = 'none'; return; } card.style.display = 'block'; const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); body.innerHTML = pend.map(r => `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#fff; border:1px solid #fcd34d; border-radius:10px; padding:10px 12px; margin-top:8px;"><div style="font-size:13px;"><strong>${r.nome}</strong> pediu <strong>${fmt(r.valor)}</strong> • Pix: <code>${r.pix}</code> (${r.createdAt})</div><div class="actions-group"><button type="button" class="btn-sm-primary" onclick="approveLoanRequest('${r.id}')">✅ OK (Fiz o Pix)</button><button type="button" class="btn-sm-danger" onclick="rejectLoanRequest('${r.id}')">Recusar</button></div></div>`).join(''); }
-        async function approveLoanRequest(reqId) { const req = loanRequests.find(r => r.id === reqId); if (!req) return; const mes = document.getElementById('loanMonth')?.value || 'Janeiro/2027'; const vencimento = req.vencimento || document.getElementById('loanVencimento')?.value || '2027-01-21'; await sendToAppsScript({ tipo: 'emprestimo', gid: GID_LOANS, mes, participante: req.nome, indicado: '********', valor: req.valor, multa: 0, vencimento }); loansHistory.unshift({ id: 'local-' + Date.now(), mes, participante: req.nome, indicado: '********', valor: req.valor, multa: 0, vencimento, ok: true }); req.status = 'approved'; if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests); renderAdminLoanRequests(); renderLoansHistory(); renderGroupOverviewTable(); showToast(`✅ Pix confirmado! Empréstimo lançado.`); }
+        function renderAdminLoanRequests() {
+            const card = document.getElementById('adminLoanRequestsCard'); const body = document.getElementById('adminLoanRequestsBody'); if (!card || !body) return;
+            const pend = loanRequests.filter(r => r.status === 'pending'); if (!pend.length) { card.style.display = 'none'; return; }
+            card.style.display = 'block'; const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            body.innerHTML = pend.map(r => `
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#fff; border:1px solid #fcd34d; border-radius:10px; padding:10px 12px; margin-top:8px;">
+                    <div style="font-size:13px;">
+                        <strong>${r.nome}</strong> ${r.isVisitor ? '<span class="status-badge pending">Visitante</span>' : ''} pediu <strong>${fmt(r.valor)}</strong> • Pix: <code>${r.pix}</code> (${r.createdAt})
+                        ${r.isVisitor ? `<div style="font-size:11px; color:#475569; margin-top:3px;">CPF: ${r.cpf || '—'} • Tel: ${r.telefone || '—'} • End: ${r.endereco || '—'}</div>` : ''}
+                    </div>
+                    <div class="actions-group">
+                        <button type="button" class="btn-sm-primary" onclick="approveLoanRequest('${r.id}')">✅ OK (Fiz o Pix)</button>
+                        <button type="button" class="btn-sm-danger" onclick="rejectLoanRequest('${r.id}')">Recusar</button>
+                    </div>
+                </div>`).join('');
+        }
+        async function approveLoanRequest(reqId) { const req = loanRequests.find(r => r.id === reqId); if (!req) return; const mes = document.getElementById('loanMonth')?.value || 'Janeiro/2027'; const vencimento = req.vencimento || document.getElementById('loanVencimento')?.value || '2027-01-21'; await sendToAppsScript({ tipo: 'emprestimo', gid: GID_LOANS, mes, participante: req.nome, indicado: req.isVisitor ? 'VISITANTE' : '********', valor: req.valor, multa: 0, vencimento }); loansHistory.unshift({ id: 'local-' + Date.now(), mes, participante: req.nome, indicado: req.isVisitor ? 'VISITANTE' : '********', valor: req.valor, multa: 0, vencimento, ok: true }); req.status = 'approved'; if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests); renderAdminLoanRequests(); renderLoansHistory(); renderGroupOverviewTable(); showToast(`✅ Pix confirmado! Empréstimo lançado.`); }
         async function rejectLoanRequest(reqId) { loanRequests = loanRequests.filter(r => r.id !== reqId); if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests); renderAdminLoanRequests(); showToast('Solicitação recusada.'); }
 
-        // CONTADOR SÊNIOR CORRIGIDO (IGNORA TESTE DO PAINEL, APONTA LUIZ E SUGERE BOM CLIENTE)
         function renderSeniorAccountantTips(cashBalance, pending1100Count, realOverdueNames) {
             const el = document.getElementById('seniorAccountantTips'); if (!el) return;
             const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -1143,26 +1264,26 @@
             const suggestedCandidate = (loanQueue.prioridades || []).find(n => !realOverdueNames.some(o => compactKey(o) === compactKey(n))) || 'Nenhum na fila';
             el.innerHTML = [
                 `<strong>Próximo pagamento (${nextMonth} — ${labelMult}):</strong> reserve obrigatoriamente <strong>${fmt(reserva)}</strong> em liquidez diária para pagar ${nextMonthQty} cota(s).`,
-                `<strong>Teto de empréstimo (${limInfo.phase}):</strong> <strong>${fmt(limInfo.limit)}/membro</strong>. Você pode alterar em <strong>Lançar Empréstimos</strong>. Bom cliente da fila: <strong>${suggestedCandidate}</strong>.`,
-                `<strong>Liquidez (1º mês do projeto):</strong> o saldo atual (${fmt(cashBalance)}) ainda está em fase inicial de acumulação até maio/2027 — mantenha tudo em <strong>CDB 100% CDI (liquidez diária)</strong>.`,
-                realOverdueNames.length > 0
-                    ? `<strong style="color:#fca5a5;">Inadimplência detectada (${realOverdueNames.length}):</strong> <strong>${realOverdueNames.join(', ')}</strong> — já passou do dia 20.`
-                    : `<strong>Inadimplência zero.</strong>`
+                `<strong>Teto de empréstimo (${limInfo.phase}):</strong> <strong>${fmt(limInfo.limit)}/membro</strong> (Visitantes: R$ 100,00 máx.). Bom cliente da fila: <strong>${suggestedCandidate}</strong>.`,
+                `<strong>Liquidez (1º mês do projeto):</strong> o saldo atual (${fmt(cashBalance)}) ainda está em fase inicial de acumulação até maio/2027 — mantenha em <strong>CDB 100% CDI (liquidez diária)</strong>.`,
+                realOverdueNames.length > 0 ? `<strong style="color:#fca5a5;">Inadimplência detectada (${realOverdueNames.length}):</strong> <strong>${realOverdueNames.join(', ')}</strong> — já passou do dia 20.` : `<strong>Inadimplência zero.</strong>`
             ].map(t => `<li>${t}</li>`).join('');
         }
 
-        // CARD DE LIMITE INDIVIDUAL
         function renderMemberLoanLimitCard(user, memberLoans) {
             const card = document.getElementById('memberLoanLimitCard'); if (!card || !user) return;
             const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            const limInfo = getCurrentLoanLimitInfo(); const totalCotas = Number(user.cotas) || 1;
-            const maxCotaLimit = totalCotas >= 2 ? 700 : 500; const monthLimit = Math.min(maxCotaLimit, limInfo.limit);
+            const limInfo = getCurrentLoanLimitInfo();
+            const isVis = !!user.isVisitor;
+            const totalCotas = Number(user.cotas) || 1;
+            const maxCotaLimit = isVis ? 100 : (totalCotas >= 2 ? 700 : 500);
+            const monthLimit = isVis ? 100 : Math.min(maxCotaLimit, limInfo.limit);
             const openLoans = memberLoans.filter(l => getLoanStatusInfo(l).code !== 'ok');
             const usedWithInterest = openLoans.reduce((s, l) => s + ((Number(l.valor) || 0) * 1.30), 0);
             const availableCota = Math.max(0, maxCotaLimit - usedWithInterest); const availableMonth = Math.max(0, monthLimit - usedWithInterest);
             const pct = maxCotaLimit > 0 ? Math.min(100, Math.round((usedWithInterest / maxCotaLimit) * 100)) : 0;
 
-            document.getElementById('memLimMaxLabel').innerText = `Limite máximo (${totalCotas} cota${totalCotas > 1 ? 's' : ''}): ${fmt(maxCotaLimit)} • Já descontamos o valor + 30% de juros`;
+            document.getElementById('memLimMaxLabel').innerText = isVis ? 'Visitante (Não Membro): limite fixo máximo de R$ 100,00 (valor + 30%)' : `Limite máximo (${totalCotas} cota${totalCotas > 1 ? 's' : ''}): ${fmt(maxCotaLimit)} • Já descontamos o valor + 30% de juros`;
             document.getElementById('memLimMaxCota').innerText = fmt(maxCotaLimit); document.getElementById('memLimTotal').innerText = fmt(monthLimit);
             document.getElementById('memLimUsed').innerText = fmt(usedWithInterest); document.getElementById('memLimAvail').innerText = fmt(availableCota);
             document.getElementById('memLimBar').style.width = `${pct}%`;
@@ -1171,13 +1292,13 @@
             card.classList.remove('maxed', 'warning');
             if (availableCota <= 0 || availableMonth <= 0) {
                 card.classList.add('maxed'); badge.className = 'status-badge overdue'; badge.innerText = '🚫 Limite Atingido';
-                msgEl.innerHTML = `Você atingiu o limite disponível para <strong>${limInfo.phase}</strong> (${fmt(monthLimit)}). Devolva em até <strong>20 dias</strong> para entrar na fila de prioridade!`;
+                msgEl.innerHTML = `Você atingiu o limite máximo de <strong>${fmt(monthLimit)}</strong>. Devolva em até <strong>20 dias</strong> para entrar na fila de prioridade!`;
             } else if (openLoans.length > 0) {
                 card.classList.add('warning'); badge.className = 'status-badge pending'; badge.innerText = `${openLoans.length} Empréstimo(s) Ativo(s)`;
-                msgEl.innerHTML = `Você pode solicitar mais de um empréstimo dentro do limite disponível de <strong>${fmt(availableCota)}</strong>.`;
+                msgEl.innerHTML = `Você ainda tem <strong>${fmt(availableCota)}</strong> disponíveis.`;
             } else {
                 badge.className = 'status-badge custom'; badge.innerText = '✅ Liberado';
-                msgEl.innerHTML = `Você ainda pode pegar até <strong>${fmt(availableCota)}</strong> no limite da sua cota (teto de <strong>${fmt(monthLimit)}</strong> para ${limInfo.phase}).`;
+                msgEl.innerHTML = `Você tem <strong>${fmt(availableCota)}</strong> disponíveis para solicitar empréstimo.`;
             }
 
             const activeBox = document.getElementById('myActiveLoansBox');
@@ -1208,7 +1329,7 @@
         async function togglePaidTransfer(nome, valor) { const k = normalizeText(nome); paidTransferMap[k] = paidTransferMap[k] ? false : formatNowPtBr(); localStorage.setItem(LS_PAID_TRANSFER, JSON.stringify(paidTransferMap)); renderGroupOverviewTable(); if (typeof window.saveStatusToFirebase === 'function') await window.saveStatusToFirebase(paid1100Map, paidTransferMap, paidLoansMap, receiptMonthsMap); await sendToAppsScript({ tipo: 'status_transferencia', gid: GID_GROUP_OVERVIEW, participante: nome, pago: !!paidTransferMap[k], valor: Number(valor) || 0 }); showToast(`${nome}: Transferência atualizada.`); }
         function toggleSelfPasswordVisibility() { if (!currentUser) return; const b = document.getElementById('selfPasswordBanner'); const v = document.getElementById('selfPasswordValue'); if (!b || !v) return; if (b.style.display === 'none' || !b.style.display) { v.innerText = (passwordsMap[currentUser.id] || { password: getDefaultPassword(currentUser.nome) }).password; b.style.display = 'flex'; } else b.style.display = 'none'; }
         function toggleAdminRowPassword(id) { revealedPasswordsMap[id] = !revealedPasswordsMap[id]; renderAdminUsersTable(); }
-        function toggleAllAdminPasswords() { allPasswordsRevealed = !allPasswordsRevealed; usersList.forEach(u => { revealedPasswordsMap[u.id] = allPasswordsRevealed; }); const b = document.getElementById('btnToggleAllPasswords'); if (b) b.innerText = allPasswordsRevealed ? '🙈 Ocultar Todas' : '👁️ Mostrar Todas'; renderAdminUsersTable(); }
+        function toggleAllAdminPasswords() { allPasswordsRevealed = !allPasswordsRevealed; getAllAccounts().forEach(u => { revealedPasswordsMap[u.id] = allPasswordsRevealed; }); const b = document.getElementById('btnToggleAllPasswords'); if (b) b.innerText = allPasswordsRevealed ? '🙈 Ocultar Todas' : '👁️ Mostrar Todas'; renderAdminUsersTable(); }
         function clearGroupFilters() { document.getElementById('filterGrpMember').value = ''; document.getElementById('filterGrpStatus').value = 'all'; document.getElementById('filterGrp1100').value = 'all'; renderGroupOverviewTable(); }
         function quickLaunchPayment(mes, nome) { switchPaymentSubTab('new'); if (mes && mes !== 'all') document.getElementById('payMonth').value = mes; const s = document.getElementById('payParticipant'); if (s) { const o = Array.from(s.options).find(x => compactKey(x.value) === compactKey(nome)); if (o) s.value = o.value; } document.getElementById('payAmount').focus(); }
         function getDefaultPassword(n) { return `${String(n || 'User').trim().split(' ')[0]}123456*`; }
@@ -1236,19 +1357,24 @@
         }
         function saveUsers() { localStorage.setItem(LS_USERS, JSON.stringify(usersList)); }
         function savePasswords() { localStorage.setItem(LS_PASSWORDS, JSON.stringify(passwordsMap)); }
-        function populateLoginDropdown() { const s = document.getElementById('loginUser'); if (s) s.innerHTML = '<option value="" selected disabled>Selecione seu usuário...</option>' + getSortedUsers().map(u => `<option value="${u.id}">${u.nome}${u.isAdmin ? ' (Administrador)' : ''}</option>`).join(''); }
+        function populateLoginDropdown() {
+            const s = document.getElementById('loginUser'); if (!s) return;
+            s.innerHTML = '<option value="" selected disabled>Selecione seu usuário...</option>' +
+                getAllAccounts().map(u => `<option value="${u.id}">${u.nome}${u.isAdmin ? ' (Administrador)' : (u.isVisitor ? ' (Visitante)' : '')}</option>`).join('');
+        }
         function populateMemberSelects() {
-            const sorted = getSortedUsers();
+            const all = getAllAccounts();
             ['adminParticipantSelect', 'loanParticipant', 'filterLoanMember'].forEach(id => {
                 const el = document.getElementById(id); if (!el) return;
                 const isF = id.startsWith('filter');
-                el.innerHTML = (isF ? '<option value="all">Todos os Membros</option>' : '') + sorted.map(u => `<option value="${isF ? u.nome : (id === 'adminParticipantSelect' ? u.id : u.nome)}">${u.nome}</option>`).join('');
+                el.innerHTML = (isF ? '<option value="all">Todos</option>' : '') + all.map(u => `<option value="${isF ? u.nome : (id === 'adminParticipantSelect' ? u.id : u.nome)}">${u.nome}${u.isVisitor ? ' (Visitante)' : ''}</option>`).join('');
             });
+            const members = getSortedUsers();
             ['payParticipant', 'filterPayMember'].forEach(id => {
                 const el = document.getElementById(id); if (!el) return;
                 const isF = id.startsWith('filter');
                 let h = isF ? '<option value="all">Todos os Membros</option>' : '';
-                sorted.forEach(u => { const c = Number(u.cotas) || 1; if (c > 1) { for (let i = 1; i <= c; i++) h += `<option value="${u.nome} - Cota ${i}">${u.nome} - Cota ${i}</option>`; } else h += `<option value="${u.nome}">${u.nome}</option>`; });
+                members.forEach(u => { const c = Number(u.cotas) || 1; if (c > 1) { for (let i = 1; i <= c; i++) h += `<option value="${u.nome} - Cota ${i}">${u.nome} - Cota ${i}</option>`; } else h += `<option value="${u.nome}">${u.nome}</option>`; });
                 el.innerHTML = h;
             });
         }
@@ -1259,14 +1385,14 @@
         function handleLogin(e) {
             e.preventDefault(); const uid = document.getElementById('loginUser').value; const pass = document.getElementById('loginPass').value;
             const err = document.getElementById('loginError'); err.style.display = 'none';
-            const user = usersList.find(u => u.id === uid); if (!user) { err.innerText = 'Selecione um usuário válido.'; err.style.display = 'block'; return; }
+            const user = getAllAccounts().find(u => u.id === uid); if (!user) { err.innerText = 'Selecione um usuário válido.'; err.style.display = 'block'; return; }
             const rec = passwordsMap[user.id] || { password: getDefaultPassword(user.nome), isCustom: false, mustChangePassword: false };
             if (pass !== rec.password) { err.innerText = 'Senha incorreta.'; err.style.display = 'block'; return; }
             finalizeLoginAfterAuth(user, rec);
         }
         function openApp() {
             document.getElementById('loginScreen').style.display = 'none'; document.getElementById('appShell').style.display = 'block';
-            document.getElementById('sidebarUserBadge').innerText = isAdminSession ? `${currentUser.nome} (Admin)` : currentUser.nome;
+            document.getElementById('sidebarUserBadge').innerText = isAdminSession ? `${currentUser.nome} (Admin)` : (currentUser.isVisitor ? `${currentUser.nome} (Visitante)` : currentUser.nome);
             ['navGroupOverview', 'navPayments', 'navLoans', 'navReceipts', 'navUsers', 'mobGroupOverview', 'mobPayments', 'mobLoans', 'mobReceipts', 'mobUsers'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = isAdminSession ? (id.startsWith('mob') ? 'inline-block' : 'flex') : 'none'; });
             document.getElementById('adminSwitcher').style.display = isAdminSession ? 'flex' : 'none';
             populateMemberSelects(); if (isAdminSession) switchAdminTab('groupOverview'); else switchAdminTab('dashboard');
@@ -1288,9 +1414,11 @@
             const b = document.getElementById('participantOverdueBanner'); if (!b) return;
             const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
             const items = []; const today = new Date(); today.setHours(0, 0, 0, 0);
-            const hasCur = mp.some(p => normalizeText(p.mes).includes('dezembro') && Number(p.valor) > 0 && p.ok);
-            if (!isTestUser(user.nome) && today.getDate() > 20 && !hasCur) items.push(`<strong>Mensalidade em atraso (Dezembro/2026):</strong> ${fmt(150)} + multa 20% (${fmt(30)}) = <strong style="color:#dc2626;">Novo valor: ${fmt(180)}</strong>.`);
-            mp.filter(p => p.tipoPagamento === 'atraso').forEach(p => { const base = Number(p.valor) || 0; const m = Number(p.multa) > 0 ? Number(p.multa) : base * 0.20; items.push(`<strong>Mensalidade em atraso (${p.mes}):</strong> ${fmt(base)} + multa 20% (${fmt(m)}) = <strong style="color:#dc2626;">Novo valor: ${fmt(base + m)}</strong>.`); });
+            if (!user.isVisitor && !isTestUser(user.nome)) {
+                const hasCur = mp.some(p => normalizeText(p.mes).includes('dezembro') && Number(p.valor) > 0 && p.ok);
+                if (today.getDate() > 20 && !hasCur) items.push(`<strong>Mensalidade em atraso (Dezembro/2026):</strong> ${fmt(150)} + multa 20% (${fmt(30)}) = <strong style="color:#dc2626;">Novo valor: ${fmt(180)}</strong>.`);
+                mp.filter(p => p.tipoPagamento === 'atraso').forEach(p => { const base = Number(p.valor) || 0; const m = Number(p.multa) > 0 ? Number(p.multa) : base * 0.20; items.push(`<strong>Mensalidade em atraso (${p.mes}):</strong> ${fmt(base)} + multa 20% (${fmt(m)}) = <strong style="color:#dc2626;">Novo valor: ${fmt(base + m)}</strong>.`); });
+            }
             ml.forEach(l => {
                 const st = getLoanStatusInfo(l);
                 if (st.code === 'vencido') { const d30 = (Number(l.valor) || 0) * 1.30; const m = Number(l.multa) > 0 ? Number(l.multa) : d30 * 0.20; items.push(`<strong>Empréstimo vencido (${l.vencimento || l.mes}):</strong> ${fmt(d30)} + multa 20% (${fmt(m)}) = <strong style="color:#dc2626;">Novo valor: ${fmt(d30 + m)}</strong>.`); }
@@ -1311,39 +1439,85 @@
         }
 
         async function carregarDashboard(userId) {
-            const user = usersList.find(u => u.id === userId) || currentUser; if (!user) return;
-            const totalCotas = Number(user.cotas) || 1;
-            const mesCota1 = getReceiptMonthForMember(user.nome, 1); const mesCota2 = totalCotas >= 2 ? getReceiptMonthForMember(user.nome, 2) : null;
+            const user = getAllAccounts().find(u => u.id === userId) || currentUser; if (!user) return;
             const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            document.getElementById('dashboardTitle').innerText = `Gestão Financeira - ${user.nome}`;
+            document.getElementById('dashboardTitle').innerText = user.isVisitor ? `Área do Visitante — ${user.nome}` : `Gestão Financeira - ${user.nome}`;
             document.getElementById('dashboardUpdateTime').innerText = `ÚLTIMA ATUALIZAÇÃO: ${new Date().toLocaleDateString('pt-BR')} ${new Date().toLocaleTimeString('pt-BR')}`;
             if (!loansHistory.length) await loadLoansFromSheet();
             const ml = loansHistory.filter(l => namesMatchPayment(l.participante, user.nome));
             const mp = paymentsHistory.filter(p => namesMatchPayment(p.participante, user.nome));
-            renderMemberLoanLimitCard(user, ml); renderParticipantOverdueBanner(user, mp, ml);
-            document.getElementById('kpiForecast').innerHTML = totalCotas >= 2 ? `Cota 1: ${mesCota1}<br><span style="font-size:15px; color:#6b21a8;">Cota 2: ${mesCota2}</span>` : `Seu pagamento de R$1.100 será em ${mesCota1}`;
-            const gr = groupOverviewMembersCache.find(m => namesMatchPayment(m.nome, user.nome));
-            const td = mp.reduce((s, p) => s + (Number(p.valor) || 0), 0) || (gr ? gr.depMensal : 0);
-            const tb = ml.reduce((s, l) => s + ((Number(l.valor) || 0) * 0.15), 0) || (gr ? gr.juros : 0);
-            document.getElementById('kpiTotalDeposited').innerText = fmt(td + tb);
-            document.getElementById('tableHeadTop').innerHTML = `<tr><th>TRANSFERÊNCIA</th><th>COTA / MEMBRO</th><th>DEP MENSAL</th><th>PARCELAS</th><th>JUROS (Cota 1)</th></tr>`;
-            document.getElementById('tableBodyTop').innerHTML = `<tr><td><strong>${fmt(td / totalCotas)}</strong></td><td><span class="status-badge default">${user.nome}</span></td><td>${fmt(td / totalCotas)}</td><td>${mp.length || (td > 0 ? 1 : 0)}</td><td>${fmt(tb)}</td></tr>`;
-            document.getElementById('tableHeadBottom').innerHTML = `<tr><th>DESCRIÇÃO</th><th>DESCONTO</th><th>GANHO</th></tr>`;
-            document.getElementById('tableBodyBottom').innerHTML = `<tr class="cota-group-row cota1"><td colspan="3">🔵 Cota 1</td></tr><tr><td><strong>PAGAMENTO ANTECIPADO COTA 1 (${mesCota1})</strong></td><td>R$ 0,00</td><td>${paid1100Map[normalizeText(user.nome)] ? '<strong>R$ 1.100,00 (✅ Pago)</strong>' : 'R$ 0,00 (⏳ Pendente)'}</td></tr><tr><td><strong>GANHO DE EMPRÉSTIMO (Apenas Cota 1)</strong></td><td>R$ 0,00</td><td><strong>${fmt(tb)}</strong></td></tr>`;
+
+            const visBanner = document.getElementById('visitorWelcomeBanner');
+            if (user.isVisitor) {
+                visBanner.style.display = 'block';
+                const totalAsked = ml.reduce((s, l) => s + (Number(l.valor) || 0), 0);
+                document.getElementById('visTotalYear').innerText = fmt(totalAsked);
+                document.getElementById('visWouldEarn').innerText = fmt(totalAsked * 0.15);
+                document.getElementById('kpiTotalLabel').innerText = 'Total Pedido no Ano';
+                document.getElementById('kpiTotalDeposited').innerText = fmt(totalAsked);
+                document.getElementById('kpiForecastLabel').innerText = 'Se Fosse Membro Você Ganharia';
+                document.getElementById('kpiForecast').innerText = fmt(totalAsked * 0.15);
+                document.getElementById('memberTopTableCard').style.display = 'none';
+                document.getElementById('memberBottomTableCard').style.display = 'none';
+            } else {
+                visBanner.style.display = 'none';
+                document.getElementById('memberTopTableCard').style.display = 'block';
+                document.getElementById('memberBottomTableCard').style.display = 'block';
+                const totalCotas = Number(user.cotas) || 1;
+                const mesCota1 = getReceiptMonthForMember(user.nome, 1); const mesCota2 = totalCotas >= 2 ? getReceiptMonthForMember(user.nome, 2) : null;
+                document.getElementById('kpiTotalLabel').innerText = 'Total Ganho no Caixinha Este Ano';
+                document.getElementById('kpiForecastLabel').innerText = 'Mês de Recebimento Programado';
+                document.getElementById('kpiForecast').innerHTML = totalCotas >= 2 ? `Cota 1: ${mesCota1}<br><span style="font-size:15px; color:#6b21a8;">Cota 2: ${mesCota2}</span>` : `Seu pagamento de R$1.100 será em ${mesCota1}`;
+                const gr = groupOverviewMembersCache.find(m => namesMatchPayment(m.nome, user.nome));
+                const td = mp.reduce((s, p) => s + (Number(p.valor) || 0), 0) || (gr ? gr.depMensal : 0);
+                const tb = ml.reduce((s, l) => s + ((Number(l.valor) || 0) * 0.15), 0) || (gr ? gr.juros : 0);
+                document.getElementById('kpiTotalDeposited').innerText = fmt(td + tb);
+                document.getElementById('tableHeadTop').innerHTML = `<tr><th>TRANSFERÊNCIA</th><th>COTA / MEMBRO</th><th>DEP MENSAL</th><th>PARCELAS</th><th>JUROS (Cota 1)</th></tr>`;
+                document.getElementById('tableBodyTop').innerHTML = `<tr><td><strong>${fmt(td / totalCotas)}</strong></td><td><span class="status-badge default">${user.nome}</span></td><td>${fmt(td / totalCotas)}</td><td>${mp.length || (td > 0 ? 1 : 0)}</td><td>${fmt(tb)}</td></tr>`;
+                document.getElementById('tableHeadBottom').innerHTML = `<tr><th>DESCRIÇÃO</th><th>DESCONTO</th><th>GANHO</th></tr>`;
+                document.getElementById('tableBodyBottom').innerHTML = `<tr class="cota-group-row cota1"><td colspan="3">🔵 Cota 1</td></tr><tr><td><strong>PAGAMENTO ANTECIPADO COTA 1 (${mesCota1})</strong></td><td>R$ 0,00</td><td>${paid1100Map[normalizeText(user.nome)] ? '<strong>R$ 1.100,00 (✅ Pago)</strong>' : 'R$ 0,00 (⏳ Pendente)'}</td></tr><tr><td><strong>GANHO DE EMPRÉSTIMO (Apenas Cota 1)</strong></td><td>R$ 0,00</td><td><strong>${fmt(tb)}</strong></td></tr>`;
+            }
+            renderMemberLoanLimitCard(user, ml);
+            renderParticipantOverdueBanner(user, mp, ml);
         }
 
         function renderAdminUsersTable() {
             const tbody = document.getElementById('adminUsersTableBody'); if (!tbody) return;
-            let list = getSortedUsers().map(u => { const rec = passwordsMap[u.id] || { password: getDefaultPassword(u.nome), isCustom: false, mustChangePassword: false }; const bio = getUserBio(u.id); return { ...u, rec, cotas: Number(u.cotas) || 1, hasFace: Array.isArray(bio.face), hasFinger: !!bio.finger, statusLabel: rec.isCustom ? 'Personalizada' : 'Padrão' }; });
+            let list = getAllAccounts().map(u => {
+                const rec = passwordsMap[u.id] || { password: getDefaultPassword(u.nome), isCustom: false, mustChangePassword: false };
+                const bio = getUserBio(u.id);
+                const hasFace = Array.isArray(bio.face) && bio.face.length > 0;
+                const hasFinger = !!bio.finger;
+                return { ...u, rec, cotas: Number(u.cotas) || 0, hasFace, hasFinger, statusLabel: rec.isCustom ? 'Personalizada' : 'Padrão' };
+            });
             const st = sortState.users; if (st.key) list.sort((a, b) => compareValues(a[st.key], b[st.key], st.dir));
-            tbody.innerHTML = list.map(u => { const ir = !!revealedPasswordsMap[u.id]; return `<tr><td><strong>${u.nome}</strong>${u.isAdmin ? ' 👑' : ''}</td><td>${u.gid}</td><td><span class="status-badge ${u.cotas > 1 ? 'cota2' : 'default'}">${u.cotas} ${u.cotas > 1 ? 'cotas' : 'cota'}</span></td><td><code style="margin-right:6px;">${ir ? u.rec.password : '••••••••'}</code><button type="button" class="btn-sm-outline" style="padding:3px 7px;" onclick="toggleAdminRowPassword('${u.id}')">${ir ? '🙈' : '👁️'}</button></td><td><div class="actions-group" style="gap:4px;"><button type="button" class="btn-sm-outline" style="padding:3px 7px; ${u.hasFace ? 'background:#dcfce7; border-color:#86efac;' : ''}" onclick="${u.hasFace ? `removeBiometric('${u.id}','face')` : `linkBiometricForUser('${u.id}','face')`}">😀 ${u.hasFace ? 'Ativa (✕)' : 'Cadastrar'}</button><button type="button" class="btn-sm-outline" style="padding:3px 7px; ${u.hasFinger ? 'background:#dcfce7; border-color:#86efac;' : ''}" onclick="${u.hasFinger ? `removeBiometric('${u.id}','finger')` : `linkBiometricForUser('${u.id}','finger')`}">👆 ${u.hasFinger ? 'Ativa (✕)' : 'Vincular'}</button></div></td><td><span class="status-badge ${u.rec.isCustom ? 'custom' : 'default'}">${u.statusLabel}</span></td><td><div class="actions-group"><button type="button" class="btn-sm-outline" onclick="openEditUserModal('${u.id}')">Editar</button><button type="button" class="btn-sm-outline" onclick="openAdminPasswordModal('${u.id}')">Senha</button>${u.isAdmin ? '' : `<button type="button" class="btn-sm-danger" onclick="deleteParticipant('${u.id}')">Excluir</button>`}</div></td></tr>`; }).join('');
+            tbody.innerHTML = list.map(u => {
+                const ir = !!revealedPasswordsMap[u.id];
+                const infoCol = u.isVisitor ? `<div style="font-size:11px; color:#475569;">CPF: ${u.cpf || '—'}<br>${u.telefone || '—'}</div>` : u.gid;
+                return `<tr>
+                    <td><strong>${u.nome}</strong>${u.isAdmin ? ' 👑' : (u.isVisitor ? ' <span class="status-badge pending">Visitante</span>' : '')}</td>
+                    <td>${infoCol}</td>
+                    <td>${u.isVisitor ? '<span class="status-badge pending">Não Membro</span>' : `<span class="status-badge ${u.cotas > 1 ? 'cota2' : 'default'}">${u.cotas} ${u.cotas > 1 ? 'cotas' : 'cota'}</span>`}</td>
+                    <td><code style="margin-right:6px;">${ir ? u.rec.password : '••••••••'}</code><button type="button" class="btn-sm-outline" style="padding:3px 7px;" onclick="toggleAdminRowPassword('${u.id}')">${ir ? '🙈' : '👁️'}</button></td>
+                    <td><div class="actions-group" style="gap:4px;">
+                        <button type="button" class="btn-sm-outline" style="padding:3px 7px; ${u.hasFace ? 'background:#dcfce7; border-color:#86efac; color:#166534;' : ''}" onclick="${u.hasFace ? `removeBiometric('${u.id}','face')` : `linkBiometricForUser('${u.id}','face')`}">😀 ${u.hasFace ? 'Ativa (Excluir)' : 'Cadastrar'}</button>
+                        <button type="button" class="btn-sm-outline" style="padding:3px 7px; ${u.hasFinger ? 'background:#dcfce7; border-color:#86efac; color:#166534;' : ''}" onclick="${u.hasFinger ? `removeBiometric('${u.id}','finger')` : `linkBiometricForUser('${u.id}','finger')`}">👆 ${u.hasFinger ? 'Ativa (Excluir)' : 'Vincular'}</button>
+                    </div></td>
+                    <td><span class="status-badge ${u.rec.isCustom ? 'custom' : 'default'}">${u.statusLabel}</span></td>
+                    <td><div class="actions-group">
+                        ${u.isVisitor ? '' : `<button type="button" class="btn-sm-outline" onclick="openEditUserModal('${u.id}')">Editar</button>`}
+                        <button type="button" class="btn-sm-outline" onclick="openAdminPasswordModal('${u.id}')">Senha</button>
+                        ${u.isAdmin ? '' : `<button type="button" class="btn-sm-danger" onclick="deleteParticipant('${u.id}')">Excluir</button>`}
+                    </div></td>
+                </tr>`;
+            }).join('');
         }
         async function handleCreateParticipant(e) { e.preventDefault(); const n = document.getElementById('newUserName').value.trim(); const p = document.getElementById('newUserPrep').value; const g = document.getElementById('newUserGid').value.trim(); const c = Number(document.getElementById('newUserCotas').value) || 1; const m1 = document.getElementById('newUserReceiptMonth').value; const m2 = c >= 2 ? document.getElementById('newUserReceiptMonth2').value : null; const id = normalizeText(n).replace(/\s+/g, '_') + '_' + Date.now().toString().slice(-4); const nu = { id, nome: n, preposicao: p, gid: g, isAdmin: false, cotas: c, mesRecebimento: m1 }; if (m2) nu.mesRecebimento2 = m2; usersList.push(nu); passwordsMap[id] = { password: getDefaultPassword(n), isCustom: false, mustChangePassword: false }; saveUsers(); savePasswords(); populateLoginDropdown(); populateMemberSelects(); renderAdminUsersTable(); renderReceiptsTable(); showToast(`Participante ${n} criado!`); }
         function openEditUserModal(id) { const u = usersList.find(x => x.id === id); if (!u) return; editTargetUserId = id; document.getElementById('editUserName').value = u.nome; document.getElementById('editUserPrep').value = u.preposicao || 'da'; document.getElementById('editUserGid').value = u.gid; document.getElementById('editUserCotas').value = String(u.cotas || 1); document.getElementById('editUserReceiptMonth').value = getReceiptMonthForMember(u.nome, 1); document.getElementById('editUserReceiptMonth2').value = getReceiptMonthForMember(u.nome, 2); toggleEditUserCota2Field(); document.getElementById('modalEditUser').style.display = 'flex'; }
         async function confirmEditUser() { const u = usersList.find(x => x.id === editTargetUserId); if (!u) return; u.nome = document.getElementById('editUserName').value.trim() || u.nome; u.gid = document.getElementById('editUserGid').value.trim() || u.gid; u.cotas = Number(document.getElementById('editUserCotas').value) || 1; u.mesRecebimento = document.getElementById('editUserReceiptMonth').value; saveUsers(); populateLoginDropdown(); populateMemberSelects(); renderAdminUsersTable(); renderReceiptsTable(); closeModal('modalEditUser'); showToast('Atualizado!'); }
-        function deleteParticipant(id) { const u = usersList.find(x => x.id === id); if (!u || u.isAdmin) return; usersList = usersList.filter(x => x.id !== id); saveUsers(); renderAdminUsersTable(); showToast('Removido.'); }
-        function openAdminPasswordModal(id) { const u = usersList.find(x => x.id === id); if (!u) return; modalTargetUserId = id; modalIsForcedSelf = false; document.getElementById('modalPassTitle').innerText = `Alterar Senha — ${u.nome}`; document.getElementById('modalNewPass').value = passwordsMap[id]?.password || getDefaultPassword(u.nome); document.getElementById('modalForceWrap').style.display = 'flex'; document.getElementById('modalCancelBtn').style.display = 'inline-block'; document.getElementById('modalPassword').style.display = 'flex'; }
-        async function confirmPasswordChange() { const np = document.getElementById('modalNewPass').value.trim(); if (!np) return; const u = usersList.find(x => x.id === modalTargetUserId); if (!u) return; const mc = modalIsForcedSelf ? false : document.getElementById('modalForceChange').checked; const ok = (typeof window.savePasswordToFirebase === 'function') ? await window.savePasswordToFirebase({ userId: u.id, nome: u.nome, password: np, isCustom: true, mustChangePassword: mc }) : false; if (!ok) { showToast('⚠️ Erro ao salvar no Firebase.'); return; } passwordsMap[u.id] = { password: np, isCustom: true, mustChangePassword: mc }; savePasswords(); closeModal('modalPassword'); if (modalIsForcedSelf) { modalIsForcedSelf = false; openApp(); } else renderAdminUsersTable(); showToast('✅ Senha salva no Firebase!'); }
+        function deleteParticipant(id) { usersList = usersList.filter(x => x.id !== id); visitorsList = visitorsList.filter(x => x.id !== id); saveUsers(); localStorage.setItem(LS_VISITORS, JSON.stringify(visitorsList)); renderAdminUsersTable(); populateLoginDropdown(); showToast('Removido.'); }
+        function openAdminPasswordModal(id) { const u = getAllAccounts().find(x => x.id === id); if (!u) return; modalTargetUserId = id; modalIsForcedSelf = false; document.getElementById('modalPassTitle').innerText = `Alterar Senha — ${u.nome}`; document.getElementById('modalNewPass').value = passwordsMap[id]?.password || getDefaultPassword(u.nome); document.getElementById('modalForceWrap').style.display = 'flex'; document.getElementById('modalCancelBtn').style.display = 'inline-block'; document.getElementById('modalPassword').style.display = 'flex'; }
+        async function confirmPasswordChange() { const np = document.getElementById('modalNewPass').value.trim(); if (!np) return; const u = getAllAccounts().find(x => x.id === modalTargetUserId); if (!u) return; const mc = modalIsForcedSelf ? false : document.getElementById('modalForceChange').checked; const ok = (typeof window.savePasswordToFirebase === 'function') ? await window.savePasswordToFirebase({ userId: u.id, nome: u.nome, password: np, isCustom: true, mustChangePassword: mc }) : false; if (!ok) { showToast('⚠️ Erro ao salvar no Firebase.'); return; } passwordsMap[u.id] = { password: np, isCustom: true, mustChangePassword: mc }; savePasswords(); closeModal('modalPassword'); if (modalIsForcedSelf) { modalIsForcedSelf = false; openApp(); } else renderAdminUsersTable(); showToast('✅ Senha salva no Firebase!'); }
 
         async function fetchSheetViaAppsScript(gid) { const u = getAppsScriptUrl(); if (!u) return null; try { const r = await fetch(`${u}?action=get_planilha&gid=${encodeURIComponent(gid)}&t=${Date.now()}`); const d = await r.json(); if (d && d.ok && Array.isArray(d.rows)) return d.rows; } catch (e) {} return null; }
         async function loadGroupOverviewSheet() { const sr = await fetchSheetViaAppsScript(GID_GROUP_OVERVIEW); if (sr && sr.length) { window.processGroupOverviewSheet({ table: { rows: sr.map(r => ({ c: r.map(v => ({ v, f: String(v ?? '') })) })) } }); return; } renderGroupOverviewTable(); }
