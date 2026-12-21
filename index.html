@@ -604,7 +604,7 @@
 
                 <div id="adminLoanRequestsCard" class="admin-create-card" style="border:2px solid #f59e0b; background:#fffbeb; display:none;">
                     <h3 style="color:#92400e;">🔔 Solicitações de Empréstimo Pendentes</h3>
-                    <p class="sub">Confirme apenas depois de fazer o Pix. Visitantes exibem CPF, telefone e endereço.</p>
+                    <p class="sub">Confirme apenas depois de fazer o Pix. Ao recusar, você informa a justificativa para o membro ou visitante.</p>
                     <div id="adminLoanRequestsBody"></div>
                 </div>
 
@@ -660,7 +660,6 @@
                     <input type="text" id="visLoginName" class="form-input" placeholder="Digite seu nome ou CPF" oninput="onVisitorLoginInput(this.value)" required>
                 </div>
 
-                <!-- SEMPRE VISÍVEL, IGUAL AO LOGIN DOS MEMBROS -->
                 <div id="visBioMethodsSection" class="bio-methods-section" style="display:block; margin:12px 0 14px;">
                     <div class="bio-methods-title">Acesso Rápido por Biometria</div>
                     <div class="bio-grid">
@@ -1440,7 +1439,77 @@
             renderMyPendingLoanRequests(currentUser); if (isAdminSession) renderAdminLoanRequests();
             showToast('✅ Solicitação enviada!');
         }
-        function renderMyPendingLoanRequests(user) { const el = document.getElementById('myPendingLoanRequests'); if (!el || !user) return; const mine = loanRequests.filter(r => r.userId === user.id && r.status === 'pending'); if (!mine.length) { el.innerHTML = ''; return; } const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); el.innerHTML = mine.map(r => `<div style="background:#fef3c7; border:1px solid #fcd34d; color:#92400e; padding:8px 12px; border-radius:8px; font-size:12px; margin-top:6px;">⏳ <strong>Solicitação pendente:</strong> ${fmt(r.valor)} • Pix: <code>${r.pix}</code> (aguardando confirmação).</div>`).join(''); }
+
+        // SOLICITAÇÕES PENDENTES + AVISO DE RECUSA COM JUSTIFICATIVA E ESCOLHA DE MANTER/SAIR DA FILA
+        async function rejectLoanRequest(reqId) {
+            const req = loanRequests.find(r => r.id === reqId);
+            if (!req) return;
+            const motivo = window.prompt(`Justificativa da recusa para ${req.nome}:`, 'Saldo em caixa indisponível no momento.');
+            if (motivo === null) return;
+
+            req.status = 'rejected';
+            req.rejectReason = motivo.trim() || 'Sem justificativa informada.';
+            req.rejectedAt = new Date().toLocaleDateString('pt-BR');
+
+            if (typeof window.saveQueueToFirebase === 'function') {
+                await window.saveQueueToFirebase(loanQueue, loanRequests);
+            }
+            renderAdminLoanRequests();
+            showToast(`Solicitação de ${req.nome} recusada com justificativa.`);
+        }
+
+        async function respondToLoanRejection(reqId, keepInQueue) {
+            const req = loanRequests.find(r => r.id === reqId);
+            if (!req) return;
+
+            if (!keepInQueue) {
+                const key = compactKey(req.nome);
+                ['prioridades', 'membros', 'naoMembros'].forEach(listKey => {
+                    if (Array.isArray(loanQueue[listKey])) {
+                        loanQueue[listKey] = loanQueue[listKey].filter(n => compactKey(n) !== key);
+                    }
+                });
+            }
+
+            req.status = keepInQueue ? 'rejected_seen_keep' : 'rejected_seen_left';
+            req.seenAt = new Date().toLocaleDateString('pt-BR');
+
+            if (typeof window.saveQueueToFirebase === 'function') {
+                await window.saveQueueToFirebase(loanQueue, loanRequests);
+            }
+            renderLoanQueueDisplay();
+            if (currentUser) renderMyPendingLoanRequests(currentUser);
+            if (isAdminSession) renderAdminQueueManager();
+            showToast(keepInQueue
+                ? '✅ Confirmado! Seu nome permanece na fila de empréstimos.'
+                : '🚪 Seu nome foi removido da fila de empréstimos.');
+        }
+
+        function renderMyPendingLoanRequests(user) {
+            const el = document.getElementById('myPendingLoanRequests');
+            if (!el || !user) return;
+            const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const pendings = loanRequests.filter(r => r.userId === user.id && r.status === 'pending');
+            const rejected = loanRequests.filter(r => r.userId === user.id && r.status === 'rejected');
+            let html = '';
+            if (rejected.length > 0) {
+                html += rejected.map(r => `
+                    <div style="background:#fef2f2; border:2px solid #ef4444; color:#991b1b; padding:12px 14px; border-radius:10px; font-size:12px; margin-top:8px;">
+                        <div style="font-weight:800; font-size:13px; margin-bottom:4px;">❌ Sua solicitação de empréstimo (${fmt(r.valor)}) foi recusada</div>
+                        <div style="margin-bottom:8px;"><strong>Justificativa do administrador:</strong> ${r.rejectReason || 'Sem justificativa informada.'}</div>
+                        <div style="font-weight:700; margin-bottom:8px;">Deseja manter seu nome na fila de espera?</div>
+                        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                            <button type="button" class="btn-sm-primary" style="background:#16a34a;" onclick="respondToLoanRejection('${r.id}', true)">✅ Sim, manter na fila</button>
+                            <button type="button" class="btn-sm-danger" onclick="respondToLoanRejection('${r.id}', false)">🚪 Não, sair da fila</button>
+                        </div>
+                    </div>`).join('');
+            }
+            if (pendings.length > 0) {
+                html += pendings.map(r => `<div style="background:#fef3c7; border:1px solid #fcd34d; color:#92400e; padding:8px 12px; border-radius:8px; font-size:12px; margin-top:6px;">⏳ <strong>Solicitação pendente:</strong> ${fmt(r.valor)} • Pix: <code>${r.pix}</code> (aguardando confirmação do administrador).</div>`).join('');
+            }
+            el.innerHTML = html;
+        }
+
         function renderAdminLoanRequests() {
             const card = document.getElementById('adminLoanRequestsCard'); const body = document.getElementById('adminLoanRequestsBody'); if (!card || !body) return;
             const pend = loanRequests.filter(r => r.status === 'pending'); if (!pend.length) { card.style.display = 'none'; return; }
@@ -1458,7 +1527,6 @@
                 </div>`).join('');
         }
         async function approveLoanRequest(reqId) { const req = loanRequests.find(r => r.id === reqId); if (!req) return; const mes = document.getElementById('loanMonth')?.value || 'Janeiro/2027'; const vencimento = req.vencimento || document.getElementById('loanVencimento')?.value || '2027-01-21'; await sendToAppsScript({ tipo: 'emprestimo', gid: GID_LOANS, mes, participante: req.nome, indicado: req.isVisitor ? 'VISITANTE' : '********', valor: req.valor, multa: 0, vencimento }); loansHistory.unshift({ id: 'local-' + Date.now(), mes, participante: req.nome, indicado: req.isVisitor ? 'VISITANTE' : '********', valor: req.valor, multa: 0, vencimento, ok: true }); req.status = 'approved'; if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests); renderAdminLoanRequests(); renderLoansHistory(); renderGroupOverviewTable(); showToast(`✅ Pix confirmado! Empréstimo lançado.`); }
-        async function rejectLoanRequest(reqId) { loanRequests = loanRequests.filter(r => r.id !== reqId); if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests); renderAdminLoanRequests(); showToast('Solicitação recusada.'); }
 
         function renderSeniorAccountantTips(cashBalance, pending1100Count, realOverdueNames) {
             const el = document.getElementById('seniorAccountantTips'); if (!el) return;
@@ -1590,7 +1658,6 @@
         function saveUsers() { localStorage.setItem(LS_USERS, JSON.stringify(usersList)); }
         function savePasswords() { localStorage.setItem(LS_PASSWORDS, JSON.stringify(passwordsMap)); }
 
-        // Login dropdown exibe APENAS membros do caixinha (visitantes entram por Nome/CPF no modal)
         function populateLoginDropdown() {
             const s = document.getElementById('loginUser'); if (!s) return;
             s.innerHTML = '<option value="" selected disabled>Selecione seu usuário (Membro)...</option>' +
