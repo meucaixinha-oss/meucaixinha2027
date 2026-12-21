@@ -242,7 +242,7 @@
         <div class="login-card">
             <div class="login-logo">💰</div>
             <h1>Meu caixinha 2027</h1>
-            <p>Selecione seu usuário para entrar com biometria facial, digital ou senha</p>
+            <p>Selecione seu usuário para entrar com biometria facial automática, digital ou senha</p>
             <form onsubmit="handleLogin(event)">
                 <div class="form-group">
                     <label for="loginUser">Usuário</label>
@@ -254,7 +254,7 @@
                     <div class="bio-grid">
                         <div id="bioCardFace" class="bio-card">
                             <div class="bio-card-icon">😀</div>
-                            <div class="bio-card-name">Facial (Câmera)</div>
+                            <div class="bio-card-name">Facial (Automática)</div>
                             <div id="bioStatusFace" class="bio-card-status">Não cadastrada</div>
                             <button type="button" id="btnBioFace" class="bio-card-btn register" onclick="handleBioCardAction('face')">Cadastrar</button>
                         </div>
@@ -432,7 +432,7 @@
             <!-- SEÇÃO B2: PAINÉIS, SENHAS E BIOMETRIA -->
             <section id="sectionUsers" style="display:none;">
                 <div class="header-row">
-                    <div class="header-actions"><h1>Painéis, Senhas e Biometria</h1><div class="last-update-text" id="usersSyncStatus">Senhas sincronizadas em tempo real 100% pelo Firebase Firestore</div></div>
+                    <div class="header-actions"><h1>Painéis, Senhas e Biometria</h1><div class="last-update-text" id="usersSyncStatus">Senhas e biometrias sincronizadas em tempo real no Firebase Firestore</div></div>
                     <div class="actions-group"><button type="button" class="btn-sm-outline" id="btnToggleAllPasswords" onclick="toggleAllAdminPasswords()">👁️ Mostrar Todas</button><button type="button" class="btn-sm-outline" onclick="exportTableToExcel('adminUsersTableExport', 'usuarios-caixinha-2027')">📊 Excel</button><button type="button" class="btn-sm-outline" onclick="exportSectionToPDF('Usuários e Painéis - Meu Caixinha 2027', 'adminUsersTableExport')">📄 PDF</button></div>
                 </div>
                 <div class="admin-create-card">
@@ -450,7 +450,7 @@
                 <div class="table-card"><div class="table-responsive"><table id="adminUsersTableExport"><thead><tr><th class="sortable" onclick="toggleSort('users', 'nome')">Participante <span class="sort-icon" id="sort-users-nome">↕</span></th><th class="sortable" onclick="toggleSort('users', 'gid')">GID <span class="sort-icon" id="sort-users-gid">↕</span></th><th class="sortable" onclick="toggleSort('users', 'cotas')">Cotas <span class="sort-icon" id="sort-users-cotas">↕</span></th><th>Senha Atual (Firebase)</th><th>Biometria (Facial / Digital)</th><th class="sortable" onclick="toggleSort('users', 'status')">Status <span class="sort-icon" id="sort-users-status">↕</span></th><th>Ações</th></tr></thead><tbody id="adminUsersTableBody"></tbody></table></div></div>
             </section>
 
-            <!-- SEÇÃO C: VISÃO GERAL DO GRUPO (CARDS CLICÁVEIS + TESTE DO PAINEL EXCLUÍDO DOS CÁLCULOS) -->
+            <!-- SEÇÃO C: VISÃO GERAL DO GRUPO (CARDS CLICÁVEIS + TESTE DO PAINEL EXCLUÍDO) -->
             <section id="sectionGroupOverview" style="display:none;">
                 <div class="header-row">
                     <div class="header-actions"><h1>Visão Geral do Grupo</h1><div class="last-update-text" id="groupOverviewTime">Sincronizando aba geral (gid=1484817366)...</div></div>
@@ -618,18 +618,18 @@
         </main>
     </div>
 
-    <!-- MODAL: CÂMERA DE RECONHECIMENTO FACIAL REAL -->
+    <!-- MODAL: CÂMERA DE RECONHECIMENTO FACIAL AUTOMÁTICO -->
     <div id="modalFaceCamera" class="modal-backdrop">
         <div class="modal-card" style="text-align:center;">
             <h2 id="faceModalTitle">😀 Reconhecimento Facial</h2>
-            <p id="faceModalSub">Posicione seu rosto no centro da câmera.</p>
+            <p id="faceModalSub">Olhe para a câmera — tudo é automático!</p>
             <div style="position:relative; width:100%; max-width:280px; height:280px; margin:0 auto 14px; border-radius:50%; overflow:hidden; border:4px solid #2563eb; background:#0f172a;">
                 <video id="faceVideo" autoplay muted playsinline style="width:100%; height:100%; object-fit:cover; transform:scaleX(-1);"></video>
             </div>
             <div id="faceModalStatus" style="font-size:13px; font-weight:700; color:#2563eb; margin-bottom:14px;">Carregando câmera...</div>
             <div class="modal-actions" style="justify-content:center;">
                 <button type="button" class="btn-secondary" onclick="closeFaceCameraModal()">Cancelar</button>
-                <button type="button" id="btnCaptureFace" class="btn-primary" style="width:auto; margin:0; display:none;" onclick="executeFaceCapture()">📸 Capturar / Validar Rosto</button>
+                <button type="button" id="btnCaptureFace" class="btn-primary" style="width:auto; margin:0; display:none;" onclick="executeFaceCaptureAuto()">📸 Capturar Agora</button>
             </div>
         </div>
     </div>
@@ -638,7 +638,7 @@
     <div id="modalSecurity" class="modal-backdrop">
         <div class="modal-card">
             <h2>🔒 Segurança e Biometria</h2>
-            <p>Gerencie sua Biometria Facial (câmera), Digital e altere sua senha no Firebase.</p>
+            <p>Gerencie sua Biometria Facial (salva no Firebase), Digital e altere sua senha.</p>
             <div class="bio-grid" style="margin-bottom:16px;">
                 <div id="secCardFace" class="bio-card"><div class="bio-card-icon">😀</div><div class="bio-card-name">Facial</div><div id="secStatusFace" class="bio-card-status">Não cadastrada</div><button type="button" id="secBtnFace" class="bio-card-btn register" onclick="openFaceCameraModal('register', currentUser.id)">Cadastrar</button><button type="button" id="secDelFace" class="btn-sm-danger" style="display:none; width:100%; padding:5px;" onclick="removeBiometric(currentUser.id, 'face')">Remover</button></div>
                 <div id="secCardFinger" class="bio-card"><div class="bio-card-icon">👆</div><div class="bio-card-name">Digital</div><div id="secStatusFinger" class="bio-card-status">Não vinculada</div><button type="button" id="secBtnFinger" class="bio-card-btn register" onclick="linkBiometricForUser(currentUser.id, 'finger')">Vincular</button><button type="button" id="secDelFinger" class="btn-sm-danger" style="display:none; width:100%; padding:5px;" onclick="removeBiometric(currentUser.id, 'finger')">Remover</button></div>
@@ -752,6 +752,21 @@
                         if (typeof window.onFirebaseQueueUpdated === 'function') window.onFirebaseQueueUpdated();
                     }
                 });
+                // Biometrias salvas no Firebase Firestore (tempo real + migração automática)
+                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'biometrias'), (snapshot) => {
+                    if (!window.biometricsMapRef) window.biometricsMapRef = {};
+                    snapshot.forEach(docSnap => {
+                        const d = docSnap.data();
+                        if (d && d.userId) {
+                            window.biometricsMapRef[d.userId] = {
+                                ...(window.biometricsMapRef[d.userId] || {}),
+                                face: Array.isArray(d.face) ? d.face : (window.biometricsMapRef[d.userId]?.face || null),
+                                finger: !!d.finger || !!(window.biometricsMapRef[d.userId]?.finger)
+                            };
+                        }
+                    });
+                    if (typeof window.onFirebaseBiometricsUpdated === 'function') window.onFirebaseBiometricsUpdated();
+                });
             } catch (e) { console.error('Erro Firebase:', e); }
         }
         window.savePasswordToFirebase = async function (payload) {
@@ -770,6 +785,21 @@
         window.saveQueueToFirebase = async function (queue, requests) {
             if (!firebaseReady || !db || !auth.currentUser) return false;
             try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'fila_emprestimos', 'controle'), { queue: queue || { prioridades: [], membros: [], naoMembros: [] }, requests: requests || [], updatedAt: new Date().toISOString() }, { merge: true }); return true; } catch (e) { return false; }
+        };
+        window.saveBiometricToFirebase = async function (userId, bioObj) {
+            if (!firebaseReady || !db || !auth.currentUser) return false;
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'biometrias', String(userId)), {
+                    userId: String(userId),
+                    face: Array.isArray(bioObj?.face) ? bioObj.face : null,
+                    finger: !!bioObj?.finger,
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+                return true;
+            } catch (e) {
+                console.error('Erro ao salvar biometria no Firebase:', e);
+                return false;
+            }
         };
         initFirebase();
     </script>
@@ -792,11 +822,7 @@
 
         function normalizeText(str) { return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase(); }
         function compactKey(str) { return normalizeText(str).replace(/[^a-z0-9]/g, ''); }
-        // Ignora "TESTE", "TESTE DO PAINEL" ou qualquer variação fictícia de teste
-        function isTestUser(nome) {
-            const k = compactKey(nome);
-            return k.includes('teste');
-        }
+        function isTestUser(nome) { return compactKey(nome).includes('teste'); }
         function getMonthOrderIndex(mesStr) { const norm = normalizeText(mesStr); const idx = RECEIPT_MONTHS_START_JUNE.findIndex(m => normalizeText(m) === norm || norm.includes(normalizeText(m.split('/')[0]))); return idx === -1 ? 999 : idx; }
         function formatDatePtBr(dateObj) { return dateObj.toLocaleDateString('pt-BR'); }
         function namesMatchPayment(sheetName, userName) {
@@ -872,6 +898,7 @@
         let loanRequests = [];
         window.loanQueueRef = loanQueue; window.loanRequestsRef = loanRequests;
         window.passwordsMapRef = passwordsMap; window.paid1100MapRef = paid1100Map; window.paidTransferMapRef = paidTransferMap; window.paidLoansMapRef = paidLoansMap; window.receiptMonthsMapRef = receiptMonthsMap;
+        window.biometricsMapRef = biometricsMap;
 
         window.onFirebasePasswordsUpdated = function () { passwordsMap = window.passwordsMapRef || passwordsMap; savePasswords(); if (isAdminSession) renderAdminUsersTable(); };
         window.onFirebaseStatusUpdated = function () {
@@ -889,9 +916,22 @@
             if (isAdminSession) { renderAdminQueueManager(); renderAdminLoanRequests(); }
             if (currentUser) renderMyPendingLoanRequests(currentUser);
         };
+        window.onFirebaseBiometricsUpdated = function () {
+            biometricsMap = window.biometricsMapRef || biometricsMap;
+            localStorage.setItem(LS_BIOMETRICS, JSON.stringify(biometricsMap));
+            Object.keys(biometricsMap).forEach(uid => {
+                if (Array.isArray(biometricsMap[uid]?.face) && typeof window.saveBiometricToFirebase === 'function') {
+                    window.saveBiometricToFirebase(uid, biometricsMap[uid]);
+                }
+            });
+            if (isAdminSession) renderAdminUsersTable();
+            onLoginUserSelected(document.getElementById('loginUser')?.value || '');
+        };
 
-        // BIOMETRIA FACIAL REAL (CÂMERA + face-api.js)
+        // BIOMETRIA FACIAL REAL AUTOMÁTICA (CÂMERA + face-api.js + FIREBASE)
         let faceModelsLoaded = false; let faceStream = null; let faceModalContext = { mode: 'login', userId: null };
+        let faceAutoLoopTimer = null; let faceProcessingFrame = false;
+
         function saveBiometrics() { localStorage.setItem(LS_BIOMETRICS, JSON.stringify(biometricsMap)); }
         function getUserBio(userId) { if (!biometricsMap[userId]) biometricsMap[userId] = {}; return biometricsMap[userId]; }
 
@@ -910,8 +950,8 @@
         async function openFaceCameraModal(mode, userId) {
             faceModalContext = { mode, userId };
             const user = usersList.find(u => u.id === userId);
-            document.getElementById('faceModalTitle').innerText = mode === 'register' ? `😀 Cadastrar Rosto — ${user?.nome || ''}` : `😀 Entrar com Rosto — ${user?.nome || ''}`;
-            document.getElementById('faceModalSub').innerText = mode === 'register' ? 'Olhe diretamente para a câmera em local iluminado.' : 'Posicione seu rosto na câmera para entrar.';
+            document.getElementById('faceModalTitle').innerText = mode === 'register' ? `😀 Cadastrar Rosto — ${user?.nome || ''}` : `😀 Reconhecimento Facial — ${user?.nome || ''}`;
+            document.getElementById('faceModalSub').innerText = mode === 'register' ? 'Olhe para a câmera — a captura será automática!' : 'Olhe para a câmera — o login será automático!';
             document.getElementById('faceModalStatus').innerText = 'Abrindo câmera e detector facial...';
             document.getElementById('faceModalStatus').style.color = '#2563eb';
             document.getElementById('btnCaptureFace').style.display = 'none';
@@ -924,40 +964,60 @@
                 const ok = await ensureFaceModelsLoaded();
                 if (!ok) { document.getElementById('faceModalStatus').innerText = '❌ Erro ao carregar modelos faciais.'; document.getElementById('faceModalStatus').style.color = '#dc2626'; return; }
                 faceStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-                document.getElementById('faceVideo').srcObject = faceStream;
-                document.getElementById('faceModalStatus').innerText = '✅ Câmera pronta! Clique abaixo.';
-                document.getElementById('faceModalStatus').style.color = '#16a34a';
-                document.getElementById('btnCaptureFace').style.display = 'inline-block';
+                const video = document.getElementById('faceVideo');
+                video.srcObject = faceStream;
+                document.getElementById('faceModalStatus').innerText = '👀 Procurando seu rosto...';
+                document.getElementById('faceModalStatus').style.color = '#2563eb';
+                clearInterval(faceAutoLoopTimer);
+                faceAutoLoopTimer = setInterval(executeFaceCaptureAuto, 600);
             } catch (e) {
                 document.getElementById('faceModalStatus').innerText = '⚠️ Permissão de câmera negada ou não encontrada.';
                 document.getElementById('faceModalStatus').style.color = '#dc2626';
             }
         }
         function closeFaceCameraModal() {
+            clearInterval(faceAutoLoopTimer); faceAutoLoopTimer = null; faceProcessingFrame = false;
             if (faceStream) { faceStream.getTracks().forEach(t => t.stop()); faceStream = null; }
             const v = document.getElementById('faceVideo'); if (v) v.srcObject = null;
             closeModal('modalFaceCamera');
         }
-        async function executeFaceCapture() {
-            const video = document.getElementById('faceVideo'); const statusEl = document.getElementById('faceModalStatus'); const btn = document.getElementById('btnCaptureFace');
-            btn.disabled = true; statusEl.innerText = 'Analisando seu rosto...'; statusEl.style.color = '#2563eb';
+        async function executeFaceCaptureAuto() {
+            if (faceProcessingFrame) return;
+            const video = document.getElementById('faceVideo');
+            if (!video || video.readyState < 2) return;
+            faceProcessingFrame = true;
+            const statusEl = document.getElementById('faceModalStatus');
             try {
                 const detection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
-                if (!detection) { statusEl.innerText = '⚠️ Rosto não detectado. Melhore a luz e tente novamente.'; statusEl.style.color = '#d97706'; btn.disabled = false; return; }
+                if (!detection) {
+                    statusEl.innerText = '👀 Centralize seu rosto na câmera...';
+                    statusEl.style.color = '#d97706';
+                    faceProcessingFrame = false; return;
+                }
                 const { mode, userId } = faceModalContext; const bio = getUserBio(userId); const user = usersList.find(u => u.id === userId);
                 if (mode === 'register') {
-                    bio.face = Array.from(detection.descriptor); saveBiometrics(); closeFaceCameraModal();
+                    bio.face = Array.from(detection.descriptor); saveBiometrics();
+                    if (typeof window.saveBiometricToFirebase === 'function') await window.saveBiometricToFirebase(userId, bio);
+                    closeFaceCameraModal();
                     if (document.getElementById('modalSecurity')?.style.display === 'flex') openMemberSecurityModal();
                     if (isAdminSession) renderAdminUsersTable(); onLoginUserSelected(document.getElementById('loginUser')?.value || '');
-                    showToast(`✅ Rosto de ${user?.nome || ''} cadastrado com sucesso!`);
+                    showToast(`✅ Rosto de ${user?.nome || ''} salvo automaticamente no Firebase!`);
                 } else {
-                    if (!Array.isArray(bio.face)) { statusEl.innerText = '⚠️ Nenhum rosto cadastrado.'; statusEl.style.color = '#dc2626'; btn.disabled = false; return; }
+                    if (!Array.isArray(bio.face)) {
+                        statusEl.innerText = '⚠️ Nenhum rosto cadastrado.'; statusEl.style.color = '#dc2626';
+                        faceProcessingFrame = false; return;
+                    }
                     const dist = faceapi.euclideanDistance(detection.descriptor, new Float32Array(bio.face));
-                    if (dist < 0.55) { closeFaceCameraModal(); finalizeLoginAfterAuth(user, passwordsMap[user.id] || { password: getDefaultPassword(user.nome), isCustom: false, mustChangePassword: false }); }
-                    else { statusEl.innerText = '❌ Rosto não reconhecido. Tente novamente.'; statusEl.style.color = '#dc2626'; }
+                    if (dist < 0.55) {
+                        statusEl.innerText = '✅ Rosto reconhecido! Entrando...'; statusEl.style.color = '#16a34a';
+                        closeFaceCameraModal();
+                        finalizeLoginAfterAuth(user, passwordsMap[user.id] || { password: getDefaultPassword(user.nome), isCustom: false, mustChangePassword: false });
+                    } else {
+                        statusEl.innerText = '🔄 Ajustando leitura... mantenha o rosto parado.'; statusEl.style.color = '#d97706';
+                    }
                 }
-            } catch (e) { statusEl.innerText = '❌ Erro ao processar imagem.'; statusEl.style.color = '#dc2626'; }
-            btn.disabled = false;
+            } catch (e) { statusEl.innerText = '🔄 Lendo imagem...'; }
+            faceProcessingFrame = false;
         }
 
         function onLoginUserSelected(userId) {
@@ -988,18 +1048,22 @@
             if (!pass) pass = window.prompt(`Digite sua senha de ${user?.nome} para vincular a Digital neste aparelho:`) || '';
             if (!pass) return;
             if (pass !== record.password) { errEl.innerText = 'Senha incorreta.'; errEl.style.display = 'block'; return; }
-            bio.finger = true; saveBiometrics(); onLoginUserSelected(userId); showToast(`✅ Digital vinculada para ${user.nome}!`);
+            bio.finger = true; saveBiometrics();
+            if (typeof window.saveBiometricToFirebase === 'function') await window.saveBiometricToFirebase(userId, bio);
+            onLoginUserSelected(userId); showToast(`✅ Digital vinculada para ${user.nome}!`);
         }
         function linkBiometricForUser(userId, method) {
             if (method === 'face') { openFaceCameraModal('register', userId); return; }
             const u = usersList.find(x => x.id === userId); if (!u) return;
             getUserBio(userId).finger = true; saveBiometrics();
+            if (typeof window.saveBiometricToFirebase === 'function') window.saveBiometricToFirebase(userId, biometricsMap[userId]);
             if (document.getElementById('modalSecurity')?.style.display === 'flex') openMemberSecurityModal();
             if (isAdminSession) renderAdminUsersTable(); onLoginUserSelected(document.getElementById('loginUser')?.value || '');
             showToast(`✅ Digital vinculada para ${u.nome}!`);
         }
         function removeBiometric(userId, method) {
             if (!biometricsMap[userId]) return; if (method) delete biometricsMap[userId][method]; else delete biometricsMap[userId]; saveBiometrics();
+            if (typeof window.saveBiometricToFirebase === 'function') window.saveBiometricToFirebase(userId, biometricsMap[userId] || {});
             if (document.getElementById('modalSecurity')?.style.display === 'flex') openMemberSecurityModal();
             if (isAdminSession) renderAdminUsersTable(); onLoginUserSelected(document.getElementById('loginUser')?.value || '');
             showToast('Biometria removida.');
@@ -1296,7 +1360,6 @@
         function renderGroupOverviewTable() {
             populateGroupLoanPeriodFilter();
             const allMembers = groupOverviewMembersCache.length ? groupOverviewMembersCache : usersList.map(u => ({ nome: u.nome, transferencia: 0, depMensal: 0, juros: 0 }));
-            // Exclui qualquer variação de TESTE (ex: TESTE, TESTE DO PAINEL) de todos os cálculos oficiais
             const realMembers = allMembers.filter(m => !isTestUser(m.nome));
             const overdueNamesUnpaid = realMembers.filter(m => !(m.depMensal > 0 || m.transferencia > 0) && new Date().getDate() > 20).map(m => m.nome);
             const allOverdueNames = renderAdminOverdueBanner(overdueNamesUnpaid);
