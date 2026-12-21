@@ -794,7 +794,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'meu-caixinha-2027';
         const fallbackFirebaseConfig = {
@@ -876,9 +876,25 @@
             if (!firebaseReady || !db || !auth.currentUser) return false;
             try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'participantes', String(memberObj.id)), { ...memberObj, updatedAt: new Date().toISOString() }, { merge: true }); return true; } catch (e) { return false; }
         };
+        window.deleteMemberFromFirebase = async function (memberId) {
+            if (!firebaseReady || !db || !auth.currentUser) return false;
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'participantes', String(memberId)));
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'senhas', String(memberId)));
+                return true;
+            } catch (e) { return false; }
+        };
         window.saveVisitorToFirebase = async function (visitorObj) {
             if (!firebaseReady || !db || !auth.currentUser) return false;
             try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'visitantes', String(visitorObj.id)), { ...visitorObj, updatedAt: new Date().toISOString() }, { merge: true }); return true; } catch (e) { return false; }
+        };
+        window.deleteVisitorFromFirebase = async function (visitorId) {
+            if (!firebaseReady || !db || !auth.currentUser) return false;
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'visitantes', String(visitorId)));
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'senhas', String(visitorId)));
+                return true;
+            } catch (e) { return false; }
         };
         window.saveStatusToFirebase = async function (paid1100, paidTransfer, paidLoans, receiptMonths, customLoanCap, visitorLoanCap) {
             if (!firebaseReady || !db || !auth.currentUser) return false;
@@ -1784,8 +1800,54 @@
         }
 
         function openEditUserModal(id) { const u = usersList.find(x => x.id === id); if (!u) return; editTargetUserId = id; document.getElementById('editUserName').value = u.nome; document.getElementById('editUserPrep').value = u.preposicao || 'da'; document.getElementById('editUserGid').value = u.gid; document.getElementById('editUserCotas').value = String(u.cotas || 1); document.getElementById('editUserReceiptMonth').value = getReceiptMonthForMember(u.nome, 1); document.getElementById('editUserReceiptMonth2').value = getReceiptMonthForMember(u.nome, 2); toggleEditUserCota2Field(); document.getElementById('modalEditUser').style.display = 'flex'; }
-        async function confirmEditUser() { const u = usersList.find(x => x.id === editTargetUserId); if (!u) return; u.nome = document.getElementById('editUserName').value.trim() || u.nome; u.gid = document.getElementById('editUserGid').value.trim() || u.gid; u.cotas = Number(document.getElementById('editUserCotas').value) || 1; u.mesRecebimento = document.getElementById('editUserReceiptMonth').value; if (u.cotas >= 2) u.mesRecebimento2 = document.getElementById('editUserReceiptMonth2').value; saveUsers(); if (typeof window.saveMemberToFirebase === 'function') await window.saveMemberToFirebase(u); populateLoginDropdown(); populateMemberSelects(); renderAdminUsersTable(); renderReceiptsTable(); closeModal('modalEditUser'); showToast('Atualizado!'); }
-        function deleteParticipant(id) { usersList = usersList.filter(x => x.id !== id); visitorsList = visitorsList.filter(x => x.id !== id); saveUsers(); localStorage.setItem(LS_VISITORS, JSON.stringify(visitorsList)); renderAdminUsersTable(); populateLoginDropdown(); showToast('Removido.'); }
+        async function confirmEditUser() {
+            const u = usersList.find(x => x.id === editTargetUserId); if (!u) return;
+            const oldName = u.nome;
+            u.nome = document.getElementById('editUserName').value.trim() || u.nome;
+            u.gid = document.getElementById('editUserGid').value.trim() || u.gid;
+            u.cotas = Number(document.getElementById('editUserCotas').value) || 1;
+            u.mesRecebimento = document.getElementById('editUserReceiptMonth').value;
+            if (u.cotas >= 2) u.mesRecebimento2 = document.getElementById('editUserReceiptMonth2').value;
+            saveUsers();
+            if (typeof window.saveMemberToFirebase === 'function') await window.saveMemberToFirebase(u);
+            await sendToAppsScript({ tipo: 'editar_membro', gid: u.gid, oldName, newName: u.nome, mesRecebimento: u.mesRecebimento });
+            populateLoginDropdown(); populateMemberSelects(); renderAdminUsersTable(); renderReceiptsTable(); renderGroupOverviewTable();
+            closeModal('modalEditUser');
+            showToast('✅ Participante atualizado no painel e na planilha!');
+        }
+
+        async function deleteParticipant(id) {
+            const u = usersList.find(x => x.id === id) || visitorsList.find(x => x.id === id);
+            if (!u || !confirm(`Remover "${u.nome}" de todas as telas, do Firebase e da planilha?`)) return;
+
+            if (!u.isVisitor) {
+                await sendToAppsScript({ tipo: 'excluir_membro', gid: u.gid, nome: u.nome });
+                if (typeof window.deleteMemberFromFirebase === 'function') {
+                    await window.deleteMemberFromFirebase(id);
+                }
+            } else {
+                if (typeof window.deleteVisitorFromFirebase === 'function') {
+                    await window.deleteVisitorFromFirebase(id);
+                }
+            }
+
+            usersList = usersList.filter(x => x.id !== id);
+            visitorsList = visitorsList.filter(x => x.id !== id);
+            groupOverviewMembersCache = groupOverviewMembersCache.filter(m => !namesMatchPayment(m.nome, u.nome));
+            delete passwordsMap[id];
+
+            saveUsers();
+            savePasswords();
+            localStorage.setItem(LS_VISITORS, JSON.stringify(visitorsList));
+
+            populateLoginDropdown();
+            populateMemberSelects();
+            renderAdminUsersTable();
+            renderReceiptsTable();
+            renderGroupOverviewTable();
+            showToast(`🗑️ ${u.nome} removido(a) do painel, do Firebase e da planilha!`);
+        }
+
         function openAdminPasswordModal(id) { const u = getAllAccounts().find(x => x.id === id); if (!u) return; modalTargetUserId = id; modalIsForcedSelf = false; document.getElementById('modalPassTitle').innerText = `Alterar Senha — ${u.nome}`; document.getElementById('modalNewPass').value = passwordsMap[id]?.password || getDefaultPassword(u.nome); document.getElementById('modalForceWrap').style.display = 'flex'; document.getElementById('modalCancelBtn').style.display = 'inline-block'; document.getElementById('modalPassword').style.display = 'flex'; }
         async function confirmPasswordChange() { const np = document.getElementById('modalNewPass').value.trim(); if (!np) return; const u = getAllAccounts().find(x => x.id === modalTargetUserId); if (!u) return; const mc = modalIsForcedSelf ? false : document.getElementById('modalForceChange').checked; const ok = (typeof window.savePasswordToFirebase === 'function') ? await window.savePasswordToFirebase({ userId: u.id, nome: u.nome, password: np, isCustom: true, mustChangePassword: mc }) : false; if (!ok) { showToast('⚠️ Erro ao salvar no Firebase.'); return; } passwordsMap[u.id] = { password: np, isCustom: true, mustChangePassword: mc }; savePasswords(); closeModal('modalPassword'); if (modalIsForcedSelf) { modalIsForcedSelf = false; openApp(); } else renderAdminUsersTable(); showToast('✅ Senha salva no Firebase!'); }
 
