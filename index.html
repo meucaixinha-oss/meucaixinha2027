@@ -269,10 +269,15 @@
                 <div id="loginError" class="login-error"></div>
             </form>
 
-            <div class="login-divider">não faz parte do caixinha?</div>
-            <button type="button" class="btn-secondary" style="width:100%;" onclick="openVisitorRegisterModal('login')">
-                👤 Entrar / Cadastrar como Visitante (Não Membro)
-            </button>
+            <div class="login-divider">acesso para não membros ou demonstração</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+                <button type="button" class="btn-secondary" style="width:100%;" onclick="openVisitorRegisterModal('login')">
+                    👤 Entrar / Cadastrar como Visitante (Não Membro)
+                </button>
+                <button type="button" class="btn-primary" style="width:100%; margin-top:0; background:linear-gradient(135deg,#0f172a 0%,#16a34a 100%);" onclick="enterDemoTestMode()">
+                    🧪 TESTE O PAINEL (Demonstração)
+                </button>
+            </div>
         </div>
     </div>
 
@@ -307,7 +312,7 @@
 
         <main class="main-content">
 
-            <!-- SEÇÃO A: VISÃO GERAL (PARTICIPANTES & VISITANTES) -->
+            <!-- SEÇÃO A: VISÃO GERAL (PARTICIPANTES, VISITANTES & TESTE) -->
             <section id="sectionDashboard">
                 <div class="header-row">
                     <div class="header-actions">
@@ -332,12 +337,22 @@
 
                 <div id="participantOverdueBanner" class="alert-banner danger"></div>
 
+                <!-- BANNER DE DEMONSTRAÇÃO (TESTE O PAINEL) -->
+                <div id="demoWelcomeBanner" class="accountant-card" style="display:none; background:linear-gradient(135deg,#0f172a 0%,#15803d 100%);">
+                    <h3>🧪 Modo Demonstração — TESTE O PAINEL</h3>
+                    <ul>
+                        <li>Você está testando o painel! <strong>Nenhuma ação aqui é salva de verdade</strong> no banco de dados ou na planilha.</li>
+                        <li><strong>Quer entrar para o Meu Caixinha 2027?</strong> Membros recebem <strong>R$ 1.100,00</strong>, têm limite maior (até <strong>R$ 500 por cota / R$ 700 para 2+ cotas</strong>) e ganham <strong>15% de volta</strong> nos juros de empréstimo!</li>
+                        <li>Fale com o <strong>Joabe</strong> para garantir sua vaga no grupo.</li>
+                    </ul>
+                </div>
+
                 <!-- BANNER INFORMATIVO EXCLUSIVO PARA VISITANTES (NÃO MEMBROS) -->
                 <div id="visitorWelcomeBanner" class="accountant-card" style="display:none; background:linear-gradient(135deg,#0f172a 0%,#334155 100%);">
                     <h3>👤 Painel do Visitante (Não Membro) — Limite Máximo de R$ 100,00</h3>
                     <ul>
                         <li>Você pediu <strong id="visTotalYear">R$ 0,00</strong> no ano em empréstimos.</li>
-                        <li>Se você fosse <strong>Membro do Caixinha</strong>, teria acumulado <strong id="visWouldEarn">R$ 0,00</strong> de bônus (15% dos juros)!</li>
+                        <li>Se você fosse <strong>Membro do Caixinha</strong>, teria acumulado <strong id="visWouldEarn">R$ 0,00</strong> de bônus (15% dos juros) e teria limite de até <strong>R$ 500,00 por cota</strong>!</li>
                         <li><strong>Regra fixa:</strong> não importa quantos dias fique com o valor, o pagamento é sempre o valor integral combinado (+30%).</li>
                     </ul>
                 </div>
@@ -627,20 +642,40 @@
         </main>
     </div>
 
-    <!-- MODAL: ÁREA DO VISITANTE (ENTRAR POR CPF OU CADASTRAR) -->
+    <!-- MODAL: ÁREA DO VISITANTE (MESMA EXPERIÊNCIA DOS MEMBROS: NOME/CPF + BIOMETRIA + SENHA) -->
     <div id="modalVisitorRegister" class="modal-backdrop">
         <div class="modal-card">
             <h2>👤 Área do Visitante</h2>
             <div class="sub-tabs" style="width:100%; display:flex; margin:10px 0 14px;">
-                <button type="button" class="sub-tab-btn active" id="tabVisLogin" style="flex:1;" onclick="switchVisitorModalTab('login')">Entrar (CPF)</button>
+                <button type="button" class="sub-tab-btn active" id="tabVisLogin" style="flex:1;" onclick="switchVisitorModalTab('login')">Entrar</button>
                 <button type="button" class="sub-tab-btn" id="tabVisReg" style="flex:1;" onclick="switchVisitorModalTab('register')">Cadastrar</button>
             </div>
 
             <form id="formVisitorLogin" onsubmit="handleVisitorLogin(event)">
                 <div class="form-group">
-                    <label for="visLoginCpf">Seu CPF</label>
-                    <input type="text" id="visLoginCpf" class="form-input" placeholder="000.000.000-00" required>
+                    <label for="visLoginName">Seu Nome (ou CPF)</label>
+                    <input type="text" id="visLoginName" class="form-input" placeholder="Digite seu nome ou CPF" oninput="onVisitorLoginInput(this.value)" required>
                 </div>
+
+                <div id="visBioMethodsSection" class="bio-methods-section" style="margin:10px 0 14px;">
+                    <div class="bio-methods-title">Acesso Rápido por Biometria</div>
+                    <div class="bio-grid">
+                        <div id="visBioCardFace" class="bio-card">
+                            <div class="bio-card-icon">😀</div>
+                            <div class="bio-card-name">Facial</div>
+                            <div id="visBioStatusFace" class="bio-card-status">Não cadastrada</div>
+                            <button type="button" id="visBtnBioFace" class="bio-card-btn register" onclick="handleVisitorBioAction('face')">Cadastrar</button>
+                        </div>
+                        <div id="visBioCardFinger" class="bio-card">
+                            <div class="bio-card-icon">👆</div>
+                            <div class="bio-card-name">Digital</div>
+                            <div id="visBioStatusFinger" class="bio-card-status">Não vinculada</div>
+                            <button type="button" id="visBtnBioFinger" class="bio-card-btn register" onclick="handleVisitorBioAction('finger')">Vincular</button>
+                        </div>
+                    </div>
+                    <div class="login-divider">ou entre com sua senha</div>
+                </div>
+
                 <div class="form-group">
                     <label for="visLoginPass">Sua Senha</label>
                     <input type="password" id="visLoginPass" class="form-input" placeholder="Digite sua senha" required>
@@ -998,6 +1033,22 @@
             return [...members, ...visitors];
         }
 
+        // MODO DEMONSTRAÇÃO: TESTE O PAINEL (SEM SALVAR NADA REAL)
+        function enterDemoTestMode() {
+            currentUser = {
+                id: 'teste_demo',
+                nome: 'TESTE DO PAINEL',
+                isAdmin: false,
+                isVisitor: false,
+                isDemo: true,
+                cotas: 1,
+                mesRecebimento: 'Outubro/2027'
+            };
+            isAdminSession = false;
+            openApp();
+            showToast('🧪 Modo demonstração! Explore à vontade — nada será salvo de verdade.');
+        }
+
         function switchUsersSubTab(mode) {
             usersViewMode = mode;
             document.getElementById('subTabUsersMembers').classList.toggle('active', mode === 'members');
@@ -1020,16 +1071,85 @@
             document.getElementById('modalVisitorRegister').style.display = 'flex';
         }
 
+        function findVisitorByNameOrCpf(val) {
+            const raw = String(val || '').trim();
+            const digits = raw.replace(/\D/g, '');
+            const key = compactKey(raw);
+            if (!raw) return null;
+            return (visitorsList || []).find(v =>
+                (digits && digits.length >= 11 && String(v.cpf || '').replace(/\D/g, '') === digits) ||
+                (key && compactKey(v.nome) === key)
+            ) || null;
+        }
+
+        function onVisitorLoginInput(val) {
+            const sec = document.getElementById('visBioMethodsSection');
+            if (!sec) return;
+            const visitor = findVisitorByNameOrCpf(val);
+            if (!visitor) { sec.style.display = 'none'; return; }
+            sec.style.display = 'block';
+            const bio = getUserBio(visitor.id);
+            const hasFace = Array.isArray(bio.face) && bio.face.length > 0;
+            const hasFinger = !!bio.finger;
+            document.getElementById('visBioCardFace').classList.toggle('active', hasFace);
+            document.getElementById('visBioStatusFace').innerText = hasFace ? '✅ Cadastrada' : 'Não cadastrada';
+            document.getElementById('visBtnBioFace').innerText = hasFace ? 'Entrar' : 'Cadastrar';
+            document.getElementById('visBtnBioFace').className = `bio-card-btn ${hasFace ? 'login' : 'register'}`;
+            document.getElementById('visBioCardFinger').classList.toggle('active', hasFinger);
+            document.getElementById('visBioStatusFinger').innerText = hasFinger ? '✅ Vinculada' : 'Não vinculada';
+            document.getElementById('visBtnBioFinger').innerText = hasFinger ? 'Entrar' : 'Vincular';
+            document.getElementById('visBtnBioFinger').className = `bio-card-btn ${hasFinger ? 'login' : 'register'}`;
+        }
+
+        async function handleVisitorBioAction(method) {
+            const val = document.getElementById('visLoginName').value;
+            const err = document.getElementById('visLoginError');
+            err.style.display = 'none';
+            const visitor = findVisitorByNameOrCpf(val);
+            if (!visitor) {
+                err.innerText = 'Digite seu Nome completo ou CPF cadastrado.';
+                err.style.display = 'block';
+                return;
+            }
+            const bio = getUserBio(visitor.id);
+            const rec = passwordsMap[visitor.id] || { password: '', isCustom: true, mustChangePassword: false };
+
+            if (method === 'face') {
+                if (Array.isArray(bio.face) && bio.face.length > 0) {
+                    closeModal('modalVisitorRegister');
+                    await openFaceCameraModal('login', visitor.id);
+                    return;
+                }
+                let pass = document.getElementById('visLoginPass').value || window.prompt(`Confirme sua senha de ${visitor.nome} para cadastrar seu rosto:`) || '';
+                if (!pass || pass !== rec.password) { err.innerText = 'Senha incorreta.'; err.style.display = 'block'; return; }
+                closeModal('modalVisitorRegister');
+                await openFaceCameraModal('register', visitor.id);
+                return;
+            }
+            if (bio.finger) {
+                closeModal('modalVisitorRegister');
+                finalizeLoginAfterAuth(visitor, rec);
+                return;
+            }
+            let pass = document.getElementById('visLoginPass').value || window.prompt(`Confirme sua senha de ${visitor.nome} para vincular a Digital:`) || '';
+            if (!pass || pass !== rec.password) { err.innerText = 'Senha incorreta.'; err.style.display = 'block'; return; }
+            bio.finger = true;
+            saveBiometrics();
+            if (typeof window.saveBiometricToFirebase === 'function') await window.saveBiometricToFirebase(visitor.id, bio);
+            onVisitorLoginInput(val);
+            showToast(`✅ Digital vinculada para ${visitor.nome}!`);
+        }
+
         function handleVisitorLogin(e) {
             e.preventDefault();
-            const cpfInput = String(document.getElementById('visLoginCpf').value || '').replace(/\D/g, '');
+            const val = document.getElementById('visLoginName').value;
             const pass = document.getElementById('visLoginPass').value;
             const err = document.getElementById('visLoginError');
             err.style.display = 'none';
 
-            const visitor = (visitorsList || []).find(v => String(v.cpf || '').replace(/\D/g, '') === cpfInput);
+            const visitor = findVisitorByNameOrCpf(val);
             if (!visitor) {
-                err.innerText = 'CPF não encontrado. Clique na aba "Cadastrar" para criar sua conta.';
+                err.innerText = 'Nome ou CPF não encontrado. Clique na aba "Cadastrar" para criar sua conta.';
                 err.style.display = 'block';
                 return;
             }
@@ -1234,7 +1354,9 @@
             showToast(`🗑️ ${label} removida com sucesso!`);
         }
         function openMemberSecurityModal() {
-            if (!currentUser) return; const bio = getUserBio(currentUser.id);
+            if (!currentUser) return;
+            if (currentUser.isDemo) { showToast('🧪 No modo demonstração, a biometria e a senha ficam bloqueadas.'); return; }
+            const bio = getUserBio(currentUser.id);
             const hasFace = Array.isArray(bio.face) && bio.face.length > 0; const hasFinger = !!bio.finger;
             document.getElementById('secCardFace').classList.toggle('active', hasFace); document.getElementById('secStatusFace').innerText = hasFace ? '✅ Cadastrada' : 'Não cadastrada';
             document.getElementById('secBtnFace').innerText = hasFace ? 'Recadastrar' : 'Cadastrar'; document.getElementById('secDelFace').style.display = hasFace ? 'block' : 'none';
@@ -1243,7 +1365,8 @@
             document.getElementById('secNewPass').value = ''; document.getElementById('modalSecurity').style.display = 'flex';
         }
         async function saveMemberOwnPassword() {
-            if (!currentUser) return; const np = document.getElementById('secNewPass').value.trim(); if (!np) { showToast('Digite uma nova senha.'); return; }
+            if (!currentUser || currentUser.isDemo) return;
+            const np = document.getElementById('secNewPass').value.trim(); if (!np) { showToast('Digite uma nova senha.'); return; }
             const ok = (typeof window.savePasswordToFirebase === 'function') ? await window.savePasswordToFirebase({ userId: currentUser.id, nome: currentUser.nome, password: np, isCustom: true, mustChangePassword: false }) : false;
             if (!ok) { showToast('⚠️ Erro ao salvar no Firebase.'); return; }
             passwordsMap[currentUser.id] = { password: np, isCustom: true, mustChangePassword: false }; window.passwordsMapRef = passwordsMap; savePasswords();
@@ -1251,7 +1374,7 @@
         }
         function finalizeLoginAfterAuth(user, record) {
             currentUser = user; isAdminSession = !!user.isAdmin;
-            if (!user.isVisitor && (!record.isCustom || !!record.mustChangePassword)) {
+            if (!user.isVisitor && !user.isDemo && (!record.isCustom || !!record.mustChangePassword)) {
                 modalTargetUserId = user.id; modalIsForcedSelf = true;
                 document.getElementById('modalPassTitle').innerText = 'Troca de Senha Obrigatória';
                 document.getElementById('modalPassSub').innerText = 'Defina uma nova senha pessoal para continuar.';
@@ -1283,6 +1406,10 @@
         function updateReqLoanDuePreview() { const el = document.getElementById('reqLoanDuePreview'); if (!el) return; const d30 = new Date(); d30.setDate(d30.getDate() + 30); const d20 = new Date(); d20.setDate(d20.getDate() + 20); el.innerHTML = `📅 Devolução em <strong>30 dias: ${formatDatePtBr(d30)}</strong> • Devolva em até <strong>20 dias (${formatDatePtBr(d20)})</strong> e garanta seu nome na <strong>Fila de Prioridade</strong>!`; }
         async function handleMemberLoanRequest(e) {
             e.preventDefault(); if (!currentUser) return;
+            if (currentUser.isDemo) {
+                showToast('🧪 Modo demonstração! Em uma conta real, sua solicitação iria direto para o Joabe.');
+                return;
+            }
             const valor = parseFloat(document.getElementById('reqLoanAmount').value) || 0;
             const pix = document.getElementById('reqLoanPix').value.trim();
             if (valor <= 0 || !pix) return;
@@ -1355,7 +1482,7 @@
             const totalCotas = Number(user.cotas) || 1;
             const maxCotaLimit = isVis ? adminVisitorLoanCap : (totalCotas >= 2 ? 700 : 500);
             const monthLimit = isVis ? adminVisitorLoanCap : Math.min(maxCotaLimit, limInfo.limit);
-            const openLoans = memberLoans.filter(l => getLoanStatusInfo(l).code !== 'ok');
+            const openLoans = user.isDemo ? [] : memberLoans.filter(l => getLoanStatusInfo(l).code !== 'ok');
             const usedWithInterest = openLoans.reduce((s, l) => s + ((Number(l.valor) || 0) * 1.30), 0);
             const availableCota = Math.max(0, maxCotaLimit - usedWithInterest); const availableMonth = Math.max(0, monthLimit - usedWithInterest);
             const pct = maxCotaLimit > 0 ? Math.min(100, Math.round((usedWithInterest / maxCotaLimit) * 100)) : 0;
@@ -1419,7 +1546,7 @@
         function formatNowPtBr() { const n = new Date(); return `${n.toLocaleDateString('pt-BR')} às ${n.toLocaleTimeString('pt-BR')}`; }
         async function togglePaid1100(nome) { const k = normalizeText(nome); paid1100Map[k] = paid1100Map[k] ? false : formatNowPtBr(); localStorage.setItem(LS_PAID_1100, JSON.stringify(paid1100Map)); renderGroupOverviewTable(); if (typeof window.saveStatusToFirebase === 'function') await window.saveStatusToFirebase(paid1100Map, paidTransferMap, paidLoansMap, receiptMonthsMap); await sendToAppsScript({ tipo: 'status_1100', gid: GID_GROUP_OVERVIEW, participante: nome, pago: !!paid1100Map[k], valor: paid1100Map[k] ? 1100 : 0 }); showToast(`${nome}: PG de R$ 1.100 atualizado.`); }
         async function togglePaidTransfer(nome, valor) { const k = normalizeText(nome); paidTransferMap[k] = paidTransferMap[k] ? false : formatNowPtBr(); localStorage.setItem(LS_PAID_TRANSFER, JSON.stringify(paidTransferMap)); renderGroupOverviewTable(); if (typeof window.saveStatusToFirebase === 'function') await window.saveStatusToFirebase(paid1100Map, paidTransferMap, paidLoansMap, receiptMonthsMap); await sendToAppsScript({ tipo: 'status_transferencia', gid: GID_GROUP_OVERVIEW, participante: nome, pago: !!paidTransferMap[k], valor: Number(valor) || 0 }); showToast(`${nome}: Transferência atualizada.`); }
-        function toggleSelfPasswordVisibility() { if (!currentUser) return; const b = document.getElementById('selfPasswordBanner'); const v = document.getElementById('selfPasswordValue'); if (!b || !v) return; if (b.style.display === 'none' || !b.style.display) { v.innerText = (passwordsMap[currentUser.id] || { password: getDefaultPassword(currentUser.nome) }).password; b.style.display = 'flex'; } else b.style.display = 'none'; }
+        function toggleSelfPasswordVisibility() { if (!currentUser || currentUser.isDemo) { showToast('🧪 Indisponível no modo demonstração.'); return; } const b = document.getElementById('selfPasswordBanner'); const v = document.getElementById('selfPasswordValue'); if (!b || !v) return; if (b.style.display === 'none' || !b.style.display) { v.innerText = (passwordsMap[currentUser.id] || { password: getDefaultPassword(currentUser.nome) }).password; b.style.display = 'flex'; } else b.style.display = 'none'; }
         function toggleAdminRowPassword(id) { revealedPasswordsMap[id] = !revealedPasswordsMap[id]; renderAdminUsersTable(); }
         function toggleAllAdminPasswords() { allPasswordsRevealed = !allPasswordsRevealed; getAllAccounts().forEach(u => { revealedPasswordsMap[u.id] = allPasswordsRevealed; }); const b = document.getElementById('btnToggleAllPasswords'); if (b) b.innerText = allPasswordsRevealed ? '🙈 Ocultar Todas' : '👁️ Mostrar Todas'; renderAdminUsersTable(); }
         function clearGroupFilters() { document.getElementById('filterGrpMember').value = ''; document.getElementById('filterGrpStatus').value = 'all'; document.getElementById('filterGrp1100').value = 'all'; renderGroupOverviewTable(); }
@@ -1451,7 +1578,7 @@
         function saveUsers() { localStorage.setItem(LS_USERS, JSON.stringify(usersList)); }
         function savePasswords() { localStorage.setItem(LS_PASSWORDS, JSON.stringify(passwordsMap)); }
 
-        // Login dropdown exibe APENAS membros do caixinha (visitantes entram por CPF)
+        // Login dropdown exibe APENAS membros do caixinha (visitantes entram por Nome/CPF no modal)
         function populateLoginDropdown() {
             const s = document.getElementById('loginUser'); if (!s) return;
             s.innerHTML = '<option value="" selected disabled>Selecione seu usuário (Membro)...</option>' +
@@ -1487,7 +1614,7 @@
         }
         function openApp() {
             document.getElementById('loginScreen').style.display = 'none'; document.getElementById('appShell').style.display = 'block';
-            document.getElementById('sidebarUserBadge').innerText = isAdminSession ? `${currentUser.nome} (Admin)` : (currentUser.isVisitor ? `${currentUser.nome} (Visitante)` : currentUser.nome);
+            document.getElementById('sidebarUserBadge').innerText = isAdminSession ? `${currentUser.nome} (Admin)` : (currentUser.isDemo ? 'TESTE DO PAINEL' : (currentUser.isVisitor ? `${currentUser.nome} (Visitante)` : currentUser.nome));
             ['navGroupOverview', 'navPayments', 'navLoans', 'navReceipts', 'navUsers', 'mobGroupOverview', 'mobPayments', 'mobLoans', 'mobReceipts', 'mobUsers'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = isAdminSession ? (id.startsWith('mob') ? 'inline-block' : 'flex') : 'none'; });
             document.getElementById('adminSwitcher').style.display = isAdminSession ? 'flex' : 'none';
             populateMemberSelects(); if (isAdminSession) switchAdminTab('groupOverview'); else switchAdminTab('dashboard');
@@ -1507,6 +1634,7 @@
 
         function renderParticipantOverdueBanner(user, mp, ml) {
             const b = document.getElementById('participantOverdueBanner'); if (!b) return;
+            if (user.isDemo) { b.style.display = 'none'; return; }
             const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
             const items = []; const today = new Date(); today.setHours(0, 0, 0, 0);
             if (!user.isVisitor && !isTestUser(user.nome)) {
@@ -1534,16 +1662,33 @@
         }
 
         async function carregarDashboard(userId) {
-            const user = getAllAccounts().find(u => u.id === userId) || currentUser; if (!user) return;
+            const user = currentUser?.isDemo ? currentUser : (getAllAccounts().find(u => u.id === userId) || currentUser);
+            if (!user) return;
             const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            document.getElementById('dashboardTitle').innerText = user.isVisitor ? `Área do Visitante — ${user.nome}` : `Gestão Financeira - ${user.nome}`;
+            document.getElementById('dashboardTitle').innerText = user.isDemo ? '🧪 Painel de Demonstração — TESTE' : (user.isVisitor ? `Área do Visitante — ${user.nome}` : `Gestão Financeira - ${user.nome}`);
             document.getElementById('dashboardUpdateTime').innerText = `ÚLTIMA ATUALIZAÇÃO: ${new Date().toLocaleDateString('pt-BR')} ${new Date().toLocaleTimeString('pt-BR')}`;
-            if (!loansHistory.length) await loadLoansFromSheet();
-            const ml = loansHistory.filter(l => namesMatchPayment(l.participante, user.nome));
-            const mp = paymentsHistory.filter(p => namesMatchPayment(p.participante, user.nome));
 
+            const demoBanner = document.getElementById('demoWelcomeBanner');
             const visBanner = document.getElementById('visitorWelcomeBanner');
-            if (user.isVisitor) {
+            demoBanner.style.display = user.isDemo ? 'block' : 'none';
+
+            if (!user.isDemo && !loansHistory.length) await loadLoansFromSheet();
+            const ml = user.isDemo ? [] : loansHistory.filter(l => namesMatchPayment(l.participante, user.nome));
+            const mp = user.isDemo ? [] : paymentsHistory.filter(p => namesMatchPayment(p.participante, user.nome));
+
+            if (user.isDemo) {
+                visBanner.style.display = 'none';
+                document.getElementById('kpiTotalLabel').innerText = 'Exemplo de Ganho no Ano';
+                document.getElementById('kpiTotalDeposited').innerText = 'R$ 1.850,00';
+                document.getElementById('kpiForecastLabel').innerText = 'Recebimento Programado';
+                document.getElementById('kpiForecast').innerText = 'Seu pagamento de R$1.100 será em Outubro';
+                document.getElementById('memberTopTableCard').style.display = 'block';
+                document.getElementById('memberBottomTableCard').style.display = 'block';
+                document.getElementById('tableHeadTop').innerHTML = `<tr><th>TRANSFERÊNCIA</th><th>COTA / MEMBRO</th><th>DEP MENSAL</th><th>PARCELAS</th><th>JUROS (Cota 1)</th></tr>`;
+                document.getElementById('tableBodyTop').innerHTML = `<tr><td><strong>R$ 150,00</strong></td><td><span class="status-badge default">TESTE DO PAINEL</span></td><td>R$ 150,00</td><td>1</td><td>R$ 15,00</td></tr>`;
+                document.getElementById('tableHeadBottom').innerHTML = `<tr><th>DESCRIÇÃO</th><th>DESCONTO</th><th>GANHO</th></tr>`;
+                document.getElementById('tableBodyBottom').innerHTML = `<tr class="cota-group-row cota1"><td colspan="3">🔵 Cota 1 (Exemplo)</td></tr><tr><td><strong>PAGAMENTO ANTECIPADO COTA 1 (Outubro/2027)</strong></td><td>R$ 0,00</td><td>R$ 0,00 (⏳ Exemplo)</td></tr><tr><td><strong>GANHO DE EMPRÉSTIMO (15% volta pra você!)</strong></td><td>R$ 0,00</td><td><strong>R$ 15,00</strong></td></tr>`;
+            } else if (user.isVisitor) {
                 visBanner.style.display = 'block';
                 const totalAsked = ml.reduce((s, l) => s + (Number(l.valor) || 0), 0);
                 document.getElementById('visTotalYear').innerText = fmt(totalAsked);
