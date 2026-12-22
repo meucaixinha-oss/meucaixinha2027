@@ -642,7 +642,7 @@
         </main>
     </div>
 
-    <!-- MODAL: ÁREA DO VISITANTE (MESMA APRESENTAÇÃO VISUAL DOS MEMBROS) -->
+    <!-- MODAL: ÁREA DO VISITANTE -->
     <div id="modalVisitorRegister" class="modal-backdrop">
         <div class="modal-card" style="text-align:center;">
             <div class="login-logo" style="margin-bottom:10px;">👤</div>
@@ -1632,17 +1632,33 @@
             if (user.isDemo) { b.style.display = 'none'; return; }
             const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
             const items = []; const today = new Date(); today.setHours(0, 0, 0, 0);
+
+            const gr = groupOverviewMembersCache.find(m => namesMatchPayment(m.nome, user.nome));
+            const pagoNaVisaoGlobal = gr ? (Number(gr.depMensal) > 0 || Number(gr.transferencia) > 0) : false;
+
             if (!user.isVisitor && !isTestUser(user.nome)) {
-                const hasCur = mp.some(p => normalizeText(p.mes).includes('dezembro') && Number(p.valor) > 0 && p.ok);
-                if (today.getDate() > 20 && !hasCur) items.push(`<strong>Mensalidade em atraso (Dezembro/2026):</strong> ${fmt(150)} + multa 20% (${fmt(30)}) = <strong style="color:#dc2626;">Novo valor: ${fmt(180)}</strong>.`);
-                mp.filter(p => p.tipoPagamento === 'atraso').forEach(p => { const base = Number(p.valor) || 0; const m = Number(p.multa) > 0 ? Number(p.multa) : base * 0.20; items.push(`<strong>Mensalidade em atraso (${p.mes}):</strong> ${fmt(base)} + multa 20% (${fmt(m)}) = <strong style="color:#dc2626;">Novo valor: ${fmt(base + m)}</strong>.`); });
+                const hasCur = mp.some(p => normalizeText(p.mes).includes('dezembro') && Number(p.valor) > 0 && p.ok) || pagoNaVisaoGlobal;
+                if (paymentsHistory.length > 0 && today.getDate() > 20 && !hasCur) {
+                    items.push(`<strong>Mensalidade em atraso (Dezembro/2026):</strong> ${fmt(150)} + multa 20% (${fmt(30)}) = <strong style="color:#dc2626;">Novo valor: ${fmt(180)}</strong>.`);
+                }
+                mp.filter(p => p.tipoPagamento === 'atraso').forEach(p => {
+                    const base = Number(p.valor) || 0;
+                    const m = Number(p.multa) > 0 ? Number(p.multa) : base * 0.20;
+                    items.push(`<strong>Mensalidade em atraso (${p.mes}):</strong> ${fmt(base)} + multa 20% (${fmt(m)}) = <strong style="color:#dc2626;">Novo valor: ${fmt(base + m)}</strong>.`);
+                });
             }
             ml.forEach(l => {
                 const st = getLoanStatusInfo(l);
-                if (st.code === 'vencido') { const d30 = (Number(l.valor) || 0) * 1.30; const m = Number(l.multa) > 0 ? Number(l.multa) : d30 * 0.20; items.push(`<strong>Empréstimo vencido (${l.vencimento || l.mes}):</strong> ${fmt(d30)} + multa 20% (${fmt(m)}) = <strong style="color:#dc2626;">Novo valor: ${fmt(d30 + m)}</strong>.`); }
+                if (st.code === 'vencido') {
+                    const d30 = (Number(l.valor) || 0) * 1.30;
+                    const m = Number(l.multa) > 0 ? Number(l.multa) : d30 * 0.20;
+                    items.push(`<strong>Empréstimo vencido (${l.vencimento || l.mes}):</strong> ${fmt(d30)} + multa 20% (${fmt(m)}) = <strong style="color:#dc2626;">Novo valor: ${fmt(d30 + m)}</strong>.`);
+                }
             });
             if (!items.length) { b.style.display = 'none'; return; }
-            b.className = 'alert-banner danger'; b.innerHTML = `<strong>⚠️ Atenção, ${user.nome.split(' ')[0]}! Consta pendência em atraso no seu painel:</strong><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`; b.style.display = 'block';
+            b.className = 'alert-banner danger';
+            b.innerHTML = `<strong>⚠️ Atenção, ${user.nome.split(' ')[0]}! Consta pendência em atraso no seu painel:</strong><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+            b.style.display = 'block';
         }
         function renderAdminOverdueBanner(extraOverdueNames = []) {
             const b = document.getElementById('adminOverdueBanner'); if (!b) return [];
@@ -1668,6 +1684,7 @@
             demoBanner.style.display = user.isDemo ? 'block' : 'none';
 
             if (!user.isDemo && !loansHistory.length) await loadLoansFromSheet();
+            if (!user.isDemo && !paymentsHistory.length) await loadPaymentsFromSheet();
             const ml = user.isDemo ? [] : loansHistory.filter(l => namesMatchPayment(l.participante, user.nome));
             const mp = user.isDemo ? [] : paymentsHistory.filter(p => namesMatchPayment(p.participante, user.nome));
 
