@@ -451,7 +451,7 @@
                 </tr></thead><tbody id="receiptsTableBody"></tbody></table></div></div>
             </section>
 
-            <!-- SEÇÃO B2: PAINÉIS, SENHAS E BIOMETRIA (ÚLTIMA OPÇÃO DO MENU) -->
+            <!-- SEÇÃO B2: PAINÉIS, SENHAS E BIOMETRIA -->
             <section id="sectionUsers" style="display:none;">
                 <div class="header-row">
                     <div class="header-actions"><h1>Painéis, Senhas e Biometria</h1><div class="last-update-text" id="usersSyncStatus">Senhas, biometrias e visitantes sincronizados em tempo real no Firebase Firestore</div></div>
@@ -470,7 +470,6 @@
                     </form>
                 </div>
 
-                <!-- SUB-ABAS SEPARADAS: MEMBROS vs VISITANTES -->
                 <div class="sub-tabs" style="margin-bottom:12px;">
                     <button type="button" class="sub-tab-btn active" id="subTabUsersMembers" onclick="switchUsersSubTab('members')">👥 Membros do Caixinha</button>
                     <button type="button" class="sub-tab-btn" id="subTabUsersVisitors" onclick="switchUsersSubTab('visitors')">👤 Visitantes (Não Membros)</button>
@@ -560,7 +559,6 @@
                     <div class="actions-group"><button type="button" class="btn-sm-outline" onclick="exportTableToExcel('loansTableExport', 'emprestimos-caixinha-2027')">📊 Excel</button><button type="button" class="btn-sm-outline" onclick="exportSectionToPDF('Empréstimos - Meu Caixinha 2027', 'loansTableExport')">📄 PDF</button><button type="button" class="btn-sm-primary" onclick="loadLoansFromSheet()">🔄 Atualizar</button></div>
                 </div>
 
-                <!-- CONTROLE DO TETO MENSAL (MEMBROS) & LIMITE MÁXIMO (VISITANTES) -->
                 <div class="admin-create-card" style="display:flex; flex-wrap:wrap; align-items:end; gap:12px; border:1.5px solid #2563eb; background:#eff6ff;">
                     <div class="form-group" style="margin:0; min-width:190px; flex:1;"><label for="adminLoanCapInput" style="color:#1e40af;">🎯 Teto Mensal — Membros (R$)</label><input type="number" step="10" id="adminLoanCapInput" class="form-input" placeholder="Ex: 100, 150, 200..."></div>
                     <div class="form-group" style="margin:0; min-width:190px; flex:1;"><label for="adminVisitorCapInput" style="color:#92400e;">👤 Limite Máx. — Visitantes (R$)</label><input type="number" step="10" id="adminVisitorCapInput" class="form-input" placeholder="Ex: 100"></div>
@@ -1633,8 +1631,8 @@
             const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
             const items = []; const today = new Date(); today.setHours(0, 0, 0, 0);
 
-            const gr = groupOverviewMembersCache.find(m => namesMatchPayment(m.nome, user.nome));
-            const pagoNaVisaoGlobal = gr ? (Number(gr.depMensal) > 0 || Number(gr.transferencia) > 0) : false;
+            const memberGlobalRows = groupOverviewMembersCache.filter(m => namesMatchPayment(m.nome, user.nome));
+            const pagoNaVisaoGlobal = memberGlobalRows.some(r => Number(r.depMensal) > 0 || Number(r.transferencia) > 0);
 
             if (!user.isVisitor && !isTestUser(user.nome)) {
                 const hasCur = mp.some(p => normalizeText(p.mes).includes('dezembro') && Number(p.valor) > 0 && p.ok) || pagoNaVisaoGlobal;
@@ -1683,8 +1681,10 @@
             const visBanner = document.getElementById('visitorWelcomeBanner');
             demoBanner.style.display = user.isDemo ? 'block' : 'none';
 
+            if (!user.isDemo && !groupOverviewMembersCache.length) await loadGroupOverviewSheet();
             if (!user.isDemo && !loansHistory.length) await loadLoansFromSheet();
             if (!user.isDemo && !paymentsHistory.length) await loadPaymentsFromSheet();
+
             const ml = user.isDemo ? [] : loansHistory.filter(l => namesMatchPayment(l.participante, user.nome));
             const mp = user.isDemo ? [] : paymentsHistory.filter(p => namesMatchPayment(p.participante, user.nome));
 
@@ -1721,12 +1721,25 @@
                 document.getElementById('kpiForecastLabel').innerText = 'Mês de Recebimento Programado';
                 const txtMes1 = mesCota1 === 'Sem mês definido' ? 'Seu pagamento de R$1.100 ainda está sem mês definido' : `Seu pagamento de R$1.100 será em ${mesCota1}`;
                 document.getElementById('kpiForecast').innerHTML = totalCotas >= 2 ? `Cota 1: ${mesCota1}<br><span style="font-size:15px; color:#6b21a8;">Cota 2: ${mesCota2}</span>` : txtMes1;
-                const gr = groupOverviewMembersCache.find(m => namesMatchPayment(m.nome, user.nome));
-                const td = mp.reduce((s, p) => s + (Number(p.valor) || 0), 0) || (gr ? gr.depMensal : 0);
-                const tb = ml.reduce((s, l) => s + ((Number(l.valor) || 0) * 0.15), 0) || (gr ? gr.juros : 0);
+
+                // Soma EXATAMENTE as linhas do participante na VISÃO GLOBAL (ex: Heloisa Cota1 R$150 + Cota2 R$150 = R$300)
+                const memberGlobalRows = groupOverviewMembersCache.filter(m => namesMatchPayment(m.nome, user.nome));
+                const td = memberGlobalRows.length > 0
+                    ? memberGlobalRows.reduce((s, r) => s + (Number(r.depMensal) || 0), 0)
+                    : mp.reduce((s, p) => s + (Number(p.valor) || 0), 0);
+                const tb = memberGlobalRows.length > 0
+                    ? memberGlobalRows.reduce((s, r) => s + (Number(r.juros) || 0), 0)
+                    : ml.reduce((s, l) => s + ((Number(l.valor) || 0) * 0.15), 0);
+
                 document.getElementById('kpiTotalDeposited').innerText = fmt(td + tb);
                 document.getElementById('tableHeadTop').innerHTML = `<tr><th>TRANSFERÊNCIA</th><th>COTA / MEMBRO</th><th>DEP MENSAL</th><th>PARCELAS</th><th>LUCRO (50% SEU)</th></tr>`;
-                document.getElementById('tableBodyTop').innerHTML = `<tr><td><strong>${fmt(td / totalCotas)}</strong></td><td><span class="status-badge default">${user.nome}</span></td><td>${fmt(td / totalCotas)}</td><td>${mp.length || (td > 0 ? 1 : 0)}</td><td>${fmt(tb)}</td></tr>`;
+                if (memberGlobalRows.length > 0) {
+                    document.getElementById('tableBodyTop').innerHTML = memberGlobalRows.map((r, idx) =>
+                        `<tr><td><strong>${fmt(r.transferencia)}</strong></td><td><span class="status-badge ${idx > 0 ? 'cota2' : 'default'}">${r.nome}</span></td><td>${fmt(r.depMensal)}</td><td>${r.depMensal > 0 ? Math.round(r.depMensal / 150) : 0}</td><td>${fmt(r.juros)}</td></tr>`
+                    ).join('');
+                } else {
+                    document.getElementById('tableBodyTop').innerHTML = `<tr><td><strong>${fmt(td / totalCotas)}</strong></td><td><span class="status-badge default">${user.nome}</span></td><td>${fmt(td / totalCotas)}</td><td>${mp.length || (td > 0 ? 1 : 0)}</td><td>${fmt(tb)}</td></tr>`;
+                }
                 document.getElementById('tableHeadBottom').innerHTML = `<tr><th>DESCRIÇÃO</th><th>DESCONTO</th><th>GANHO</th></tr>`;
                 document.getElementById('tableBodyBottom').innerHTML = `<tr class="cota-group-row cota1"><td colspan="3">🔵 Cota 1</td></tr><tr><td><strong>PAGAMENTO ANTECIPADO COTA 1 (${mesCota1})</strong></td><td>R$ 0,00</td><td>${paid1100Map[normalizeText(user.nome)] ? '<strong>R$ 1.100,00 (✅ Pago)</strong>' : 'R$ 0,00 (⏳ Pendente)'}</td></tr><tr><td><strong>GANHO DE EMPRÉSTIMO (50% do lucro para dezembro)</strong></td><td>R$ 0,00</td><td><strong>${fmt(tb)}</strong></td></tr>`;
             }
@@ -1927,8 +1940,22 @@
         async function loadPaymentsFromSheet() { const sr = await fetchSheetViaAppsScript(GID_PAYMENTS); if (sr && sr.length) { window.processPaymentsSheet({ table: { rows: sr.map(r => ({ c: r.map(v => ({ v, f: String(v ?? '') })) })) } }); return; } renderPaymentsHistory(); }
         window.processPaymentsSheet = function (res) {
             const rows = res?.table?.rows || []; const parsed = []; let cur = '';
-            rows.forEach((row, idx) => { const c = row.c || []; const colA = (c[0]?.f || c[0]?.v || '').toString().trim(); const colC = (c[2]?.f || c[2]?.v || '').toString().trim(); const vD = parseSheetNumber(c[3]?.v ?? c[3]?.f); const vE = parseSheetNumber(c[4]?.v ?? c[4]?.f); const vF = parseSheetNumber(c[5]?.v ?? c[5]?.f); if (colA && /\/202[67]/i.test(colA)) cur = colA; if (cur && colC && !/membros/i.test(colC)) { if (vD > 0) parsed.push({ id: `sheet-d-${idx}`, mes: cur, participante: colC, tipoPagamento: 'em_dia', valor: vD, multa: 0, ok: true }); if (vE > 0) parsed.push({ id: `sheet-e-${idx}`, mes: cur, participante: colC, tipoPagamento: 'atraso', valor: vE, multa: vF, ok: true }); } });
-            if (parsed.length) paymentsHistory = parsed; renderPaymentsHistory(); renderAdminOverdueBanner();
+            rows.forEach((row, idx) => {
+                const c = row.c || [];
+                const colA = (c[0]?.f || c[0]?.v || '').toString().trim();
+                const colC = (c[2]?.f || c[2]?.v || '').toString().trim();
+                const vD = parseSheetNumber(c[3]?.v ?? c[3]?.f);
+                const vE = parseSheetNumber(c[4]?.v ?? c[4]?.f);
+                const vF = parseSheetNumber(c[5]?.v ?? c[5]?.f);
+                if (colA && /\/202[67]/i.test(colA)) cur = colA;
+                if (cur && colC && !/membros|total|subtotal|soma|resumo/i.test(colC)) {
+                    if (vD > 0) parsed.push({ id: `sheet-d-${idx}`, mes: cur, participante: colC, tipoPagamento: 'em_dia', valor: vD, multa: 0, ok: true });
+                    if (vE > 0) parsed.push({ id: `sheet-e-${idx}`, mes: cur, participante: colC, tipoPagamento: 'atraso', valor: vE, multa: vF, ok: true });
+                }
+            });
+            if (parsed.length) paymentsHistory = parsed;
+            renderPaymentsHistory();
+            renderAdminOverdueBanner();
         };
         async function handleSubmitPayment(e) { e.preventDefault(); const mes = document.getElementById('payMonth').value; const participante = document.getElementById('payParticipant').value; const tipoPagamento = document.getElementById('payType').value; const valor = parseFloat(document.getElementById('payAmount').value) || 0; const multa = parseFloat(document.getElementById('payMulta').value) || 0; await sendToAppsScript({ tipo: 'pagamento', gid: GID_PAYMENTS, mes, participante, tipoPagamento, valor, multa }); paymentsHistory.unshift({ id: 'local-' + Date.now(), mes, participante, tipoPagamento, valor, multa, ok: valor > 0 }); renderPaymentsHistory(); renderAdminOverdueBanner(); showToast('Pagamento salvo!'); }
         function togglePaymentStatusInline(id) { const item = paymentsHistory.find(p => String(p.id) === String(id)); if (!item) return; item.ok = !item.ok; renderPaymentsHistory(); }
@@ -2023,7 +2050,7 @@
             document.getElementById('loanMonth')?.addEventListener('change', () => { document.getElementById('loanVencimento').value = ''; autoFillLoanDueDate(); });
             ['filterGrpMember', 'filterGrpStatus', 'filterGrp1100'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => renderGroupOverviewTable()); });
             ['filterPayMonth', 'filterPayMember', 'filterPayType', 'filterPayStatus'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('change', () => renderPaymentsHistory()); });
-            ['filterLoanMonth', 'filterLoanMember', 'filterLoanDateFrom', 'filterLoanDateTo', 'filterLoanSearch', 'filterLoanStatus'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => renderLoansHistory()); });
+            ['filterLoanMonth', 'filterLoanMember', 'filterLoanDateFrom', 'filterLoanDateTo', 'filterLoanSearch', 'filterLoanStatus'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('change', () => renderLoansHistory()); });
         };
     </script>
 </body>
