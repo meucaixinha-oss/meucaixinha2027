@@ -1349,10 +1349,18 @@
         }
         function finalizeLoginAfterAuth(user, record) {
             currentUser = user; isAdminSession = !!user.isAdmin;
-            if (!user.isVisitor && !user.isDemo && (!record.isCustom || !!record.mustChangePassword)) {
+            const defaultPass = getDefaultPassword(user.nome);
+            const enteredDefaultPass = record && record.password === defaultPass;
+            const precisaTrocar = !user.isDemo && (
+                !record ||
+                !record.isCustom ||
+                !!record.mustChangePassword ||
+                enteredDefaultPass
+            );
+            if (precisaTrocar) {
                 modalTargetUserId = user.id; modalIsForcedSelf = true;
                 document.getElementById('modalPassTitle').innerText = 'Troca de Senha Obrigatória';
-                document.getElementById('modalPassSub').innerText = 'Defina uma nova senha pessoal para continuar.';
+                document.getElementById('modalPassSub').innerText = 'Você entrou com a senha padrão. Defina uma nova senha pessoal (diferente da padrão) para continuar.';
                 document.getElementById('modalNewPass').value = ''; document.getElementById('modalForceWrap').style.display = 'none'; document.getElementById('modalCancelBtn').style.display = 'none';
                 document.getElementById('modalPassword').style.display = 'flex'; return;
             }
@@ -1722,7 +1730,6 @@
                 const txtMes1 = mesCota1 === 'Sem mês definido' ? 'Seu pagamento de R$1.100 ainda está sem mês definido' : `Seu pagamento de R$1.100 será em ${mesCota1}`;
                 document.getElementById('kpiForecast').innerHTML = totalCotas >= 2 ? `Cota 1: ${mesCota1}<br><span style="font-size:15px; color:#6b21a8;">Cota 2: ${mesCota2}</span>` : txtMes1;
 
-                // Soma EXATAMENTE as linhas do participante na VISÃO GLOBAL (ex: Heloisa Cota1 R$150 + Cota2 R$150 = R$300)
                 const memberGlobalRows = groupOverviewMembersCache.filter(m => namesMatchPayment(m.nome, user.nome));
                 const td = memberGlobalRows.length > 0
                     ? memberGlobalRows.reduce((s, r) => s + (Number(r.depMensal) || 0), 0)
@@ -1816,12 +1823,12 @@
             if (m2) nu.mesRecebimento2 = m2;
 
             usersList.push(nu);
-            passwordsMap[id] = { password: getDefaultPassword(n), isCustom: false, mustChangePassword: false };
+            passwordsMap[id] = { password: getDefaultPassword(n), isCustom: false, mustChangePassword: true };
             saveUsers(); savePasswords();
 
             if (typeof window.saveMemberToFirebase === 'function') await window.saveMemberToFirebase(nu);
             if (typeof window.savePasswordToFirebase === 'function') {
-                await window.savePasswordToFirebase({ userId: id, nome: n, password: passwordsMap[id].password, isCustom: false, mustChangePassword: false });
+                await window.savePasswordToFirebase({ userId: id, nome: n, password: passwordsMap[id].password, isCustom: false, mustChangePassword: true });
             }
 
             populateLoginDropdown(); populateMemberSelects(); renderAdminUsersTable(); renderReceiptsTable(); renderGroupOverviewTable();
@@ -1879,7 +1886,24 @@
         }
 
         function openAdminPasswordModal(id) { const u = getAllAccounts().find(x => x.id === id); if (!u) return; modalTargetUserId = id; modalIsForcedSelf = false; document.getElementById('modalPassTitle').innerText = `Alterar Senha — ${u.nome}`; document.getElementById('modalNewPass').value = passwordsMap[id]?.password || getDefaultPassword(u.nome); document.getElementById('modalForceWrap').style.display = 'flex'; document.getElementById('modalCancelBtn').style.display = 'inline-block'; document.getElementById('modalPassword').style.display = 'flex'; }
-        async function confirmPasswordChange() { const np = document.getElementById('modalNewPass').value.trim(); if (!np) return; const u = getAllAccounts().find(x => x.id === modalTargetUserId); if (!u) return; const mc = modalIsForcedSelf ? false : document.getElementById('modalForceChange').checked; const ok = (typeof window.savePasswordToFirebase === 'function') ? await window.savePasswordToFirebase({ userId: u.id, nome: u.nome, password: np, isCustom: true, mustChangePassword: mc }) : false; if (!ok) { showToast('⚠️ Erro ao salvar no Firebase.'); return; } passwordsMap[u.id] = { password: np, isCustom: true, mustChangePassword: mc }; savePasswords(); closeModal('modalPassword'); if (modalIsForcedSelf) { modalIsForcedSelf = false; openApp(); } else renderAdminUsersTable(); showToast('✅ Senha salva no Firebase!'); }
+        async function confirmPasswordChange() {
+            const np = document.getElementById('modalNewPass').value.trim();
+            if (!np) { showToast('Digite uma nova senha.'); return; }
+            const u = getAllAccounts().find(x => x.id === modalTargetUserId);
+            if (!u) return;
+            if (modalIsForcedSelf && np === getDefaultPassword(u.nome)) {
+                showToast('⚠️ Escolha uma senha diferente da senha padrão!');
+                return;
+            }
+            const mc = modalIsForcedSelf ? false : document.getElementById('modalForceChange').checked;
+            const ok = (typeof window.savePasswordToFirebase === 'function') ? await window.savePasswordToFirebase({ userId: u.id, nome: u.nome, password: np, isCustom: true, mustChangePassword: mc }) : false;
+            if (!ok) { showToast('⚠️ Erro ao salvar no Firebase.'); return; }
+            passwordsMap[u.id] = { password: np, isCustom: true, mustChangePassword: mc };
+            window.passwordsMapRef = passwordsMap;
+            savePasswords(); closeModal('modalPassword');
+            if (modalIsForcedSelf) { modalIsForcedSelf = false; openApp(); } else renderAdminUsersTable();
+            showToast('✅ Senha salva no Firebase!');
+        }
 
         async function fetchSheetViaAppsScript(gid) { const u = getAppsScriptUrl(); if (!u) return null; try { const r = await fetch(`${u}?action=get_planilha&gid=${encodeURIComponent(gid)}&t=${Date.now()}`); const d = await r.json(); if (d && d.ok && Array.isArray(d.rows)) return d.rows; } catch (e) {} return null; }
         async function loadGroupOverviewSheet() { const sr = await fetchSheetViaAppsScript(GID_GROUP_OVERVIEW); if (sr && sr.length) { window.processGroupOverviewSheet({ table: { rows: sr.map(r => ({ c: r.map(v => ({ v, f: String(v ?? '') })) })) } }); return; } renderGroupOverviewTable(); }
