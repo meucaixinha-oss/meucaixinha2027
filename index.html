@@ -187,6 +187,12 @@
         .modal-card p { font-size: 13px; color: #64748b; margin-bottom: 14px; }
         .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
+        /* PROGRESSO DE TAREFA */
+        .progress-track { width: 100%; height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 12px 0 10px; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2563eb 0%, #16a34a 100%); border-radius: 999px; transition: width 0.3s ease; }
+        .progress-fill.danger { background: linear-gradient(90deg, #f59e0b 0%, #dc2626 100%); }
+        .progress-step-text { font-size: 13px; font-weight: 600; color: #334155; }
+
         .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.25); z-index: 200; display: none; max-width: 92vw; text-align: center; }
 
         @media (max-width: 900px) {
@@ -640,6 +646,21 @@
         </main>
     </div>
 
+    <!-- MODAL: BARRA DE PROGRESSO DE TAREFA (CRIAR / EXCLUIR) -->
+    <div id="modalProgress" class="modal-backdrop">
+        <div class="modal-card" style="text-align:center;">
+            <h2 id="progressTitle">Processando...</h2>
+            <p id="progressSub">Aguarde enquanto sincronizamos o painel e a planilha.</p>
+            <div class="progress-track">
+                <div id="progressFill" class="progress-fill"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#475569;">
+                <span id="progressStepText" class="progress-step-text">Iniciando...</span>
+                <strong id="progressPctText">0%</strong>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL: ÁREA DO VISITANTE -->
     <div id="modalVisitorRegister" class="modal-backdrop">
         <div class="modal-card" style="text-align:center;">
@@ -945,6 +966,22 @@
             'Sem mês definido'
         ];
 
+        function showTaskProgress(title, sub, stepText, pct, isDanger = false) {
+            const modal = document.getElementById('modalProgress');
+            const fill = document.getElementById('progressFill');
+            if (!modal || !fill) return;
+            document.getElementById('progressTitle').innerText = title;
+            document.getElementById('progressSub').innerText = sub;
+            document.getElementById('progressStepText').innerText = stepText;
+            document.getElementById('progressPctText').innerText = `${Math.min(100, Math.max(0, Math.round(pct)))}%`;
+            fill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+            fill.classList.toggle('danger', !!isDanger);
+            modal.style.display = 'flex';
+        }
+        function hideTaskProgress(delayMs = 350) {
+            setTimeout(() => { closeModal('modalProgress'); }, delayMs);
+        }
+
         function normalizeText(str) { return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase(); }
         function compactKey(str) { return normalizeText(str).replace(/[^a-z0-9]/g, ''); }
         function isTestUser(nome) { return compactKey(nome).includes('teste'); }
@@ -1034,19 +1071,29 @@
         window.biometricsMapRef = biometricsMap; window.visitorsListRef = visitorsList;
 
         window.onFirebasePasswordsUpdated = function () { passwordsMap = window.passwordsMapRef || passwordsMap; savePasswords(); if (isAdminSession) renderAdminUsersTable(); };
+
+        // Firebase como fonte oficial: remove duplicados e nunca ressuscita usuário excluído
         window.onFirebaseMembersUpdated = function () {
             const remote = window.firebaseMembersRef || [];
-            let changed = false;
-            remote.forEach(rm => {
-                const idx = usersList.findIndex(u => u.id === rm.id || namesMatchPayment(u.nome, rm.nome));
-                if (idx === -1) { usersList.push(rm); changed = true; }
-                else { usersList[idx] = { ...usersList[idx], ...rm }; changed = true; }
-            });
-            if (changed) {
-                saveUsers(); populateLoginDropdown(); populateMemberSelects();
-                if (isAdminSession) { renderAdminUsersTable(); renderReceiptsTable(); renderGroupOverviewTable(); }
+            if (remote.length > 0) {
+                const mapById = new Map();
+                remote.forEach(rm => {
+                    if (rm && rm.id && rm.nome) {
+                        mapById.set(String(rm.id), rm);
+                    }
+                });
+                usersList = Array.from(mapById.values());
+                saveUsers();
+                populateLoginDropdown();
+                populateMemberSelects();
+                if (isAdminSession) {
+                    renderAdminUsersTable();
+                    renderReceiptsTable();
+                    renderGroupOverviewTable();
+                }
             }
         };
+
         window.onFirebaseVisitorsUpdated = function () {
             visitorsList = window.visitorsListRef || visitorsList;
             localStorage.setItem(LS_VISITORS, JSON.stringify(visitorsList));
@@ -1794,6 +1841,7 @@
             }).join('');
         }
 
+        // CRIAÇÃO RÁPIDA COM BARRA DE PROGRESSO
         async function handleCreateParticipant(e) {
             e.preventDefault();
             const n = document.getElementById('newUserName').value.trim();
@@ -1804,7 +1852,9 @@
             const m2 = c >= 2 ? (document.getElementById('newUserReceiptMonth2').value || 'Sem mês definido') : null;
             if (!n) return;
 
-            showToast(`⏳ Criando aba na planilha e painel para ${n}...`);
+            const id = normalizeText(n).replace(/\s+/g, '_') + '_' + Date.now().toString().slice(-4);
+            showTaskProgress(`Criando ${n}`, 'Sincronizando painel, Firebase e planilha...', '1/3 • Criando aba e blocos na planilha...', 25, false);
+
             try {
                 const url = getAppsScriptUrl();
                 if (url) {
@@ -1818,21 +1868,25 @@
                 }
             } catch (err) { console.warn('Fallback sem retorno JSON do Apps Script:', err); }
 
-            const id = normalizeText(n).replace(/\s+/g, '_') + '_' + Date.now().toString().slice(-4);
+            showTaskProgress(`Criando ${n}`, 'Sincronizando painel, Firebase e planilha...', '2/3 • Salvando no Firebase Firestore...', 70, false);
+
             const nu = { id, nome: n, preposicao: p, gid: g || 'AUTO', isAdmin: false, cotas: c, mesRecebimento: m1 };
             if (m2) nu.mesRecebimento2 = m2;
 
+            usersList = usersList.filter(u => u.id !== id);
             usersList.push(nu);
             passwordsMap[id] = { password: getDefaultPassword(n), isCustom: false, mustChangePassword: true };
             saveUsers(); savePasswords();
 
-            if (typeof window.saveMemberToFirebase === 'function') await window.saveMemberToFirebase(nu);
-            if (typeof window.savePasswordToFirebase === 'function') {
-                await window.savePasswordToFirebase({ userId: id, nome: n, password: passwordsMap[id].password, isCustom: false, mustChangePassword: true });
-            }
+            await Promise.all([
+                (typeof window.saveMemberToFirebase === 'function') ? window.saveMemberToFirebase(nu) : Promise.resolve(),
+                (typeof window.savePasswordToFirebase === 'function') ? window.savePasswordToFirebase({ userId: id, nome: n, password: passwordsMap[id].password, isCustom: false, mustChangePassword: true }) : Promise.resolve()
+            ]);
 
+            showTaskProgress(`Criando ${n}`, 'Tudo pronto!', '3/3 • Atualizando tabelas e painéis...', 100, false);
             populateLoginDropdown(); populateMemberSelects(); renderAdminUsersTable(); renderReceiptsTable(); renderGroupOverviewTable();
             document.getElementById('newUserName').value = ''; document.getElementById('newUserGid').value = '';
+            hideTaskProgress(450);
             showToast(`✅ ${n} criado(a)! Aba gerada (GID: ${nu.gid}) e sincronizado em todas as telas.`);
         }
 
@@ -1853,35 +1907,44 @@
             showToast('✅ Participante atualizado no painel e na planilha!');
         }
 
+        // EXCLUSÃO RÁPIDA COM BARRA DE PROGRESSO (EM PARALELO: FIREBASE + PLANILHA)
         async function deleteParticipant(id) {
             const u = usersList.find(x => x.id === id) || visitorsList.find(x => x.id === id);
             if (!u || !confirm(`Remover "${u.nome}" de todas as telas, do Firebase e da planilha?`)) return;
 
-            if (!u.isVisitor) {
-                await sendToAppsScript({ tipo: 'excluir_membro', gid: u.gid, nome: u.nome });
-                if (typeof window.deleteMemberFromFirebase === 'function') {
-                    await window.deleteMemberFromFirebase(id);
-                }
-            } else {
-                if (typeof window.deleteVisitorFromFirebase === 'function') {
-                    await window.deleteVisitorFromFirebase(id);
-                }
-            }
+            showTaskProgress(`Removendo ${u.nome}`, 'Limpando painel, Firebase e planilha em paralelo...', '1/3 • Removendo da interface...', 30, true);
 
+            // Remove imediatamente da memória e do localStorage
             usersList = usersList.filter(x => x.id !== id);
             visitorsList = visitorsList.filter(x => x.id !== id);
             groupOverviewMembersCache = groupOverviewMembersCache.filter(m => !namesMatchPayment(m.nome, u.nome));
             delete passwordsMap[id];
-
             saveUsers();
             savePasswords();
             localStorage.setItem(LS_VISITORS, JSON.stringify(visitorsList));
-
             populateLoginDropdown();
             populateMemberSelects();
             renderAdminUsersTable();
             renderReceiptsTable();
             renderGroupOverviewTable();
+
+            showTaskProgress(`Removendo ${u.nome}`, 'Limpando painel, Firebase e planilha em paralelo...', '2/3 • Excluindo do Firebase e da planilha...', 65, true);
+
+            const tasks = [];
+            if (!u.isVisitor) {
+                tasks.push(sendToAppsScript({ tipo: 'excluir_membro', gid: u.gid, nome: u.nome }));
+                if (typeof window.deleteMemberFromFirebase === 'function') {
+                    tasks.push(window.deleteMemberFromFirebase(id));
+                }
+            } else {
+                if (typeof window.deleteVisitorFromFirebase === 'function') {
+                    tasks.push(window.deleteVisitorFromFirebase(id));
+                }
+            }
+            await Promise.all(tasks);
+
+            showTaskProgress(`Removendo ${u.nome}`, 'Concluído!', '3/3 • Participante removido com sucesso.', 100, true);
+            hideTaskProgress(400);
             showToast(`🗑️ ${u.nome} removido(a) do painel, do Firebase e da planilha!`);
         }
 
@@ -1993,89 +2056,4 @@
             months.forEach(mr => { getSortedUsers().filter(u => !isTestUser(u.nome)).forEach(u => { const c = Number(u.cotas) || 1; for (let i = 1; i <= c; i++) { const dn = c > 1 ? `${u.nome} - Cota ${i}` : u.nome; const m = paymentsHistory.filter(p => normalizeText(p.mes) === normalizeText(mr) && (c > 1 ? namesMatchExactWithCota(p.participante, dn) : namesMatchPayment(p.participante, u.nome))); rows.push(m.length ? m[0] : { id: `pend-${normalizeText(mr)}-${u.id}-c${i}`, mes: mr, participante: dn, tipoPagamento: 'em_dia', valor: 0, multa: 0, ok: false, isPendingPlaceholder: true }); } }); });
             const filtered = rows.filter(it => fMember === 'all' || (/cota\s*\d+/i.test(fMember) ? namesMatchExactWithCota(it.participante, fMember) : namesMatchPayment(it.participante, fMember)));
             const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            tbody.innerHTML = filtered.map(it => `<tr><td>${it.mes}</td><td><strong>${it.participante}</strong></td><td>${it.tipoPagamento === 'atraso' ? 'Em atraso' : 'Em dia'}</td><td>${fmt(it.valor)}</td><td>${fmt(it.multa || 0)}</td><td>${it.isPendingPlaceholder ? '<span class="status-badge pending">⏳ Pendente</span>' : `<button type="button" class="status-badge btn-toggle ${it.ok ? 'custom' : 'pending'}" onclick="togglePaymentStatusInline('${it.id}')">${it.ok ? '✅ OK' : '⏳ Pendente'}</button>`}</td><td><div class="actions-group">${it.isPendingPlaceholder ? `<button type="button" class="btn-sm-primary" onclick="quickLaunchPayment('${it.mes}', '${it.participante.replace(/'/g, "\\'")}')">Lançar</button>` : `<button type="button" class="btn-sm-outline" onclick="editarPagamento('${it.id}')">Editar</button><button type="button" class="btn-sm-danger" onclick="excluirPagamento('${it.id}')">Excluir</button>`}</div></td></tr>`).join('');
-            return filtered.length;
-        }
-        function editarPagamento(id) { const it = paymentsHistory.find(p => String(p.id) === String(id)); if (!it) return; editingPaymentId = it.id; document.getElementById('editPayMonth').value = it.mes; document.getElementById('editPayMember').value = it.participante; document.getElementById('editPayType').value = it.tipoPagamento || 'em_dia'; document.getElementById('editPayAmount').value = it.valor; document.getElementById('editPayMulta').value = Number(it.multa) || 0; document.getElementById('editPayStatus').value = (Number(it.valor) || 0) === 0 ? 'pending' : (it.ok ? 'ok' : 'pending'); document.getElementById('modalEditPayment').style.display = 'flex'; }
-        async function confirmEditPayment() { const mes = document.getElementById('editPayMonth').value; const p = document.getElementById('editPayMember').value.trim(); const t = document.getElementById('editPayType').value; const v = parseFloat(document.getElementById('editPayAmount').value) || 0; const m = parseFloat(document.getElementById('editPayMulta').value) || 0; const ok = v === 0 ? false : (document.getElementById('editPayStatus').value === 'ok'); await sendToAppsScript({ tipo: 'pagamento', gid: GID_PAYMENTS, mes, participante: p, tipoPagamento: t, valor: v, multa: m }); const i = paymentsHistory.findIndex(x => String(x.id) === String(editingPaymentId)); if (i !== -1) paymentsHistory[i] = { ...paymentsHistory[i], mes, participante: p, tipoPagamento: t, valor: v, multa: m, ok }; closeModal('modalEditPayment'); renderPaymentsHistory(); showToast('Pagamento atualizado!'); }
-        async function excluirPagamento(id) { const it = paymentsHistory.find(p => String(p.id) === String(id)); if (!it) return; await sendToAppsScript({ tipo: 'excluir_pagamento', gid: GID_PAYMENTS, mes: it.mes, participante: it.participante, tipoPagamento: it.tipoPagamento }); paymentsHistory = paymentsHistory.filter(p => String(p.id) !== String(id)); renderPaymentsHistory(); showToast('Pagamento removido.'); }
-
-        function parsePtBrDate(ds) { if (!ds) return null; const s = String(ds).trim().toLowerCase(); if (/^\d{4}-\d{2}-\d{2}/.test(s)) { const [y, m, d] = s.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); } if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(s)) { const [d, m, y] = s.split('/').map(Number); return new Date(y, m - 1, d); } return null; }
-        function getLoanKey(item) { return `${normalizeText(item.mes)}|${compactKey(item.participante)}|${Number(item.valor) || 0}|${normalizeText(item.vencimento)}`; }
-        function getLoanStatusInfo(item) { if (item.pago === true || paidLoansMap[getLoanKey(item)] === true) return { code: 'ok', label: '✅ OK (Pago)', badgeClass: 'custom' }; const due = parsePtBrDate(item.vencimento); if (due) { const t = new Date(); t.setHours(0, 0, 0, 0); due.setHours(0, 0, 0, 0); if (t > due) return { code: 'vencido', label: '🔴 Vencido', badgeClass: 'overdue' }; } return { code: 'pending', label: '⏳ Pendente', badgeClass: 'pending' }; }
-        async function toggleLoanPaid(id) { const item = loansHistory.find(l => String(l.id) === String(id)); if (!item) return; const key = getLoanKey(item); const np = !(item.pago === true || paidLoansMap[key] === true); paidLoansMap[key] = np; item.pago = np; localStorage.setItem(LS_LOAN_PAID, JSON.stringify(paidLoansMap)); renderLoansHistory(); renderGroupOverviewTable(); const base = Number(item.valor) || 0; await sendToAppsScript({ tipo: 'status_emprestimo', gid: GID_LOANS, mes: item.mes, participante: item.participante, indicado: item.indicado, valor: base, multa: Number(item.multa) || 0, vencimento: item.vencimento, pago: np, valorPago: np ? (base * 1.30 + (Number(item.multa) || 0)) : 0 }); showToast('Status atualizado.'); }
-        async function excluirEmprestimo(id) { const item = loansHistory.find(l => String(l.id) === String(id)); if (!item || !confirm(`Excluir empréstimo de ${item.participante}?`)) return; await sendToAppsScript({ tipo: 'excluir_emprestimo', gid: GID_LOANS, mes: item.mes, participante: item.participante, valor: Number(item.valor) || 0 }); loansHistory = loansHistory.filter(l => String(l.id) !== String(id)); renderLoansHistory(); renderGroupOverviewTable(); showToast('Excluído!'); }
-
-        function renderLoansHistory() {
-            const tbody = document.getElementById('loansLogBody'); if (!tbody) return 0;
-            const fm = document.getElementById('filterLoanMonth')?.value || 'all'; const fmb = document.getElementById('filterLoanMember')?.value || 'all';
-            const fs = (document.getElementById('filterLoanSearch')?.value || '').trim().toLowerCase(); const fst = document.getElementById('filterLoanStatus')?.value || 'all';
-            const dFrom = document.getElementById('filterLoanDateFrom')?.value || ''; const dTo = document.getElementById('filterLoanDateTo')?.value || '';
-            const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-
-            let filtered = loansHistory.filter(item => {
-                if (isTestUser(item.participante)) return false;
-                if (fm !== 'all' && normalizeText(item.mes) !== normalizeText(fm)) return false;
-                if (fmb !== 'all' && !namesMatchPayment(item.participante, fmb)) return false;
-                if (fs && !String(item.indicado || '').toLowerCase().includes(fs)) return false;
-                const st = getLoanStatusInfo(item);
-                if (fst === 'ok' && st.code !== 'ok') return false; if (fst === 'pending' && st.code !== 'pending') return false; if (fst === 'vencido' && st.code !== 'vencido') return false;
-                if (dFrom || dTo) { const due = parsePtBrDate(item.vencimento); if (due) { if (dFrom && due < new Date(dFrom + 'T00:00:00')) return false; if (dTo && due > new Date(dTo + 'T23:59:59')) return false; } }
-                return true;
-            }).map(item => { const base = Number(item.valor) || 0; const juros30 = base * 0.30; const multa = Number(item.multa) || 0; const somaComMulta = multa > 0 ? (base + juros30 + multa) : 0; const stInfo = getLoanStatusInfo(item); return { ...item, juros30, multa, somaComMulta, pctMembro: juros30 / 2, pctAdmin: juros30 / 2, totalEmprestado: base + juros30, valorPago: stInfo.code === 'ok' ? (somaComMulta > 0 ? somaComMulta : base + juros30) : 0, statusInfo: stInfo, status: stInfo.label }; });
-
-            const sc = sortState.loans; if (sc.key) filtered.sort((a, b) => compareValues(a[sc.key], b[sc.key], sc.dir));
-            const totalPeriod = filtered.reduce((s, i) => s + (Number(i.valor) || 0), 0); const totalYear = loansHistory.filter(l => !isTestUser(l.participante)).reduce((s, i) => s + (Number(i.valor) || 0), 0);
-
-            document.getElementById('loanKpiCount').innerText = filtered.length; document.getElementById('loanKpiTotal').innerText = fmt(totalPeriod); document.getElementById('loanKpiYearTotal').innerText = fmt(totalYear);
-            document.getElementById('loanKpiReturn').innerText = fmt(totalPeriod * 1.30); document.getElementById('loanKpiBonus').innerText = fmt(totalPeriod * 0.15);
-            document.getElementById('loanKpiOut').innerText = fmt(filtered.reduce((s, i) => i.statusInfo.code !== 'ok' ? s + (i.totalEmprestado + i.multa) : s, 0));
-            document.getElementById('loanKpiInCash').innerText = fmt(Number(groupGlobalSummary.totalGeral) || 0);
-            document.getElementById('loanKpiReceived').innerText = fmt(filtered.reduce((s, i) => i.statusInfo.code === 'ok' ? s + i.valorPago : s, 0));
-
-            const calcTop = (arr) => { const map = {}; arr.filter(l => !isTestUser(l.participante)).forEach(l => { const k = String(l.participante || 'Sem Nome').trim(); map[k] = (map[k] || 0) + (Number(l.valor) || 0); }); return Object.entries(map).sort((a, b) => b[1] - a[1])[0] || null; };
-            const topYear = calcTop(loansHistory); document.getElementById('loanTopYearMember').innerText = topYear ? topYear[0] : '—'; document.getElementById('loanTopYearSub').innerText = topYear ? `${fmt(topYear[1])} em empréstimos no ano` : 'Sem registros ainda.';
-            const topMonth = calcTop(filtered); document.getElementById('loanTopMonthMember').innerText = topMonth ? topMonth[0] : '—'; document.getElementById('loanTopMonthSub').innerText = topMonth ? `${fmt(topMonth[1])} no período selecionado` : 'Sem registros no período.';
-
-            if (typeof Chart !== 'undefined') {
-                const byMonth = {}; loansHistory.filter(l => !isTestUser(l.participante)).forEach(l => { byMonth[l.mes] = (byMonth[l.mes] || 0) + (Number(l.valor) || 0); });
-                const mc = document.getElementById('loansByMonthChart')?.getContext('2d');
-                if (mc) { if (loansByMonthChartInstance) loansByMonthChartInstance.destroy(); loansByMonthChartInstance = new Chart(mc, { type: 'bar', data: { labels: Object.keys(byMonth), datasets: [{ label: 'Total Emprestado (R$)', data: Object.values(byMonth), backgroundColor: '#16a34a', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false } }); }
-                const byMember = {}; filtered.forEach(l => { const k = String(l.participante || '').split(' ')[0]; byMember[k] = (byMember[k] || 0) + (Number(l.valor) || 0); });
-                const mbSorted = Object.entries(byMember).sort((a, b) => b[1] - a[1]);
-                const mbc = document.getElementById('loansByMemberChart')?.getContext('2d');
-                if (mbc) { if (loansByMemberChartInstance) loansByMemberChartInstance.destroy(); loansByMemberChartInstance = new Chart(mbc, { type: 'bar', data: { labels: mbSorted.map(x => x[0]), datasets: [{ label: 'Volume (R$)', data: mbSorted.map(x => x[1]), backgroundColor: '#2563eb', borderRadius: 6 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false } }); }
-            }
-
-            if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="14" style="text-align:center; padding:24px;">Nenhum empréstimo encontrado.</td></tr>'; return 0; }
-            tbody.innerHTML = filtered.map(item => `<tr><td>${item.mes}</td><td><strong>${item.participante}</strong></td><td>${item.indicado || '********'}</td><td>${fmt(item.valor)}</td><td>${item.vencimento || '--'}</td><td>${fmt(item.juros30)}</td><td>${fmt(item.somaComMulta)}</td><td>${fmt(item.multa)}</td><td style="color:#16a34a; font-weight:600;">${fmt(item.pctMembro)}</td><td>${fmt(item.pctAdmin)}</td><td style="background:#ffedd5; font-weight:700;">${fmt(item.totalEmprestado)}</td><td>${item.valorPago > 0 ? fmt(item.valorPago) : '—'}</td><td><span class="status-badge ${item.statusInfo.badgeClass}">${item.statusInfo.label}</span></td><td><div class="actions-group"><button type="button" class="btn-sm-outline" onclick="toggleLoanPaid('${item.id}')">${item.statusInfo.code === 'ok' ? 'Desfazer' : '✅ OK'}</button><button type="button" class="btn-sm-outline" onclick="editarEmprestimo('${item.id}')">Editar</button><button type="button" class="btn-sm-danger" onclick="excluirEmprestimo('${item.id}')">Excluir</button></div></td></tr>`).join('');
-            return filtered.length;
-        }
-
-        async function loadLoansFromSheet() { const sr = await fetchSheetViaAppsScript(GID_LOANS); if (sr && sr.length) { window.processLoansSheet({ table: { rows: sr.map(r => ({ c: r.map(v => ({ v, f: String(v ?? '') })) })) } }); return; } renderLoansHistory(); }
-        window.processLoansSheet = function (res) {
-            const rows = res?.table?.rows || []; const parsed = []; let cm = ''; let cp = '';
-            rows.forEach((row, idx) => { const c = row.c || []; const a = (c[0]?.f || c[0]?.v || '').toString().trim(); const b = (c[1]?.f || c[1]?.v || '').toString().trim(); const ind = (c[2]?.f || c[2]?.v || '********').toString().trim(); const val = parseSheetNumber(c[3]?.v ?? c[3]?.f); const venc = (c[4]?.f || c[4]?.v || '').toString().trim(); if (a && /\/202[67]/i.test(a)) cm = a; if (b && !/^membro$/i.test(b)) cp = b; if (cm && cp && val > 0 && !/emprestimo/i.test(b)) parsed.push({ id: `loan-sheet-${idx}`, mes: cm, participante: cp, indicado: ind, valor: val, multa: 0, vencimento: venc, ok: true }); });
-            if (parsed.length) loansHistory = parsed; renderLoansHistory(); renderGroupOverviewTable();
-        };
-        function previewLoanCalc() { const v = parseFloat(document.getElementById('loanAmount')?.value) || 0; const el = document.getElementById('loanCalcPreview'); if (el) el.innerText = v <= 0 ? '' : `Juros 30%: ${(v * 0.30).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} | 50% Lucro Membro: ${(v * 0.15).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} | Total: ${(v * 1.30).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`; }
-        function autoFillLoanDueDate() { const ms = document.getElementById('loanMonth')?.value || ''; const inp = document.getElementById('loanVencimento'); if (!inp || !ms) return; const map = { 'dezembro/2026': '2026-12-21', 'janeiro/2027': '2027-01-21', 'fevereiro/2027': '2027-02-21', 'marco/2027': '2027-03-21', 'abril/2027': '2027-04-21', 'maio/2027': '2027-05-21', 'junho/2027': '2027-06-21', 'julho/2027': '2027-07-21', 'agosto/2027': '2027-08-21', 'setembro/2027': '2027-09-21', 'outubro/2027': '2027-10-21', 'novembro/2027': '2027-11-21' }; if (map[normalizeText(ms)] && !inp.value) inp.value = map[normalizeText(ms)]; }
-        async function handleSubmitLoan(e) { e.preventDefault(); const mes = document.getElementById('loanMonth').value; const p = document.getElementById('loanParticipant').value; const ind = document.getElementById('loanIndicado').value.trim() || '********'; const v = parseFloat(document.getElementById('loanAmount').value) || 0; const venc = document.getElementById('loanVencimento').value; await sendToAppsScript({ tipo: 'emprestimo', gid: GID_LOANS, mes, participante: p, indicado: ind, valor: v, multa: 0, vencimento: venc }); loansHistory.unshift({ id: 'local-' + Date.now(), mes, participante: p, indicado: ind, valor: v, multa: 0, vencimento: venc, ok: true }); renderLoansHistory(); renderGroupOverviewTable(); showToast('Empréstimo salvo!'); }
-        function clearLoanFilters() { document.getElementById('filterLoanMonth').value = 'all'; document.getElementById('filterLoanMember').value = 'all'; document.getElementById('filterLoanDateFrom').value = ''; document.getElementById('filterLoanDateTo').value = ''; document.getElementById('filterLoanSearch').value = ''; document.getElementById('filterLoanStatus').value = 'all'; renderLoansHistory(); }
-        function applyLoanFilters() { showToast(`Filtro aplicado: ${renderLoansHistory()} empréstimo(s).`); }
-        function editarEmprestimo(id) { const item = loansHistory.find(l => String(l.id) === String(id)); if (!item) return; editingLoanId = item.id; document.getElementById('editLoanMonth').value = item.mes; document.getElementById('editLoanMember').value = item.participante; document.getElementById('editLoanIndicado').value = item.indicado || ''; document.getElementById('editLoanAmount').value = item.valor; document.getElementById('editLoanMulta').value = Number(item.multa) || 0; document.getElementById('editLoanVenc').value = item.vencimento || ''; document.getElementById('modalEditLoan').style.display = 'flex'; }
-        async function confirmEditLoan() { const mes = document.getElementById('editLoanMonth').value; const p = document.getElementById('editLoanMember').value.trim(); const ind = document.getElementById('editLoanIndicado').value.trim() || '********'; const v = parseFloat(document.getElementById('editLoanAmount').value) || 0; const m = parseFloat(document.getElementById('editLoanMulta').value) || 0; const venc = document.getElementById('editLoanVenc').value; await sendToAppsScript({ tipo: 'emprestimo', gid: GID_LOANS, mes, participante: p, indicado: ind, valor: v, multa: m, vencimento: venc }); const i = loansHistory.findIndex(l => String(l.id) === String(editingLoanId)); if (i !== -1) loansHistory[i] = { ...loansHistory[i], mes, participante: p, indicado: ind, valor: v, multa: m, vencimento: venc }; closeModal('modalEditLoan'); renderLoansHistory(); showToast('Empréstimo atualizado!'); }
-
-        function exportTableToExcel(id, fn) { const t = document.getElementById(id); if (!t) return; const csv = Array.from(t.querySelectorAll('tr')).map(r => Array.from(r.querySelectorAll('th,td')).map(c => `"${(c.innerText || '').replace(/\s+/g, ' ').trim().replace(/"/g, '""')}"`).join(';')); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv.join('\r\n')], { type: 'text/csv;charset=utf-8;' })); a.download = `${fn}.csv`; document.body.appendChild(a); a.click(); document.body.removeChild(a); showToast('Exportado!'); }
-        function exportSectionToPDF(title, id) { const t = document.getElementById(id); if (!t) return; const w = window.open('', '_blank', 'width=1024,height=720'); if (!w) return; w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${title}</title><style>body{font-family:Arial,sans-serif;padding:24px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #cbd5e1;padding:8px}th{background:#f1f5f9}</style></head><body><h1>${title}</h1>${t.outerHTML}</body></html>`); w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 250); }
-
-        window.onload = function () {
-            loadLocalState(); populateLoginDropdown(); populateMemberSelects(); populateReceiptFilterMonths(); autoFillLoanDueDate(); renderLoanQueueDisplay(); updateReqLoanDuePreview();
-            document.getElementById('loanMonth')?.addEventListener('change', () => { document.getElementById('loanVencimento').value = ''; autoFillLoanDueDate(); });
-            ['filterGrpMember', 'filterGrpStatus', 'filterGrp1100'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => renderGroupOverviewTable()); });
-            ['filterPayMonth', 'filterPayMember', 'filterPayType', 'filterPayStatus'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('change', () => renderPaymentsHistory()); });
-            ['filterLoanMonth', 'filterLoanMember', 'filterLoanDateFrom', 'filterLoanDateTo', 'filterLoanSearch', 'filterLoanStatus'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('change', () => renderLoansHistory()); });
-        };
-    </script>
-</body>
-</html>
+            tbody.innerHTML = filtered.map(it => `<tr><td>${it.mes}</td><td><strong>${it.participante}</strong></td><td>${it.tipoPagamento === 'atraso' ? 'Em atraso' : 'Em dia'}</td><td>${fmt(it.valor)}</td><td>${fmt(it.multa || 0)}</td><td>${it.isPendingPlaceholder ? '<span class="status-badge pending">⏳ Pendente</span>' : `<button type="button" class="status-badge btn-toggle ${it.ok ? 'custom' : 'pending'}" onclick="togglePaymentStatusInline('${it.id}')">${it.ok ? '✅ OK' : '⏳ Pendente'}</button>`}</td><td><div class="actions-group">${it.isPendingPlaceholder ? `<button type="button" class="btn-sm-primary" onclick="quickLaunchPayment('${it.mes}', '${it.participante.replace(/'/g, "\\'")}')">Lançar</button>` : `<button type="button" class="btn-sm-outline" onclick="editarPagamento('${it.id}')">Editar
