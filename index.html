@@ -185,7 +185,7 @@
         .modal-card { background: #fff; width: 100%; max-width: 470px; border-radius: 18px; padding: 24px 22px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35); max-height: 90vh; overflow-y: auto; }
         .modal-card h2 { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
         .modal-card p { font-size: 14px; color: #64748b; margin-bottom: 14px; }
-        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 
         /* PROGRESSO DE TAREFA */
         .progress-track { width: 100%; height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 12px 0 10px; }
@@ -651,6 +651,27 @@
         </main>
     </div>
 
+    <!-- MODAL: ENVIAR MENSAGEM PRONTA NO WHATSAPP (SEM BLOQUEIO DE POP-UP) -->
+    <div id="modalWhatsAppSend" class="modal-backdrop">
+        <div class="modal-card">
+            <h2 id="waModalTitle">📲 Enviar Mensagem no WhatsApp</h2>
+            <p id="waModalSub">Confira o número e a mensagem abaixo e clique em Abrir WhatsApp.</p>
+            <div class="form-group">
+                <label for="waModalPhone">WhatsApp (c/ DDD)</label>
+                <input type="tel" id="waModalPhone" class="form-input" placeholder="(21) 99999-9999">
+            </div>
+            <div class="form-group">
+                <label for="waModalText">Mensagem Pronta</label>
+                <textarea id="waModalText" class="form-input" rows="8" style="resize:vertical; line-height:1.45;"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeModal('modalWhatsAppSend')">Fechar</button>
+                <button type="button" class="btn-sm-outline" style="height:44px;" onclick="copyWhatsAppModalText()">📋 Copiar</button>
+                <button type="button" class="btn-primary" style="width:auto; margin:0; background:#16a34a;" onclick="sendWhatsAppModalNow()">📲 Abrir WhatsApp</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL: BARRA DE PROGRESSO DE TAREFA (CRIAR / EXCLUIR) -->
     <div id="modalProgress" class="modal-backdrop">
         <div class="modal-card" style="text-align:center;">
@@ -986,6 +1007,35 @@
             const url = `https://wa.me/${phone}?text=${encodeURIComponent(messageText)}`;
             window.open(url, '_blank', 'noopener,noreferrer');
             return true;
+        }
+        function openWhatsAppModal(title, sub, defaultPhone, messageText) {
+            document.getElementById('waModalTitle').innerText = title || '📲 Enviar Mensagem no WhatsApp';
+            document.getElementById('waModalSub').innerText = sub || 'Confira o número e a mensagem abaixo e clique em Abrir WhatsApp.';
+            document.getElementById('waModalPhone').value = defaultPhone || '';
+            document.getElementById('waModalText').value = messageText || '';
+            document.getElementById('modalWhatsAppSend').style.display = 'flex';
+        }
+        function sendWhatsAppModalNow() {
+            const phone = document.getElementById('waModalPhone').value.trim();
+            const text = document.getElementById('waModalText').value;
+            if (!formatPhoneForWhatsApp(phone)) {
+                showToast('⚠️ Informe um número de WhatsApp válido com DDD.');
+                document.getElementById('waModalPhone').focus();
+                return;
+            }
+            openWhatsAppChat(phone, text);
+            closeModal('modalWhatsAppSend');
+            showToast('📲 Abrindo WhatsApp com a mensagem pronta!');
+        }
+        function copyWhatsAppModalText() {
+            const txt = document.getElementById('waModalText')?.value || '';
+            if (!txt) return;
+            navigator.clipboard?.writeText(txt).then(() => showToast('📋 Mensagem copiada!')).catch(() => {
+                const ta = document.getElementById('waModalText');
+                ta.select();
+                document.execCommand('copy');
+                showToast('📋 Mensagem copiada!');
+            });
         }
         function formatCurrencyNoSpace(val) {
             return 'R$' + (Number(val) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1564,7 +1614,6 @@
             if (valor <= 0 || !pix || !telefone) { showToast('Preencha valor, chave Pix e seu WhatsApp.'); return; }
             if (currentUser.isVisitor && valor > adminVisitorLoanCap) { showToast(`⚠️ Visitantes têm limite máximo de R$ ${adminVisitorLoanCap.toFixed(2)}.`); return; }
 
-            // Salva/atualiza o WhatsApp do usuário no perfil (local e Firebase)
             currentUser.telefone = telefone;
             localStorage.setItem('caixinha_phone_' + currentUser.id, telefone);
             if (!currentUser.isVisitor) {
@@ -1594,7 +1643,6 @@
             renderMyPendingLoanRequests(currentUser);
             if (isAdminSession) renderAdminLoanRequests();
 
-            // Abre automaticamente o WhatsApp do administrador (21 985415117) com os detalhes da solicitação
             const msgAdmin = `💰 *Nova Solicitação de Empréstimo — Meu Caixinha 2027*\n\n` +
                 `👤 *Solicitante:* ${currentUser.nome}${currentUser.isVisitor ? ' (Visitante)' : ''}\n` +
                 `💵 *Valor solicitado:* ${fmt(valor)}\n` +
@@ -1603,8 +1651,12 @@
                 `📱 *WhatsApp:* ${telefone}\n` +
                 `📅 *Vencimento (30 dias):* ${dueStr}\n\n` +
                 `Por favor, confira no painel para aprovar!`;
-            openWhatsAppChat(ADMIN_WHATSAPP, msgAdmin);
-            showToast('✅ Solicitação registrada! Abrindo WhatsApp para avisar o administrador...');
+            openWhatsAppModal(
+                '📲 Avisar Administrador no WhatsApp',
+                'Sua solicitação foi registrada no painel! Clique em Abrir WhatsApp para enviar os detalhes ao administrador.',
+                ADMIN_WHATSAPP,
+                msgAdmin
+            );
         }
 
         async function rejectLoanRequest(reqId) {
@@ -1655,12 +1707,10 @@
             const mes = document.getElementById('loanMonth')?.value || 'Janeiro/2027';
             const defaultVenc = req.vencimento || document.getElementById('loanVencimento')?.value || '2027-01-21';
 
-            // Permite ao administrador ajustar a data de vencimento na hora da aprovação
             const vencInput = window.prompt(`Confirme ou altere a data de vencimento para ${req.nome} (AAAA-MM-DD):`, defaultVenc);
             if (vencInput === null) return;
             const vencimento = vencInput.trim() || defaultVenc;
 
-            await sendToAppsScript({ tipo: 'emprestimo', gid: GID_LOANS, mes, participante: req.nome, indicado: req.isVisitor ? 'VISITANTE' : '********', valor: req.valor, multa: 0, vencimento });
             loansHistory.unshift({
                 id: 'local-' + Date.now(),
                 mes,
@@ -1673,18 +1723,19 @@
                 ok: true
             });
             req.status = 'approved';
-            if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests);
             renderAdminLoanRequests(); renderLoansHistory(); renderGroupOverviewTable();
 
-            // Envia o RESUMO OFICIAL com todos os empréstimos em aberto daquele membro no WhatsApp
             const phone = req.telefone || getMemberPhoneByName(req.nome);
-            if (phone) {
-                const msgResumo = buildMemberLoansWhatsAppSummary(req.nome, '✅ *Empréstimo aprovado e Pix realizado!*');
-                openWhatsAppChat(phone, msgResumo);
-                showToast(`✅ Empréstimo aprovado! Abrindo WhatsApp de ${req.nome}...`);
-            } else {
-                showToast(`✅ Pix confirmado e empréstimo lançado! (Solicitante sem número de WhatsApp cadastrado)`);
-            }
+            const msgResumo = buildMemberLoansWhatsAppSummary(req.nome, '✅ *Empréstimo aprovado e Pix realizado!*');
+            openWhatsAppModal(
+                `📲 Enviar Resumo para ${req.nome}`,
+                'Empréstimo lançado! Confira o WhatsApp e clique em Abrir WhatsApp para enviar o resumo oficial.',
+                phone,
+                msgResumo
+            );
+
+            sendToAppsScript({ tipo: 'emprestimo', gid: GID_LOANS, mes, participante: req.nome, indicado: req.isVisitor ? 'VISITANTE' : '********', valor: req.valor, multa: 0, vencimento });
+            if (typeof window.saveQueueToFirebase === 'function') window.saveQueueToFirebase(loanQueue, loanRequests);
         }
 
         function renderSeniorAccountantTips(cashBalance, pending1100Count, realOverdueNames) {
@@ -2266,7 +2317,7 @@
         function getLoanKey(item) { return `${normalizeText(item.mes)}|${compactKey(item.participante)}|${Number(item.valor) || 0}|${normalizeText(item.vencimento)}`; }
         function getLoanStatusInfo(item) { if (item.pago === true || paidLoansMap[getLoanKey(item)] === true) return { code: 'ok', label: '✅ OK (Pago)', badgeClass: 'custom' }; const due = parsePtBrDate(item.vencimento); if (due) { const t = new Date(); t.setHours(0, 0, 0, 0); due.setHours(0, 0, 0, 0); if (t > due) return { code: 'vencido', label: '🔴 Vencido', badgeClass: 'overdue' }; } return { code: 'pending', label: '⏳ Pendente', badgeClass: 'pending' }; }
 
-        async function toggleLoanPaid(id) {
+        function toggleLoanPaid(id) {
             const item = loansHistory.find(l => String(l.id) === String(id)); if (!item) return;
             const key = getLoanKey(item);
             const np = !(item.pago === true || paidLoansMap[key] === true);
@@ -2275,28 +2326,37 @@
             localStorage.setItem(LS_LOAN_PAID, JSON.stringify(paidLoansMap));
             renderLoansHistory();
             renderGroupOverviewTable();
+
             const base = Number(item.valor) || 0;
             const valorPagoTotal = base * 1.30 + (Number(item.multa) || 0);
-            await sendToAppsScript({
+
+            if (np) {
+                const phone = getMemberPhoneByName(item.participante);
+                const msgConfirm = buildMemberLoansWhatsAppSummary(
+                    item.participante,
+                    `✅ *Pagamento confirmado!* Recebemos *${formatCurrencyNoSpace(valorPagoTotal)}* referente ao empréstimo de *${item.mes}*.`
+                );
+                // Abre o modal IMEDIATAMENTE (sem await antes) para nunca ser bloqueado pelo navegador
+                openWhatsAppModal(
+                    `📲 Confirmação de Pagamento — ${item.participante}`,
+                    phone
+                        ? 'Confira o número e clique em Abrir WhatsApp para enviar a confirmação!'
+                        : 'Digite o WhatsApp da pessoa com DDD e clique em Abrir WhatsApp para enviar!',
+                    phone,
+                    msgConfirm
+                );
+            } else {
+                showToast('Status atualizado para Pendente.');
+            }
+
+            // Envia atualização para a planilha e Firebase em segundo plano
+            sendToAppsScript({
                 tipo: 'status_emprestimo', gid: GID_LOANS, mes: item.mes, participante: item.participante,
                 indicado: item.indicado, valor: base, multa: Number(item.multa) || 0,
                 vencimento: item.vencimento, pago: np, valorPago: np ? valorPagoTotal : 0
             });
-
-            if (np) {
-                const phone = getMemberPhoneByName(item.participante);
-                if (phone) {
-                    const msgConfirm = buildMemberLoansWhatsAppSummary(
-                        item.participante,
-                        `✅ *Pagamento confirmado!* Recebemos *${formatCurrencyNoSpace(valorPagoTotal)}* referente ao empréstimo de *${item.mes}*.`
-                    );
-                    openWhatsAppChat(phone, msgConfirm);
-                    showToast(`✅ Pago! Abrindo WhatsApp de ${item.participante} com o status atualizado...`);
-                } else {
-                    showToast(`✅ Pagamento registrado! (Membro sem WhatsApp cadastrado)`);
-                }
-            } else {
-                showToast('Status atualizado para Pendente.');
+            if (typeof window.saveStatusToFirebase === 'function') {
+                window.saveStatusToFirebase(paid1100Map, paidTransferMap, paidLoansMap, receiptMonthsMap, adminCustomLoanCap, adminVisitorLoanCap);
             }
         }
 
