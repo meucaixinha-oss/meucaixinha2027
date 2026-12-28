@@ -209,6 +209,33 @@
 
         .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 13px 20px; border-radius: 12px; font-size: 14px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.25); z-index: 200; display: none; max-width: 92vw; text-align: center; }
 
+        /* ==================== MASCOTE KINDIM ==================== */
+        .kindim-fab { position: fixed; right: 22px; bottom: 22px; z-index: 9999; width: 68px; height: 68px; border-radius: 50%; border: 3px solid #2563eb; background: #eff6ff; box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s, box-shadow 0.2s; overflow: visible; }
+        .kindim-fab:hover { transform: scale(1.07); }
+        .kindim-fab img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .kindim-fab-badge { position: absolute; top: -4px; right: -4px; background: #16a34a; color: #fff; font-size: 14px; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+        .kindim-window { position: fixed; right: 22px; bottom: 100px; z-index: 9999; width: 340px; max-width: calc(100vw - 28px); background: #ffffff; border-radius: 18px; border: 1.5px solid #dbeafe; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22); display: none; flex-direction: column; overflow: hidden; font-family: 'Inter', sans-serif; }
+        .kindim-header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .kindim-header-left { display: flex; align-items: center; gap: 10px; }
+        .kindim-avatar-wrap { position: relative; width: 44px; height: 44px; flex-shrink: 0; }
+        .kindim-avatar-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid #fff; background: #fff; }
+        .kindim-avatar-wrap.speaking img { animation: kindimPulse 0.7s infinite alternate; }
+        @keyframes kindimPulse { from { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6); } to { transform: scale(1.08); box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); } }
+        .kindim-mood { position: absolute; bottom: -4px; right: -4px; font-size: 16px; background: #fff; border-radius: 50%; padding: 1px; line-height: 1; }
+        .kindim-header-actions button { background: rgba(255,255,255,0.18); border: none; color: #fff; width: 28px; height: 28px; border-radius: 8px; cursor: pointer; font-size: 13px; margin-left: 4px; }
+        .kindim-header-actions button:hover { background: rgba(255,255,255,0.3); }
+        .kindim-messages { padding: 12px; height: 270px; overflow-y: auto; background: #f8fafc; display: flex; flex-direction: column; gap: 8px; }
+        .kindim-msg { padding: 9px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.45; max-width: 88%; }
+        .kindim-msg.bot { background: #eff6ff; color: #0f172a; border: 1px solid #bfdbfe; align-self: flex-start; }
+        .kindim-msg.user { background: #2563eb; color: #fff; align-self: flex-end; }
+        .kindim-quick { padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 6px; background: #fff; border-top: 1px solid #e2e8f0; }
+        .kindim-chip { background: #f1f5f9; border: 1px solid #cbd5e1; color: #1e293b; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .kindim-chip:hover { background: #dbeafe; border-color: #2563eb; }
+        .kindim-input-row { display: flex; gap: 6px; padding: 10px; background: #fff; border-top: 1px solid #e2e8f0; }
+        .kindim-input-row input { flex: 1; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; font-size: 13px; outline: none; }
+        .kindim-input-row button { border: none; border-radius: 10px; padding: 0 12px; background: #2563eb; color: #fff; font-weight: 700; cursor: pointer; }
+        .kindim-btn-action { display: inline-block; margin-top: 6px; padding: 5px 10px; border-radius: 8px; border: none; background: #16a34a; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+
         @media (max-width: 900px) {
             body { font-size: 15px; }
             .sidebar { display: none; }
@@ -241,6 +268,8 @@
             table th, table td { padding: 11px 10px; font-size: 13px; white-space: nowrap; }
             .btn-sm-primary, .btn-sm-outline, .btn-sm-danger, .btn-sm-whatsapp { padding: 9px 12px; font-size: 13px; min-height: 38px; }
             .modal-card { padding: 20px 16px; border-radius: 16px; }
+            .kindim-fab { right: 14px; bottom: 14px; width: 60px; height: 60px; }
+            .kindim-window { right: 14px; bottom: 84px; }
         }
         @media (max-width: 400px) { .kpi-grid-section { grid-template-columns: 1fr; } }
     </style>
@@ -691,7 +720,7 @@
         </main>
     </div>
 
-    <!-- MODAL: ESCOLHER QUAL EMPRÉSTIMO (OK / DESFAZER / EDITAR / EXCLUIR) -->
+    <!-- MODAL: ESCOLHER QUAL EMPRÉSTIMO -->
     <div id="modalPickLoan" class="modal-backdrop">
         <div class="modal-card">
             <h2 id="pickLoanTitle">Qual empréstimo?</h2>
@@ -703,7 +732,7 @@
         </div>
     </div>
 
-    <!-- MODAL: ENVIAR MENSAGEM PRONTA NO WHATSAPP (SEM BLOQUEIO DE POP-UP) -->
+    <!-- MODAL: ENVIAR MENSAGEM PRONTA NO WHATSAPP -->
     <div id="modalWhatsAppSend" class="modal-backdrop">
         <div class="modal-card">
             <h2 id="waModalTitle">📲 Enviar Mensagem no WhatsApp</h2>
@@ -724,7 +753,7 @@
         </div>
     </div>
 
-    <!-- MODAL: BARRA DE PROGRESSO DE TAREFA (CRIAR / EXCLUIR) -->
+    <!-- MODAL: BARRA DE PROGRESSO DE TAREFA -->
     <div id="modalProgress" class="modal-backdrop">
         <div class="modal-card" style="text-align:center;">
             <h2 id="progressTitle">Processando...</h2>
@@ -887,6 +916,38 @@
     </div>
 
     <div id="toast" class="toast"></div>
+
+    <!-- ==================== MASCOTE KINDIM (BOTÃO + CHAT) ==================== -->
+    <button type="button" id="kindimFab" class="kindim-fab" onclick="toggleKindim()" title="Falar com o Kindim">
+        <img src="kindim.png" alt="Kindim" onerror="this.style.display='none'; this.parentElement.insertAdjacentHTML('beforeend','<span style=&quot;font-size:28px;&quot;>🪙</span>');">
+        <span id="kindimFabMood" class="kindim-fab-badge">😎</span>
+    </button>
+
+    <div id="kindimWindow" class="kindim-window">
+        <div class="kindim-header">
+            <div class="kindim-header-left">
+                <div id="kindimAvatarWrap" class="kindim-avatar-wrap">
+                    <img src="kindim.png" alt="Kindim" onerror="this.style.display='none';">
+                    <span id="kindimMoodEmoji" class="kindim-mood">😊</span>
+                </div>
+                <div>
+                    <div style="font-weight:800; font-size:15px;">Kindim</div>
+                    <div id="kindimStatusText" style="font-size:11px; opacity:0.9;">Seu parceiro no Caixinha</div>
+                </div>
+            </div>
+            <div class="kindim-header-actions">
+                <button type="button" id="kindimVoiceBtn" onclick="toggleKindimVoice()" title="Ativar/Desativar voz">🔊</button>
+                <button type="button" id="kindimMicBtn" onclick="toggleKindimWakeWord()" title="Chamar por 'Oi Kindim'">🎤</button>
+                <button type="button" onclick="closeKindim()" title="Fechar">✕</button>
+            </div>
+        </div>
+        <div id="kindimMessages" class="kindim-messages"></div>
+        <div id="kindimQuickActions" class="kindim-quick"></div>
+        <div class="kindim-input-row">
+            <input type="text" id="kindimInput" placeholder="Pergunte ou digite 'Oi Kindim'..." onkeydown="if(event.key==='Enter') sendKindimMessage()">
+            <button type="button" onclick="sendKindimMessage()">➤</button>
+        </div>
+    </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -2148,8 +2209,11 @@
             ['navGroupOverview', 'navPayments', 'navLoans', 'navReceipts', 'navUsers', 'mobGroupOverview', 'mobPayments', 'mobLoans', 'mobReceipts', 'mobUsers'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = isAdminSession ? (id.startsWith('mob') ? 'inline-block' : 'flex') : 'none'; });
             document.getElementById('adminSwitcher').style.display = isAdminSession ? 'flex' : 'none';
             populateMemberSelects(); if (isAdminSession) switchAdminTab('groupOverview'); else switchAdminTab('dashboard');
+            // Saudação automática do Kindim ao logar
+            kindimGreetedUserId = null;
+            setTimeout(() => openKindim(true), 700);
         }
-        function logout() { currentUser = null; isAdminSession = false; document.getElementById('appShell').style.display = 'none'; document.getElementById('loginScreen').style.display = 'flex'; document.getElementById('loginPass').value = ''; document.getElementById('bioMethodsSection').style.display = 'none'; populateLoginDropdown(); }
+        function logout() { currentUser = null; isAdminSession = false; closeKindim(); document.getElementById('appShell').style.display = 'none'; document.getElementById('loginScreen').style.display = 'flex'; document.getElementById('loginPass').value = ''; document.getElementById('bioMethodsSection').style.display = 'none'; populateLoginDropdown(); }
         function switchAdminTab(tab) {
             if (tab !== 'dashboard' && !isAdminSession) tab = 'dashboard';
             const s = { dashboard: 'sectionDashboard', receipts: 'sectionReceipts', users: 'sectionUsers', groupOverview: 'sectionGroupOverview', payments: 'sectionPayments', loans: 'sectionLoans' };
@@ -2394,7 +2458,7 @@
             showToast('✅ Participante atualizado no painel e na planilha!');
         }
 
-        // EXCLUSÃO LIMPA: remove da interface, filas e solicitações (mas PRESERVA histórico de empréstimos)
+        // EXCLUSÃO LIMPA
         async function deleteParticipant(id) {
             const u = usersList.find(x => x.id === id) || visitorsList.find(x => x.id === id);
             if (!u || !confirm(`Remover "${u.nome}" de todas as telas, filas, Firebase e planilha?\n\n(Se a pessoa já pegou empréstimos, o histórico financeiro será mantido para cálculo.)`)) return;
@@ -2798,6 +2862,266 @@
 
         function exportTableToExcel(id, fn) { const t = document.getElementById(id); if (!t) return; const csv = Array.from(t.querySelectorAll('tr')).map(r => Array.from(r.querySelectorAll('th,td')).map(c => `"${(c.innerText || '').replace(/\s+/g, ' ').trim().replace(/"/g, '""')}"`).join(';')); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv.join('\r\n')], { type: 'text/csv;charset=utf-8;' })); a.download = `${fn}.csv`; document.body.appendChild(a); a.click(); document.body.removeChild(a); showToast('Exportado!'); }
         function exportSectionToPDF(title, id) { const t = document.getElementById(id); if (!t) return; const w = window.open('', '_blank', 'width=1024,height=720'); if (!w) return; w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${title}</title><style>body{font-family:Arial,sans-serif;padding:24px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:9px}th{background:#f1f5f9}</style></head><body><h1>${title}</h1>${t.outerHTML}</body></html>`); w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 250); }
+
+        // ==================== LÓGICA DO ASSISTENTE KINDIM ====================
+        let kindimVoiceEnabled = true;
+        let kindimGreetedUserId = null;
+        let kindimRecognition = null;
+        let kindimWakeActive = false;
+        const KINDIM_MOODS = ['😎', '🥤', '😊', '✨', '💡'];
+
+        function pickRandomMood() {
+            const mood = KINDIM_MOODS[Math.floor(Math.random() * KINDIM_MOODS.length)];
+            const el = document.getElementById('kindimMoodEmoji');
+            const fab = document.getElementById('kindimFabMood');
+            if (el) el.innerText = mood;
+            if (fab) fab.innerText = mood;
+            return mood;
+        }
+
+        function kindimSpeak(text) {
+            if (!kindimVoiceEnabled || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const clean = String(text || '').replace(/<[^>]*>/g, '').replace(/[😀-🙏🪙🥤😎💡✨✅❌⚠️🎉🚀🔥]/g, '');
+                const u = new SpeechSynthesisUtterance(clean);
+                u.lang = 'pt-BR';
+                u.rate = 1.08;
+                u.pitch = 1.15;
+                const wrap = document.getElementById('kindimAvatarWrap');
+                u.onstart = () => wrap?.classList.add('speaking');
+                u.onend = () => wrap?.classList.remove('speaking');
+                u.onerror = () => wrap?.classList.remove('speaking');
+                window.speechSynthesis.speak(u);
+            } catch (e) {}
+        }
+
+        function toggleKindimVoice() {
+            kindimVoiceEnabled = !kindimVoiceEnabled;
+            const btn = document.getElementById('kindimVoiceBtn');
+            if (btn) btn.innerText = kindimVoiceEnabled ? '🔊' : '🔇';
+            if (!kindimVoiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+        }
+
+        function addKindimMsg(text, sender = 'bot', speak = false, actionHtml = '') {
+            const box = document.getElementById('kindimMessages');
+            if (!box) return;
+            const div = document.createElement('div');
+            div.className = `kindim-msg ${sender}`;
+            div.innerHTML = text + (actionHtml || '');
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+            if (sender === 'bot' && speak) kindimSpeak(text);
+        }
+
+        function renderKindimQuickChips() {
+            const el = document.getElementById('kindimQuickActions');
+            if (!el) return;
+            const u = typeof currentUser !== 'undefined' ? currentUser : null;
+            if (!u || u.isVisitor || u.isDemo) {
+                el.innerHTML = `
+                    <button type="button" class="kindim-chip" onclick="sendKindimPreset('Por que entrar no caixinha?')">🚀 Vale a pena?</button>
+                    <button type="button" class="kindim-chip" onclick="sendKindimPreset('Como funciona o lucro?')">💰 Lucro 50%</button>
+                    <button type="button" class="kindim-chip" onclick="sendKindimPreset('Qual meu limite?')">💳 Meu limite</button>
+                `;
+            } else if (u.isAdmin) {
+                el.innerHTML = `
+                    <button type="button" class="kindim-chip" onclick="sendKindimPreset('Resumo do grupo')">📊 Resumo</button>
+                    <button type="button" class="kindim-chip" onclick="sendKindimPreset('Quem está pendente?')">⚠️ Pendências</button>
+                    <button type="button" class="kindim-chip" onclick="sendKindimPreset('Dica do dia')">💡 Dica</button>
+                `;
+            } else {
+                el.innerHTML = `
+                    <button type="button" class="kindim-chip" onclick="sendKindimPreset('Qual meu saldo e limite?')">💳 Meu saldo</button>
+                    <button type="button" class="kindim-chip" onclick="sendKindimPreset('Quando recebo meus R$ 1.100?')">📅 Meus R$ 1.100</button>
+                    <button type="button" class="kindim-chip" onclick="sendKindimPreset('Como manter prioridade?')">🚀 Prioridade</button>
+                `;
+            }
+        }
+
+        function openKindim(autoGreet = false) {
+            const win = document.getElementById('kindimWindow');
+            if (!win) return;
+            win.style.display = 'flex';
+            pickRandomMood();
+            renderKindimQuickChips();
+            const u = typeof currentUser !== 'undefined' ? currentUser : null;
+            const firstName = u?.nome ? u.nome.split(' ')[0] : 'amigo(a)';
+            if (autoGreet && kindimGreetedUserId !== (u?.id || 'guest')) {
+                kindimGreetedUserId = u?.id || 'guest';
+                let msg = '';
+                if (!u || u.isVisitor || u.isDemo) {
+                    msg = `E aí, ${firstName}! Tudo certinho? 😎 Se eu fosse você, não perdia tempo e já fechava logo no Meu Caixinha 2027 — aqui membro ganha R$ 1.100 e ainda leva 50% do lucro dos empréstimos!`;
+                } else if (u.isAdmin) {
+                    msg = `E aí, chefe ${firstName}! Tudo certinho? 🥤 Já deixei seu painel no jeito. Quer um resumo rápido do caixa ou das pendências de hoje?`;
+                } else {
+                    msg = `E aí, ${firstName}! Tudo certinho? 😊 Tô por aqui se precisar saber seu saldo, seu limite ou dicas pra engordar seu lucro de dezembro!`;
+                }
+                addKindimMsg(msg, 'bot', true);
+            }
+        }
+
+        function closeKindim() {
+            const win = document.getElementById('kindimWindow');
+            if (win) win.style.display = 'none';
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        }
+
+        function toggleKindim() {
+            const win = document.getElementById('kindimWindow');
+            if (!win) return;
+            if (win.style.display === 'flex') closeKindim();
+            else openKindim(true);
+        }
+
+        function sendKindimPreset(text) {
+            const inp = document.getElementById('kindimInput');
+            if (inp) inp.value = text;
+            sendKindimMessage();
+        }
+
+        function getKindimReply(question) {
+            const q = String(question || '').toLowerCase();
+            const u = typeof currentUser !== 'undefined' ? currentUser : null;
+            const firstName = u?.nome ? u.nome.split(' ')[0] : 'amigo(a)';
+
+            if (q.includes('oi kindim') || q === 'oi' || q.includes('olá')) {
+                pickRandomMood();
+                return { text: `Opa, cheguei, ${firstName}! Tudo certinho? 😎 Manda aí o que você precisa!` };
+            }
+
+            if (!u || u.isVisitor || u.isDemo) {
+                if (q.includes('vale') || q.includes('entrar') || q.includes('lucro') || q.includes('membro')) {
+                    return {
+                        text: `Olha só, ${firstName}, falando de amigo: sendo só visitante seu limite é baixinho e você não ganha nada dos juros. Entrando como membro, você recebe R$ 1.100,00 e ainda fica com 50% do lucro pra dezembro! Se eu fosse você, não perdia tempo e já fechava com o Joabe! 😎`
+                    };
+                }
+                return {
+                    text: `Tô de olho em você, ${firstName}! 🥤 Como visitante dá pra quebrar um galho, mas o jogo de verdade é sendo membro do Meu Caixinha 2027. Quer que eu te explique como funciona o lucro de 50%?`
+                };
+            }
+
+            if (q.includes('saldo') || q.includes('limite') || q.includes('quanto posso')) {
+                const avail = document.getElementById('memLimAvail')?.innerText || 'R$ 0,00';
+                const total = document.getElementById('kpiTotalDeposited')?.innerText || 'R$ 0,00';
+                return {
+                    text: `${firstName}, seu total acumulado no painel é ${total} e você ainda tem ${avail} disponíveis pra empréstimo! 💡 Lembra: devolvendo em até 20 dias, sua prioridade no próximo tá garantida!`
+                };
+            }
+
+            if (q.includes('1.100') || q.includes('1100') || q.includes('recebo')) {
+                const prev = document.getElementById('kpiForecast')?.innerText || 'confira no topo do seu painel';
+                return { text: `${firstName}, sobre seus R$ 1.100: ${prev}. Qualquer coisa eu te ajudo a conferir! 😊` };
+            }
+
+            if (q.includes('prioridade') || q.includes('dica') || q.includes('20 dias')) {
+                return {
+                    text: `Dica de ouro do Kindim: pague a mensalidade até o dia 10 e, se pegar empréstimo, devolva em até 20 dias! Assim seu nome volta pro topo da fila e seu bônus de 50% em dezembro cresce! 🚀`
+                };
+            }
+
+            if (u.isAdmin && (q.includes('resumo') || q.includes('pendente') || q.includes('caixa'))) {
+                const emCaixa = document.getElementById('grpKpiTotalGeral')?.innerText || 'R$ 0,00';
+                const pend = document.getElementById('grpKpiPending')?.innerText || '0';
+                return {
+                    text: `Fala, chefe ${firstName}! Hoje temos ${emCaixa} no caixa geral e ${pend} membro(s) pendente(s) na visão geral. Quer que eu te leve pra aba do grupo?`,
+                    action: `<br><button type="button" class="kindim-btn-action" onclick="switchAdminTab('groupOverview')">Ir para Visão Geral</button>`
+                };
+            }
+
+            pickRandomMood();
+            return {
+                text: `Boa, ${firstName}! Posso te mostrar seu saldo, seu limite, a data dos seus R$ 1.100 ou dar uma dica pra lucrar mais no Caixinha. O que você prefere ver agora? (Eu nunca faço nada sem seu OK! 😊)`
+            };
+        }
+
+        async function sendKindimMessage() {
+            const inp = document.getElementById('kindimInput');
+            const text = inp?.value?.trim();
+            if (!text) return;
+            inp.value = '';
+            addKindimMsg(text, 'user', false);
+
+            const box = document.getElementById('kindimMessages');
+            const thinking = document.createElement('div');
+            thinking.className = 'kindim-msg bot';
+            thinking.id = 'kindimThinking';
+            thinking.innerText = 'Pensando... 🤔';
+            if (box) {
+                box.appendChild(thinking);
+                box.scrollTop = box.scrollHeight;
+            }
+
+            const u = typeof currentUser !== 'undefined' ? currentUser : null;
+            const contexto = {
+                nome: u?.nome || 'Visitante',
+                isAdmin: !!u?.isAdmin,
+                isVisitor: !u || !!u.isVisitor || !!u.isDemo,
+                saldoAcumulado: document.getElementById('kpiTotalDeposited')?.innerText || '',
+                limiteDisponivel: document.getElementById('memLimAvail')?.innerText || '',
+                previsao1100: document.getElementById('kpiForecast')?.innerText || ''
+            };
+
+            try {
+                const resp = await fetch(getAppsScriptUrl(), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        tipo: 'perguntar_ia',
+                        pergunta: text,
+                        contexto: contexto
+                    })
+                });
+                const data = await resp.json();
+                document.getElementById('kindimThinking')?.remove();
+
+                if (data && data.ok && data.resposta) {
+                    pickRandomMood();
+                    addKindimMsg(data.resposta, 'bot', true);
+                } else {
+                    const localRes = getKindimReply(text);
+                    addKindimMsg(localRes.text, 'bot', true, localRes.action || '');
+                }
+            } catch (err) {
+                document.getElementById('kindimThinking')?.remove();
+                const localRes = getKindimReply(text);
+                addKindimMsg(localRes.text, 'bot', true, localRes.action || '');
+            }
+        }
+
+        function toggleKindimWakeWord() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) {
+                addKindimMsg('Seu navegador não suporta escuta por voz, mas você pode digitar "Oi Kindim" aqui mesmo! 😊', 'bot', false);
+                return;
+            }
+            const btn = document.getElementById('kindimMicBtn');
+            if (kindimWakeActive && kindimRecognition) {
+                kindimWakeActive = false;
+                kindimRecognition.stop();
+                if (btn) btn.innerText = '🎤';
+                return;
+            }
+            kindimRecognition = new SR();
+            kindimRecognition.lang = 'pt-BR';
+            kindimRecognition.continuous = true;
+            kindimRecognition.interimResults = false;
+            kindimRecognition.onresult = (event) => {
+                const last = event.results[event.results.length - 1][0].transcript.toLowerCase();
+                if (last.includes('oi kindim') || last.includes('kindim')) {
+                    const u = typeof currentUser !== 'undefined' ? currentUser : null;
+                    const firstName = u?.nome ? u.nome.split(' ')[0] : 'amigo(a)';
+                    openKindim(false);
+                    addKindimMsg(`Opa, cheguei, ${firstName}! 😎 Pode falar!`, 'bot', true);
+                }
+            };
+            kindimRecognition.onend = () => {
+                if (kindimWakeActive) try { kindimRecognition.start(); } catch (e) {}
+            };
+            kindimWakeActive = true;
+            if (btn) btn.innerText = '🔴';
+            try { kindimRecognition.start(); } catch (e) {}
+        }
 
         window.onload = function () {
             try {
