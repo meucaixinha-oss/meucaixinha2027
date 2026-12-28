@@ -118,7 +118,7 @@
         .member-loan-limit-card.maxed .limit-progress-fill { background: #dc2626; }
         .limit-status-msg { font-size: 13px; font-weight: 600; color: #1e3a8a; line-height: 1.5; }
         .member-loan-limit-card.maxed .limit-status-msg { color: #b91c1c; }
-        .loan-req-form { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; align-items: end; }
+        .loan-req-form { display: grid; grid-template-columns: 0.9fr 1.2fr 1.1fr auto; gap: 8px; align-items: end; }
 
         .accountant-card { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; border-radius: 16px; padding: 18px 20px; margin-bottom: 18px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14); }
         .accountant-card h3 { font-size: 15px; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
@@ -411,15 +411,17 @@
                         <div id="myActiveLoansBox" style="margin-top:12px;"></div>
 
                         <div id="memberLoanRequestBox" style="margin-top:14px; padding-top:14px; border-top:1px dashed #cbd5e1;">
-                            <div style="font-size:12px; font-weight:800; color:#0f172a; margin-bottom:6px;">📲 Solicitar Empréstimo (visível apenas para você e o administrador)</div>
+                            <div style="font-size:12px; font-weight:800; color:#0f172a; margin-bottom:6px;">📲 Solicitar Empréstimo (envia também notificação para o WhatsApp do administrador)</div>
                             <div style="background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:7px 10px; border-radius:8px; font-size:11px; font-weight:700; margin-bottom:8px;">
                                 ⚠️ Regra fixa: mesmo devolvendo antes ou em poucos dias, o valor a pagar é sempre o combinado (+30% de juros).
                             </div>
                             <form class="loan-req-form" onsubmit="handleMemberLoanRequest(event)">
                                 <div class="form-group" style="margin:0;"><label for="reqLoanAmount">Valor Desejado (R$)</label><input type="number" step="0.01" id="reqLoanAmount" class="form-input" placeholder="Ex: 100" required></div>
                                 <div class="form-group" style="margin:0;"><label for="reqLoanPix">Sua Chave Pix</label><input type="text" id="reqLoanPix" class="form-input" placeholder="CPF, telefone ou e-mail" required></div>
+                                <div class="form-group" style="margin:0;"><label for="reqLoanPhone">Seu WhatsApp (c/ DDD)</label><input type="tel" id="reqLoanPhone" class="form-input" placeholder="(21) 99999-9999" required></div>
                                 <button type="submit" id="btnReqLoan" class="btn-primary" style="margin:0; width:auto; padding:11px 16px;">Solicitar</button>
                             </form>
+                            <div id="reqLoanPhoneHint" style="margin-top:6px; font-size:11px; color:#166534; font-weight:600; display:none;"></div>
                             <div style="margin-top:8px; font-size:12px; color:#1e3a8a; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:8px 10px;" id="reqLoanDuePreview"></div>
                             <div id="myPendingLoanRequests" style="margin-top:10px;"></div>
                         </div>
@@ -608,7 +610,7 @@
 
                 <div id="adminLoanRequestsCard" class="admin-create-card" style="border:2px solid #f59e0b; background:#fffbeb; display:none;">
                     <h3 style="color:#92400e;">🔔 Solicitações de Empréstimo Pendentes</h3>
-                    <p class="sub">Confirme apenas depois de fazer o Pix. Ao recusar, você informa a justificativa para o membro ou visitante.</p>
+                    <p class="sub">Confirme apenas depois de fazer o Pix. Ao aprovar, o WhatsApp do solicitante é aberto com a confirmação. Ao recusar, você informa a justificativa.</p>
                     <div id="adminLoanRequestsBody"></div>
                 </div>
 
@@ -945,6 +947,7 @@
     </script>
 
     <script>
+        const ADMIN_WHATSAPP = '5521985415117';
         const SPREADSHEET_ID = '1xVMd-4WTkNVUKI0dIdTnA9Xd061y0M8HTS1uFnXVZ5o';
         const GID_GROUP_OVERVIEW = '1484817366';
         const GID_PAYMENTS = '1193249988';
@@ -966,6 +969,21 @@
             'Janeiro/2028', 'Fevereiro/2028', 'Março/2028', 'Abril/2028', 'Maio/2028',
             'Sem mês definido'
         ];
+
+        function formatPhoneForWhatsApp(rawPhone) {
+            let digits = String(rawPhone || '').replace(/\D/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('55') && (digits.length === 12 || digits.length === 13)) return digits;
+            if (digits.length === 10 || digits.length === 11) return '55' + digits;
+            return digits;
+        }
+        function openWhatsAppChat(phoneRaw, messageText) {
+            const phone = formatPhoneForWhatsApp(phoneRaw);
+            if (!phone) return false;
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(messageText)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+            return true;
+        }
 
         let deletedUsersSet = new Set();
         try {
@@ -1451,19 +1469,73 @@
             el.innerHTML = `<div style="background:#fef3c7; border:1px solid #fcd34d; border-radius:10px; padding:10px;"><strong style="font-size:12px; color:#92400e;">⭐ Prioridades (Até 20/01)</strong>${rList(loanQueue.prioridades, 'Ninguém na fila.')}</div><div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px;"><strong style="font-size:12px; color:#1e40af;">👥 Membros</strong>${rList(loanQueue.membros, 'Nenhum membro aguardando.')}</div><div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px;"><strong style="font-size:12px; color:#475569;">🌐 Não Membros</strong>${rList(loanQueue.naoMembros, 'Nenhum não membro aguardando.')}</div>`;
         }
         function updateReqLoanDuePreview() { const el = document.getElementById('reqLoanDuePreview'); if (!el) return; const d30 = new Date(); d30.setDate(d30.getDate() + 30); const d20 = new Date(); d20.setDate(d20.getDate() + 20); el.innerHTML = `📅 Devolução em <strong>30 dias: ${formatDatePtBr(d30)}</strong> • Devolva em até <strong>20 dias (${formatDatePtBr(d20)})</strong> e garanta seu nome na <strong>Fila de Prioridade</strong>!`; }
+
+        function prefillLoanRequestPhone(user) {
+            const phoneInp = document.getElementById('reqLoanPhone');
+            const hintEl = document.getElementById('reqLoanPhoneHint');
+            if (!phoneInp || !user) return;
+            const savedPhone = user.telefone || localStorage.getItem('caixinha_phone_' + user.id) || '';
+            phoneInp.value = savedPhone;
+            if (hintEl) {
+                if (savedPhone) {
+                    hintEl.style.display = 'block';
+                    hintEl.innerText = `📱 Confirme se ${savedPhone} ainda é seu WhatsApp atual (se mudou, basta editar acima).`;
+                } else {
+                    hintEl.style.display = 'none';
+                }
+            }
+        }
+
         async function handleMemberLoanRequest(e) {
             e.preventDefault(); if (!currentUser) return;
-            if (currentUser.isDemo) { showToast('🧪 Modo demonstração! Em uma conta real, sua solicitação iria direto para o Joabe.'); return; }
+            if (currentUser.isDemo) { showToast('🧪 Modo demonstração! Em uma conta real, sua solicitação iria direto para o Joabe no painel e no WhatsApp.'); return; }
             const valor = parseFloat(document.getElementById('reqLoanAmount').value) || 0;
             const pix = document.getElementById('reqLoanPix').value.trim();
-            if (valor <= 0 || !pix) return;
+            const telefone = document.getElementById('reqLoanPhone').value.trim();
+            if (valor <= 0 || !pix || !telefone) { showToast('Preencha valor, chave Pix e seu WhatsApp.'); return; }
             if (currentUser.isVisitor && valor > adminVisitorLoanCap) { showToast(`⚠️ Visitantes têm limite máximo de R$ ${adminVisitorLoanCap.toFixed(2)}.`); return; }
+
+            // Salva/atualiza o WhatsApp do usuário no perfil (local e Firebase)
+            currentUser.telefone = telefone;
+            localStorage.setItem('caixinha_phone_' + currentUser.id, telefone);
+            if (!currentUser.isVisitor) {
+                const uIdx = usersList.findIndex(u => u.id === currentUser.id);
+                if (uIdx !== -1) { usersList[uIdx].telefone = telefone; saveUsers(); if (typeof window.saveMemberToFirebase === 'function') window.saveMemberToFirebase(usersList[uIdx]); }
+            } else {
+                const vIdx = visitorsList.findIndex(v => v.id === currentUser.id);
+                if (vIdx !== -1) { visitorsList[vIdx].telefone = telefone; localStorage.setItem(LS_VISITORS, JSON.stringify(visitorsList)); if (typeof window.saveVisitorToFirebase === 'function') window.saveVisitorToFirebase(visitorsList[vIdx]); }
+            }
+
             const d30 = new Date(); d30.setDate(d30.getDate() + 30);
-            loanRequests.unshift({ id: 'req-' + Date.now(), userId: currentUser.id, nome: currentUser.nome, isVisitor: !!currentUser.isVisitor, cpf: currentUser.cpf || '', telefone: currentUser.telefone || '', endereco: currentUser.endereco || '', valor, pix, vencimento: d30.toISOString().slice(0, 10), status: 'pending', createdAt: new Date().toLocaleDateString('pt-BR') });
+            const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const dueStr = formatDatePtBr(d30);
+
+            loanRequests.unshift({
+                id: 'req-' + Date.now(), userId: currentUser.id, nome: currentUser.nome,
+                isVisitor: !!currentUser.isVisitor, cpf: currentUser.cpf || '',
+                telefone, endereco: currentUser.endereco || '',
+                valor, pix, vencimento: d30.toISOString().slice(0, 10), status: 'pending',
+                createdAt: new Date().toLocaleDateString('pt-BR')
+            });
             if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests);
-            document.getElementById('reqLoanAmount').value = ''; document.getElementById('reqLoanPix').value = '';
-            renderMyPendingLoanRequests(currentUser); if (isAdminSession) renderAdminLoanRequests();
-            showToast('✅ Solicitação enviada!');
+
+            document.getElementById('reqLoanAmount').value = '';
+            document.getElementById('reqLoanPix').value = '';
+            prefillLoanRequestPhone(currentUser);
+            renderMyPendingLoanRequests(currentUser);
+            if (isAdminSession) renderAdminLoanRequests();
+
+            // Abre automaticamente o WhatsApp do administrador (21 985415117) com os detalhes da solicitação
+            const msgAdmin = `💰 *Nova Solicitação de Empréstimo — Meu Caixinha 2027*\n\n` +
+                `👤 *Solicitante:* ${currentUser.nome}${currentUser.isVisitor ? ' (Visitante)' : ''}\n` +
+                `💵 *Valor solicitado:* ${fmt(valor)}\n` +
+                `🔄 *Valor a devolver (+30%):* ${fmt(valor * 1.30)}\n` +
+                `🔑 *Chave Pix:* ${pix}\n` +
+                `📱 *WhatsApp:* ${telefone}\n` +
+                `📅 *Vencimento (30 dias):* ${dueStr}\n\n` +
+                `Por favor, confira no painel para aprovar!`;
+            openWhatsAppChat(ADMIN_WHATSAPP, msgAdmin);
+            showToast('✅ Solicitação registrada! Abrindo WhatsApp para avisar o administrador...');
         }
 
         async function rejectLoanRequest(reqId) {
@@ -1497,7 +1569,7 @@
                 html += rejected.map(r => `<div style="background:#fef2f2; border:2px solid #ef4444; color:#991b1b; padding:12px 14px; border-radius:10px; font-size:12px; margin-top:8px;"><div style="font-weight:800; font-size:13px; margin-bottom:4px;">❌ Sua solicitação de empréstimo (${fmt(r.valor)}) foi recusada</div><div style="margin-bottom:8px;"><strong>Justificativa do administrador:</strong> ${r.rejectReason || 'Sem justificativa informada.'}</div><div style="font-weight:700; margin-bottom:8px;">Deseja manter seu nome na fila de espera?</div><div style="display:flex; flex-wrap:wrap; gap:8px;"><button type="button" class="btn-sm-primary" style="background:#16a34a;" onclick="respondToLoanRejection('${r.id}', true)">✅ Sim, manter na fila</button><button type="button" class="btn-sm-danger" onclick="respondToLoanRejection('${r.id}', false)">🚪 Não, sair da fila</button></div></div>`).join('');
             }
             if (pendings.length > 0) {
-                html += pendings.map(r => `<div style="background:#fef3c7; border:1px solid #fcd34d; color:#92400e; padding:8px 12px; border-radius:8px; font-size:12px; margin-top:6px;">⏳ <strong>Solicitação pendente:</strong> ${fmt(r.valor)} • Pix: <code>${r.pix}</code> (aguardando confirmação do administrador).</div>`).join('');
+                html += pendings.map(r => `<div style="background:#fef3c7; border:1px solid #fcd34d; color:#92400e; padding:8px 12px; border-radius:8px; font-size:12px; margin-top:6px;">⏳ <strong>Solicitação pendente:</strong> ${fmt(r.valor)} • Pix: <code>${r.pix}</code>${r.telefone ? ` • WhatsApp: ${r.telefone}` : ''} (aguardando confirmação do administrador).</div>`).join('');
             }
             el.innerHTML = html;
         }
@@ -1506,9 +1578,35 @@
             const card = document.getElementById('adminLoanRequestsCard'); const body = document.getElementById('adminLoanRequestsBody'); if (!card || !body) return;
             const pend = loanRequests.filter(r => r.status === 'pending'); if (!pend.length) { card.style.display = 'none'; return; }
             card.style.display = 'block'; const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            body.innerHTML = pend.map(r => `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#fff; border:1px solid #fcd34d; border-radius:10px; padding:10px 12px; margin-top:8px;"><div style="font-size:13px;"><strong>${r.nome}</strong> ${r.isVisitor ? '<span class="status-badge pending">Visitante</span>' : ''} pediu <strong>${fmt(r.valor)}</strong> • Pix: <code>${r.pix}</code> (${r.createdAt})${r.isVisitor ? `<div style="font-size:11px; color:#475569; margin-top:3px;">CPF: ${r.cpf || '—'} • Tel: ${r.telefone || '—'} • End: ${r.endereco || '—'}</div>` : ''}</div><div class="actions-group"><button type="button" class="btn-sm-primary" onclick="approveLoanRequest('${r.id}')">✅ OK (Fiz o Pix)</button><button type="button" class="btn-sm-danger" onclick="rejectLoanRequest('${r.id}')">Recusar</button></div></div>`).join('');
+            body.innerHTML = pend.map(r => `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#fff; border:1px solid #fcd34d; border-radius:10px; padding:10px 12px; margin-top:8px;"><div style="font-size:13px;"><strong>${r.nome}</strong> ${r.isVisitor ? '<span class="status-badge pending">Visitante</span>' : ''} pediu <strong>${fmt(r.valor)}</strong> • Pix: <code>${r.pix}</code>${r.telefone ? ` • 📱 ${r.telefone}` : ''} (${r.createdAt})${r.isVisitor ? `<div style="font-size:11px; color:#475569; margin-top:3px;">CPF: ${r.cpf || '—'} • End: ${r.endereco || '—'}</div>` : ''}</div><div class="actions-group"><button type="button" class="btn-sm-primary" onclick="approveLoanRequest('${r.id}')">✅ OK (Fiz o Pix)</button><button type="button" class="btn-sm-danger" onclick="rejectLoanRequest('${r.id}')">Recusar</button></div></div>`).join('');
         }
-        async function approveLoanRequest(reqId) { const req = loanRequests.find(r => r.id === reqId); if (!req) return; const mes = document.getElementById('loanMonth')?.value || 'Janeiro/2027'; const vencimento = req.vencimento || document.getElementById('loanVencimento')?.value || '2027-01-21'; await sendToAppsScript({ tipo: 'emprestimo', gid: GID_LOANS, mes, participante: req.nome, indicado: req.isVisitor ? 'VISITANTE' : '********', valor: req.valor, multa: 0, vencimento }); loansHistory.unshift({ id: 'local-' + Date.now(), mes, participante: req.nome, indicado: req.isVisitor ? 'VISITANTE' : '********', valor: req.valor, multa: 0, vencimento, ok: true }); req.status = 'approved'; if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests); renderAdminLoanRequests(); renderLoansHistory(); renderGroupOverviewTable(); showToast(`✅ Pix confirmado! Empréstimo lançado.`); }
+
+        async function approveLoanRequest(reqId) {
+            const req = loanRequests.find(r => r.id === reqId); if (!req) return;
+            const mes = document.getElementById('loanMonth')?.value || 'Janeiro/2027';
+            const vencimento = req.vencimento || document.getElementById('loanVencimento')?.value || '2027-01-21';
+            await sendToAppsScript({ tipo: 'emprestimo', gid: GID_LOANS, mes, participante: req.nome, indicado: req.isVisitor ? 'VISITANTE' : '********', valor: req.valor, multa: 0, vencimento });
+            loansHistory.unshift({ id: 'local-' + Date.now(), mes, participante: req.nome, indicado: req.isVisitor ? 'VISITANTE' : '********', valor: req.valor, multa: 0, vencimento, ok: true });
+            req.status = 'approved';
+            if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests);
+            renderAdminLoanRequests(); renderLoansHistory(); renderGroupOverviewTable();
+
+            // Envia confirmação no WhatsApp da pessoa (se tiver número cadastrado)
+            const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const phone = req.telefone || (getAllAccounts().find(u => u.id === req.userId)?.telefone) || '';
+            if (phone) {
+                const msgUser = `✅ *Empréstimo Aprovado — Meu Caixinha 2027*\n\n` +
+                    `Olá, *${req.nome}*! Seu empréstimo foi *aprovado* e o Pix já foi realizado.\n\n` +
+                    `💵 *Valor:* ${fmt(req.valor)}\n` +
+                    `🔄 *Total a devolver (+30%):* ${fmt(Number(req.valor) * 1.30)}\n` +
+                    `📅 *Vencimento:* ${vencimento}\n\n` +
+                    `Qualquer dúvida, estou à disposição!`;
+                openWhatsAppChat(phone, msgUser);
+                showToast(`✅ Empréstimo aprovado! Abrindo WhatsApp de ${req.nome}...`);
+            } else {
+                showToast(`✅ Pix confirmado e empréstimo lançado! (Solicitante sem número de WhatsApp cadastrado)`);
+            }
+        }
 
         function renderSeniorAccountantTips(cashBalance, pending1100Count, realOverdueNames) {
             const el = document.getElementById('seniorAccountantTips'); if (!el) return;
@@ -1572,6 +1670,7 @@
                 activeBox.innerHTML = !openLoans.length ? '' : `<div style="font-size:12px; font-weight:800; color:#0f172a; margin-bottom:6px;">📌 Meus Empréstimos em Aberto (${openLoans.length})</div>` +
                     openLoans.map(l => { const st = getLoanStatusInfo(l); const base = Number(l.valor) || 0; const dev30 = base * 1.30; const isV = st.code === 'vencido'; const m20 = isV ? (Number(l.multa) > 0 ? Number(l.multa) : dev30 * 0.20) : 0; return `<div style="background:${isV ? '#fef2f2' : '#fff'}; border:1.5px solid ${isV ? '#ef4444' : '#cbd5e1'}; border-radius:10px; padding:10px 12px; margin-bottom:6px; font-size:12px;"><div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;"><strong>Empréstimo ${l.mes} (${fmt(base)})</strong><span class="status-badge ${st.badgeClass}">${st.label}</span></div><div style="margin-top:4px; color:#334155;">Valor a devolver (+30% fixo): <strong>${fmt(dev30)}</strong>${isV ? ` • <span style="color:#dc2626; font-weight:800;">Multa 20%: ${fmt(m20)} • Total: ${fmt(dev30 + m20)}</span>` : ''}</div><div style="margin-top:3px; color:${isV ? '#b91c1c' : '#1e3a8a'}; font-weight:700;">📅 Data de devolução: ${l.vencimento || 'Em até 30 dias'}</div></div>`; }).join('');
             }
+            prefillLoanRequestPhone(user);
             updateReqLoanDuePreview(); renderLoanQueueDisplay(); renderMyPendingLoanRequests(user);
         }
 
