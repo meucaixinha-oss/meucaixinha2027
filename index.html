@@ -150,6 +150,7 @@
         tr:last-child td { border-bottom: none; }
         .status-badge { display: inline-block; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
         .status-badge.btn-toggle { cursor: pointer; border: 1px solid transparent; transition: transform 0.1s; }
+        .status-badge.btn-toggle:hover { opacity: 0.85; }
         .status-badge.btn-toggle:active { transform: scale(0.95); }
         .status-badge.custom { background: #dcfce7; color: #166534; }
         .status-badge.default { background: #e0f2fe; color: #075985; }
@@ -678,7 +679,7 @@
         </main>
     </div>
 
-    <!-- MODAL: ESCOLHER QUAL EMPRÉSTIMO (OK / EDITAR / EXCLUIR) -->
+    <!-- MODAL: ESCOLHER QUAL EMPRÉSTIMO (OK / DESFAZER / EDITAR / EXCLUIR) -->
     <div id="modalPickLoan" class="modal-backdrop">
         <div class="modal-card">
             <h2 id="pickLoanTitle">Qual empréstimo?</h2>
@@ -1134,12 +1135,12 @@
             }
 
             const titleMap = {
-                ok: `✅ Dar Baixa / OK — ${memberName}`,
+                ok: `✅ Dar Baixa / ↩️ Desfazer — ${memberName}`,
                 edit: `✏️ Editar Empréstimo — ${memberName}`,
                 delete: `🗑️ Excluir Empréstimo — ${memberName}`
             };
             const subMap = {
-                ok: 'Qual empréstimo você deseja marcar como pago (ou desfazer)?',
+                ok: 'Clique em um empréstimo Pendente para marcar como Pago (OK) ou em um Pago para desfazer:',
                 edit: 'Qual empréstimo você deseja editar?',
                 delete: 'Qual empréstimo você deseja excluir?'
             };
@@ -1151,10 +1152,11 @@
             document.getElementById('pickLoanList').innerHTML = items.map((it, idx) => {
                 const st = getLoanStatusInfo(it);
                 const total30 = (Number(it.valor) || 0) * 1.30 + (Number(it.multa) || 0);
+                const actionHint = action === 'ok' ? (st.code === 'ok' ? '↩️ Clique para desfazer' : '✅ Clique para marcar OK') : '';
                 return `<button type="button" class="loan-pick-item" onclick="executePickedLoanAction('${action}', '${it.id}')">
                     <div>
                         <strong>${idx + 1}. ${fmt(it.valor)}</strong> <span style="color:#64748b;">(c/ 30%: ${fmt(total30)})</span>
-                        <div style="font-size:12px; color:#475569; margin-top:2px;">Vencimento: ${it.vencimento || '--'}</div>
+                        <div style="font-size:12px; color:#475569; margin-top:2px;">Vencimento: ${it.vencimento || '--'}${actionHint ? ` • ${actionHint}` : ''}</div>
                     </div>
                     <span class="status-badge ${st.badgeClass}">${st.label}</span>
                 </button>`;
@@ -2491,7 +2493,7 @@
                     msgConfirm
                 );
             } else {
-                showToast('Status atualizado para Pendente.');
+                showToast('↩️ Status desfeito! Empréstimo voltou para Pendente.');
             }
 
             sendToAppsScript({
@@ -2552,9 +2554,6 @@
                 return 0;
             }
 
-            // AGRUPAMENTO LIMPO COM ROWSPAN:
-            // - Nome do membro aparece UMA única vez, centralizado ao lado de todos os seus empréstimos
-            // - Coluna AÇÕES fica logo ao lado de STATUS, também em um único bloco centralizado
             const monthGroups = {};
             filtered.forEach(item => {
                 const mk = item.mes || 'Sem mês';
@@ -2569,9 +2568,13 @@
             let html = '';
             Object.keys(monthGroups).forEach(mesKey => {
                 const membersObj = monthGroups[mesKey];
-                const monthTotalBase = Object.values(membersObj).reduce((sum, g) => sum + g.items.reduce((s, x) => s + (Number(x.valor) || 0), 0), 0);
+                const allMonthItems = Object.values(membersObj).flatMap(g => g.items);
+                const monthTotalBase = allMonthItems.reduce((s, x) => s + (Number(x.valor) || 0), 0);
+                const monthTotalWith30 = allMonthItems.reduce((s, x) => s + x.totalEmprestado + x.multa, 0);
+                const monthTotalOpen = allMonthItems.filter(x => x.statusInfo.code !== 'ok').reduce((s, x) => s + x.totalEmprestado + x.multa, 0);
                 const escapedMes = mesKey.replace(/'/g, "\\'");
-                html += `<tr class="loan-month-row"><td colspan="13">📅 ${mesKey} &nbsp;•&nbsp; Total emprestado no mês: ${fmt(monthTotalBase)}</td></tr>`;
+
+                html += `<tr class="loan-month-row"><td colspan="13">📅 ${mesKey} &nbsp;•&nbsp; Emprestado: ${fmt(monthTotalBase)} &nbsp;•&nbsp; Total c/ 30%: ${fmt(monthTotalWith30)} &nbsp;•&nbsp; Em aberto: ${fmt(monthTotalOpen)}</td></tr>`;
 
                 Object.values(membersObj).forEach(group => {
                     const mItems = group.items;
@@ -2579,6 +2582,8 @@
                     const escapedName = group.name.replace(/'/g, "\\'");
                     const sumOpen = mItems.filter(i => i.statusInfo.code !== 'ok').reduce((s, i) => s + i.totalEmprestado + i.multa, 0);
                     const countLabel = rowSpan === 1 ? '1 empréstimo' : `${rowSpan} empréstimos`;
+                    const singlePaid = rowSpan === 1 && mItems[0].statusInfo.code === 'ok';
+                    const okBtnLabel = rowSpan === 1 ? (singlePaid ? '↩️ Desfazer' : '✅ OK') : '✅ OK / Desfazer';
 
                     mItems.forEach((item, idx) => {
                         const isFirst = idx === 0;
@@ -2603,12 +2608,12 @@
                             <td>${fmt(item.pctAdmin)}</td>
                             <td style="background:#ffedd5; font-weight:700;">${fmt(item.totalEmprestado)}</td>
                             <td>${item.valorPago > 0 ? fmt(item.valorPago) : '—'}</td>
-                            <td><span class="status-badge ${item.statusInfo.badgeClass}">${item.statusInfo.label}</span></td>`;
+                            <td><button type="button" class="status-badge btn-toggle ${item.statusInfo.badgeClass}" onclick="toggleLoanPaid('${item.id}')" title="Clique para alternar entre Pago (OK) e Pendente">${item.statusInfo.label}</button></td>`;
 
                         if (isFirst) {
                             html += `<td class="loan-actions-cell" rowspan="${rowSpan}">
                                 <div class="actions-group" style="gap:5px; flex-wrap:nowrap;">
-                                    <button type="button" class="btn-sm-outline" onclick="triggerMemberLoanAction('ok', '${escapedMes}', '${escapedName}')">✅ OK</button>
+                                    <button type="button" class="btn-sm-outline" onclick="triggerMemberLoanAction('ok', '${escapedMes}', '${escapedName}')">${okBtnLabel}</button>
                                     <button type="button" class="btn-sm-whatsapp" onclick="sendMemberWhatsAppByName('${escapedName}')" title="Enviar todos os empréstimos de ${group.name} no WhatsApp">${WHATSAPP_SVG} Zap</button>
                                     <button type="button" class="btn-sm-outline" onclick="triggerMemberLoanAction('edit', '${escapedMes}', '${escapedName}')">Editar</button>
                                     <button type="button" class="btn-sm-danger" onclick="triggerMemberLoanAction('delete', '${escapedMes}', '${escapedName}')">Excluir</button>
