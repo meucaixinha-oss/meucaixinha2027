@@ -81,6 +81,8 @@
         .btn-sm-primary { padding: 9px 13px; border-radius: 8px; border: none; background: var(--primary); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
         .btn-sm-outline { padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 13px; font-weight: 600; cursor: pointer; }
         .btn-sm-outline:hover { background: #f1f5f9; }
+        .btn-sm-whatsapp { padding: 8px 12px; border-radius: 8px; border: 1px solid #86efac; background: #f0fdf4; color: #166534; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .btn-sm-whatsapp:hover { background: #dcfce7; }
         .btn-sm-danger { padding: 8px 12px; border-radius: 8px; border: 1px solid #fecaca; background: #fef2f2; color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; }
         .btn-mini { padding: 4px 8px; font-size: 12px; font-weight: 700; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; color: #334155; }
         .btn-mini:hover { background: #e2e8f0; }
@@ -225,7 +227,7 @@
             .admin-create-card { padding: 14px 12px; }
             .table-card { border-radius: 12px; }
             table th, table td { padding: 11px 10px; font-size: 13px; white-space: nowrap; }
-            .btn-sm-primary, .btn-sm-outline, .btn-sm-danger { padding: 9px 12px; font-size: 13px; min-height: 38px; }
+            .btn-sm-primary, .btn-sm-outline, .btn-sm-danger, .btn-sm-whatsapp { padding: 9px 12px; font-size: 13px; min-height: 38px; }
             .modal-card { padding: 20px 16px; border-radius: 16px; }
         }
         @media (max-width: 400px) { .kpi-grid-section { grid-template-columns: 1fr; } }
@@ -1004,7 +1006,7 @@
         function openWhatsAppChat(phoneRaw, messageText) {
             const phone = formatPhoneForWhatsApp(phoneRaw);
             if (!phone) return false;
-            const url = `https://wa.me/${phone}?text=${encodeURIComponent(messageText)}`;
+            const url = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(messageText)}`;
             window.open(url, '_blank', 'noopener,noreferrer');
             return true;
         }
@@ -1054,6 +1056,24 @@
             }
             const lastReq = loanRequests.find(r => namesMatchPayment(r.nome, memberName) && r.telefone);
             return lastReq ? lastReq.telefone : '';
+        }
+
+        /**
+         * Botão manual de WhatsApp na coluna Ações da tabela de Empréstimos
+         */
+        function sendLoanWhatsAppManual(id) {
+            const item = loansHistory.find(l => String(l.id) === String(id));
+            if (!item) return;
+            const phone = getMemberPhoneByName(item.participante);
+            const msgResumo = buildMemberLoansWhatsAppSummary(item.participante);
+            openWhatsAppModal(
+                `📲 Enviar Resumo para ${item.participante}`,
+                phone
+                    ? 'Confira o número e a mensagem abaixo e clique em Abrir WhatsApp!'
+                    : 'Digite o WhatsApp da pessoa com DDD e clique em Abrir WhatsApp!',
+                phone,
+                msgResumo
+            );
         }
 
         /**
@@ -1219,7 +1239,6 @@
 
         window.onFirebasePasswordsUpdated = function () { passwordsMap = window.passwordsMapRef || passwordsMap; savePasswords(); if (isAdminSession) renderAdminUsersTable(); };
 
-        // Mantém sempre os DEFAULT_USERS + mescla os extras do Firebase (sem duplicar e sem sumir!)
         window.onFirebaseMembersUpdated = function () {
             const remote = window.firebaseMembersRef || [];
             const mapById = new Map();
@@ -1711,8 +1730,10 @@
             if (vencInput === null) return;
             const vencimento = vencInput.trim() || defaultVenc;
 
+            const newId = 'local-' + Date.now();
             loansHistory.unshift({
-                id: 'local-' + Date.now(),
+                id: newId,
+                uid: newId,
                 mes,
                 participante: req.nome,
                 indicado: req.isVisitor ? 'VISITANTE' : '********',
@@ -1720,6 +1741,7 @@
                 multa: 0,
                 dataEmprestimo: new Date().toISOString().slice(0, 10),
                 vencimento,
+                pago: false,
                 ok: true
             });
             req.status = 'approved';
@@ -2314,13 +2336,23 @@
         async function excluirPagamento(id) { const it = paymentsHistory.find(p => String(p.id) === String(id)); if (!it) return; await sendToAppsScript({ tipo: 'excluir_pagamento', gid: GID_PAYMENTS, mes: it.mes, participante: it.participante, tipoPagamento: it.tipoPagamento }); paymentsHistory = paymentsHistory.filter(p => String(p.id) !== String(id)); renderPaymentsHistory(); showToast('Pagamento removido.'); }
 
         function parsePtBrDate(ds) { if (!ds) return null; const s = String(ds).trim().toLowerCase(); if (/^\d{4}-\d{2}-\d{2}/.test(s)) { const [y, m, d] = s.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); } if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(s)) { const [d, m, y] = s.split('/').map(Number); return new Date(y, m - 1, d); } return null; }
-        function getLoanKey(item) { return `${normalizeText(item.mes)}|${compactKey(item.participante)}|${Number(item.valor) || 0}|${normalizeText(item.vencimento)}`; }
-        function getLoanStatusInfo(item) { if (item.pago === true || paidLoansMap[getLoanKey(item)] === true) return { code: 'ok', label: '✅ OK (Pago)', badgeClass: 'custom' }; const due = parsePtBrDate(item.vencimento); if (due) { const t = new Date(); t.setHours(0, 0, 0, 0); due.setHours(0, 0, 0, 0); if (t > due) return { code: 'vencido', label: '🔴 Vencido', badgeClass: 'overdue' }; } return { code: 'pending', label: '⏳ Pendente', badgeClass: 'pending' }; }
+        function getLoanKey(item) { return item.uid ? String(item.uid) : `${normalizeText(item.mes)}|${compactKey(item.participante)}|${Number(item.valor) || 0}|${normalizeText(item.vencimento)}`; }
+        function getLoanStatusInfo(item) {
+            if (item.pago === true) return { code: 'ok', label: '✅ OK (Pago)', badgeClass: 'custom' };
+            if (item.pago !== false && paidLoansMap[getLoanKey(item)] === true) return { code: 'ok', label: '✅ OK (Pago)', badgeClass: 'custom' };
+            const due = parsePtBrDate(item.vencimento);
+            if (due) {
+                const t = new Date(); t.setHours(0, 0, 0, 0);
+                due.setHours(0, 0, 0, 0);
+                if (t > due) return { code: 'vencido', label: '🔴 Vencido', badgeClass: 'overdue' };
+            }
+            return { code: 'pending', label: '⏳ Pendente', badgeClass: 'pending' };
+        }
 
         function toggleLoanPaid(id) {
             const item = loansHistory.find(l => String(l.id) === String(id)); if (!item) return;
             const key = getLoanKey(item);
-            const np = !(item.pago === true || paidLoansMap[key] === true);
+            const np = !(getLoanStatusInfo(item).code === 'ok');
             paidLoansMap[key] = np;
             item.pago = np;
             localStorage.setItem(LS_LOAN_PAID, JSON.stringify(paidLoansMap));
@@ -2402,7 +2434,7 @@
             }
 
             if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="14" style="text-align:center; padding:24px;">Nenhum empréstimo encontrado.</td></tr>'; return 0; }
-            tbody.innerHTML = filtered.map(item => `<tr><td>${item.mes}</td><td><strong>${item.participante}</strong></td><td>${item.indicado || '********'}</td><td>${fmt(item.valor)}</td><td>${item.vencimento || '--'}</td><td>${fmt(item.juros30)}</td><td>${fmt(item.somaComMulta)}</td><td>${fmt(item.multa)}</td><td style="color:#16a34a; font-weight:600;">${fmt(item.pctMembro)}</td><td>${fmt(item.pctAdmin)}</td><td style="background:#ffedd5; font-weight:700;">${fmt(item.totalEmprestado)}</td><td>${item.valorPago > 0 ? fmt(item.valorPago) : '—'}</td><td><span class="status-badge ${item.statusInfo.badgeClass}">${item.statusInfo.label}</span></td><td><div class="actions-group"><button type="button" class="btn-sm-outline" onclick="toggleLoanPaid('${item.id}')">${item.statusInfo.code === 'ok' ? 'Desfazer' : '✅ OK'}</button><button type="button" class="btn-sm-outline" onclick="editarEmprestimo('${item.id}')">Editar</button><button type="button" class="btn-sm-danger" onclick="excluirEmprestimo('${item.id}')">Excluir</button></div></td></tr>`).join('');
+            tbody.innerHTML = filtered.map(item => `<tr><td>${item.mes}</td><td><strong>${item.participante}</strong></td><td>${item.indicado || '********'}</td><td>${fmt(item.valor)}</td><td>${item.vencimento || '--'}</td><td>${fmt(item.juros30)}</td><td>${fmt(item.somaComMulta)}</td><td>${fmt(item.multa)}</td><td style="color:#16a34a; font-weight:600;">${fmt(item.pctMembro)}</td><td>${fmt(item.pctAdmin)}</td><td style="background:#ffedd5; font-weight:700;">${fmt(item.totalEmprestado)}</td><td>${item.valorPago > 0 ? fmt(item.valorPago) : '—'}</td><td><span class="status-badge ${item.statusInfo.badgeClass}">${item.statusInfo.label}</span></td><td><div class="actions-group"><button type="button" class="btn-sm-outline" onclick="toggleLoanPaid('${item.id}')">${item.statusInfo.code === 'ok' ? 'Desfazer' : '✅ OK'}</button><button type="button" class="btn-sm-whatsapp" onclick="sendLoanWhatsAppManual('${item.id}')" title="Enviar resumo no WhatsApp">📲 Zap</button><button type="button" class="btn-sm-outline" onclick="editarEmprestimo('${item.id}')">Editar</button><button type="button" class="btn-sm-danger" onclick="excluirEmprestimo('${item.id}')">Excluir</button></div></td></tr>`).join('');
             return filtered.length;
         }
 
@@ -2424,8 +2456,10 @@
             const venc = document.getElementById('loanVencimento').value;
             if (!p || v <= 0) { showToast('Preencha o membro e o valor do empréstimo.'); return; }
 
+            const newId = 'local-' + Date.now();
             loansHistory.unshift({
-                id: 'local-' + Date.now(),
+                id: newId,
+                uid: newId,
                 mes,
                 participante: p,
                 indicado: ind,
@@ -2433,6 +2467,7 @@
                 multa: 0,
                 dataEmprestimo: new Date().toISOString().slice(0, 10),
                 vencimento: venc,
+                pago: false,
                 ok: true
             });
             renderLoansHistory();
