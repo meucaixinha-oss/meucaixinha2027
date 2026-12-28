@@ -16,84 +16,84 @@
             --primary: #2563eb; --primary-hover: #1d4ed8; --success: #16a34a; --danger: #dc2626; --warning: #d97706;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-main); color: var(--text-main); min-height: 100vh; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 15px; background: var(--bg-main); color: var(--text-main); min-height: 100vh; }
 
         /* LOGIN */
         .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at top right, #1e3a8a 0%, #0f172a 55%, #020617 100%); padding: 16px; }
-        .login-card { background: #ffffff; width: 100%; max-width: 440px; border-radius: 22px; padding: 32px 26px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45); text-align: center; }
-        .login-logo { width: 58px; height: 58px; margin: 0 auto 14px; background: #eff6ff; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; border: 1px solid #dbeafe; }
-        .login-card h1 { font-size: 22px; font-weight: 800; margin-bottom: 4px; color: #0f172a; }
-        .login-card p { font-size: 13px; color: #64748b; margin-bottom: 20px; }
+        .login-card { background: #ffffff; width: 100%; max-width: 450px; border-radius: 22px; padding: 34px 28px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45); text-align: center; }
+        .login-logo { width: 60px; height: 60px; margin: 0 auto 14px; background: #eff6ff; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 30px; border: 1px solid #dbeafe; }
+        .login-card h1 { font-size: 24px; font-weight: 800; margin-bottom: 6px; color: #0f172a; }
+        .login-card p { font-size: 14px; color: #64748b; margin-bottom: 20px; }
         .form-group { text-align: left; margin-bottom: 14px; }
-        .form-group label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; margin-bottom: 6px; }
-        .form-input, .form-select { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 14px; font-family: inherit; color: #0f172a; background: #fff; outline: none; transition: border-color 0.15s; }
+        .form-group label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; margin-bottom: 6px; }
+        .form-input, .form-select { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 15px; font-family: inherit; color: #0f172a; background: #fff; outline: none; transition: border-color 0.15s; }
         .form-input:focus, .form-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
         .password-wrapper { position: relative; }
         .toggle-pass { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 16px; color: #64748b; }
-        .btn-primary { width: 100%; padding: 12px 18px; border: none; border-radius: 10px; background: var(--primary); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; transition: background 0.15s; margin-top: 8px; }
+        .btn-primary { width: 100%; padding: 13px 18px; border: none; border-radius: 10px; background: var(--primary); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; transition: background 0.15s; margin-top: 8px; }
         .btn-primary:hover { background: var(--primary-hover); }
-        .btn-secondary { padding: 11px 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #334155; font-weight: 600; font-size: 13px; cursor: pointer; }
+        .btn-secondary { padding: 12px 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #334155; font-weight: 600; font-size: 14px; cursor: pointer; }
         .btn-secondary:hover { background: #f1f5f9; }
-        .login-error { margin-top: 12px; font-size: 13px; color: var(--danger); background: #fef2f2; border: 1px solid #fecaca; padding: 10px; border-radius: 8px; display: none; }
+        .login-error { margin-top: 12px; font-size: 14px; color: var(--danger); background: #fef2f2; border: 1px solid #fecaca; padding: 10px; border-radius: 8px; display: none; }
 
         /* CARDS DE BIOMETRIA */
         .bio-methods-section { display: none; margin: 16px 0 18px; text-align: left; }
-        .bio-methods-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; margin-bottom: 8px; }
+        .bio-methods-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; margin-bottom: 8px; }
         .bio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .bio-card { border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 14px 10px; text-align: center; background: #f8fafc; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: all 0.15s; }
         .bio-card.active { border-color: #2563eb; background: #eff6ff; }
         .bio-card-icon { font-size: 28px; line-height: 1; }
-        .bio-card-name { font-size: 13px; font-weight: 800; color: #0f172a; }
-        .bio-card-status { font-size: 11px; color: #64748b; }
+        .bio-card-name { font-size: 14px; font-weight: 800; color: #0f172a; }
+        .bio-card-status { font-size: 12px; color: #64748b; }
         .bio-card.active .bio-card-status { color: #166534; font-weight: 700; }
-        .bio-card-btn { width: 100%; margin-top: 4px; padding: 7px 8px; border-radius: 8px; border: none; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .bio-card-btn { width: 100%; margin-top: 4px; padding: 8px 8px; border-radius: 8px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; }
         .bio-card-btn.login { background: #2563eb; color: #fff; }
         .bio-card-btn.register { background: #16a34a; color: #fff; }
-        .login-divider { display: flex; align-items: center; gap: 10px; margin: 14px 0 12px; color: #94a3b8; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+        .login-divider { display: flex; align-items: center; gap: 10px; margin: 14px 0 12px; color: #94a3b8; font-size: 12px; font-weight: 700; text-transform: uppercase; }
         .login-divider::before, .login-divider::after { content: ''; flex: 1; height: 1px; background: #e2e8f0; }
 
         /* APP LAYOUT */
         .app-shell { display: none; min-height: 100vh; }
-        .sidebar { width: 260px; background: var(--bg-sidebar); color: #fff; display: flex; flex-direction: column; padding: 20px 16px; position: fixed; top: 0; left: 0; bottom: 0; z-index: 40; }
-        .sidebar-brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; margin-bottom: 10px; }
-        .sidebar-badge { display: inline-block; font-size: 11px; font-weight: 700; background: rgba(37, 99, 235, 0.25); color: #93c5fd; padding: 5px 10px; border-radius: 999px; margin-bottom: 22px; width: fit-content; }
+        .sidebar { width: 268px; background: var(--bg-sidebar); color: #fff; display: flex; flex-direction: column; padding: 20px 16px; position: fixed; top: 0; left: 0; bottom: 0; z-index: 40; }
+        .sidebar-brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; margin-bottom: 10px; }
+        .sidebar-badge { display: inline-block; font-size: 12px; font-weight: 700; background: rgba(37, 99, 235, 0.25); color: #93c5fd; padding: 5px 10px; border-radius: 999px; margin-bottom: 22px; width: fit-content; }
         .nav-menu { display: flex; flex-direction: column; gap: 6px; flex: 1; }
-        .nav-btn { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 11px 14px; border-radius: 10px; background: transparent; border: none; color: #cbd5e1; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+        .nav-btn { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 10px; background: transparent; border: none; color: #cbd5e1; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
         .nav-btn:hover { background: rgba(255,255,255,0.06); color: #fff; }
         .nav-btn.active { background: #1e293b; color: #fff; box-shadow: inset 3px 0 0 #3b82f6; }
-        .logout-btn { width: 100%; padding: 10px 14px; border-radius: 10px; background: transparent; border: 1px solid rgba(255,255,255,0.16); color: #e2e8f0; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .logout-btn { width: 100%; padding: 11px 14px; border-radius: 10px; background: transparent; border: 1px solid rgba(255,255,255,0.16); color: #e2e8f0; font-size: 14px; font-weight: 600; cursor: pointer; }
         .logout-btn:hover { background: rgba(239, 68, 68, 0.18); border-color: rgba(239,68,68,0.4); }
 
-        .main-content { margin-left: 260px; padding: 28px 32px; width: calc(100% - 260px); }
+        .main-content { margin-left: 268px; padding: 28px 32px; width: calc(100% - 268px); }
         .mobile-topbar { display: none; background: var(--bg-sidebar); color: #fff; padding: 12px 16px; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
         .mobile-nav { display: none; background: #1e293b; padding: 8px 10px; gap: 6px; overflow-x: auto; white-space: nowrap; position: sticky; top: 49px; z-index: 49; -webkit-overflow-scrolling: touch; }
-        .mobile-nav button { padding: 8px 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: transparent; color: #cbd5e1; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+        .mobile-nav button { padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: transparent; color: #cbd5e1; font-size: 13px; font-weight: 700; flex-shrink: 0; }
         .mobile-nav button.active { background: var(--primary); border-color: var(--primary); color: #fff; }
 
         /* HEADERS & CARDS */
         .header-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
-        .header-actions h1 { font-size: 24px; font-weight: 800; color: #0f172a; }
-        .last-update-text { font-size: 12px; color: #64748b; margin-top: 4px; }
+        .header-actions h1 { font-size: 26px; font-weight: 800; color: #0f172a; }
+        .last-update-text { font-size: 13px; color: #64748b; margin-top: 4px; }
         .actions-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
         .admin-switcher { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 12px; }
-        .admin-switcher label { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; }
-        .admin-switcher select { padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13px; }
-        .btn-sm-primary { padding: 8px 12px; border-radius: 8px; border: none; background: var(--primary); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
-        .btn-sm-outline { padding: 7px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .admin-switcher label { font-size: 12px; font-weight: 700; color: #475569; text-transform: uppercase; }
+        .admin-switcher select { padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
+        .btn-sm-primary { padding: 9px 13px; border-radius: 8px; border: none; background: var(--primary); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .btn-sm-outline { padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 13px; font-weight: 600; cursor: pointer; }
         .btn-sm-outline:hover { background: #f1f5f9; }
-        .btn-sm-danger { padding: 7px 11px; border-radius: 8px; border: 1px solid #fecaca; background: #fef2f2; color: var(--danger); font-size: 12px; font-weight: 600; cursor: pointer; }
-        .btn-mini { padding: 3px 7px; font-size: 11px; font-weight: 700; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; color: #334155; }
+        .btn-sm-danger { padding: 8px 12px; border-radius: 8px; border: 1px solid #fecaca; background: #fef2f2; color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; }
+        .btn-mini { padding: 4px 8px; font-size: 12px; font-weight: 700; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; color: #334155; }
         .btn-mini:hover { background: #e2e8f0; }
         .btn-mini.del { border-color: #fecaca; background: #fef2f2; color: #dc2626; }
 
-        .kpi-grid-section { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
-        .kpi-card { background: #fff; border-radius: 14px; padding: 16px 18px; border: 1px solid var(--border-color); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); transition: transform 0.12s, box-shadow 0.12s; }
+        .kpi-grid-section { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+        .kpi-card { background: #fff; border-radius: 14px; padding: 18px 20px; border: 1px solid var(--border-color); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); transition: transform 0.12s, box-shadow 0.12s; }
         .kpi-card.clickable { cursor: pointer; }
         .kpi-card.clickable:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.09); }
         .kpi-card.blue-top { border-top: 4px solid #2563eb; }
         .kpi-card.green-top { border-top: 4px solid #16a34a; }
-        .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: 0.04em; }
-        .kpi-value { font-size: 22px; font-weight: 800; margin-top: 6px; color: #0f172a; }
+        .kpi-label { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: 0.04em; }
+        .kpi-value { font-size: 24px; font-weight: 800; margin-top: 6px; color: #0f172a; }
         .kpi-value.blue { color: #2563eb; }
         .kpi-value.green { color: #16a34a; }
 
@@ -102,44 +102,44 @@
         .queue-col.prio { background: #fef3c7; border-color: #fcd34d; }
         .queue-col.memb { background: #eff6ff; border-color: #bfdbfe; }
         .queue-col.naom { background: #f8fafc; border-color: #cbd5e1; }
-        .queue-item-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 8px; margin-top: 6px; font-size: 12px; }
+        .queue-item-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 9px; margin-top: 6px; font-size: 13px; }
 
-        .member-loan-limit-card { background: #ffffff; border: 2px solid #2563eb; border-radius: 16px; padding: 18px 20px; margin-bottom: 18px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08); }
+        .member-loan-limit-card { background: #ffffff; border: 2px solid #2563eb; border-radius: 16px; padding: 20px 22px; margin-bottom: 18px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08); }
         .member-loan-limit-card.maxed { border-color: #dc2626; background: #fef2f2; }
         .member-loan-limit-card.warning { border-color: #f59e0b; background: #fffbeb; }
         .limit-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-        .limit-header h3 { font-size: 15px; font-weight: 800; color: #0f172a; }
+        .limit-header h3 { font-size: 17px; font-weight: 800; color: #0f172a; }
         .limit-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
-        .limit-stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; text-align: center; }
-        .limit-stat-box .lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #64748b; }
-        .limit-stat-box .val { font-size: 17px; font-weight: 800; margin-top: 4px; color: #0f172a; }
-        .limit-progress-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+        .limit-stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; text-align: center; }
+        .limit-stat-box .lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; }
+        .limit-stat-box .val { font-size: 19px; font-weight: 800; margin-top: 4px; color: #0f172a; }
+        .limit-progress-track { width: 100%; height: 11px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
         .limit-progress-fill { height: 100%; background: #2563eb; border-radius: 999px; transition: width 0.35s ease; }
         .member-loan-limit-card.maxed .limit-progress-fill { background: #dc2626; }
-        .limit-status-msg { font-size: 13px; font-weight: 600; color: #1e3a8a; line-height: 1.5; }
+        .limit-status-msg { font-size: 14px; font-weight: 600; color: #1e3a8a; line-height: 1.55; }
         .member-loan-limit-card.maxed .limit-status-msg { color: #b91c1c; }
         .loan-req-form { display: grid; grid-template-columns: 0.9fr 1.2fr 1.1fr auto; gap: 8px; align-items: end; }
 
-        .accountant-card { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; border-radius: 16px; padding: 18px 20px; margin-bottom: 18px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14); }
-        .accountant-card h3 { font-size: 15px; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
-        .accountant-card ul { padding-left: 18px; font-size: 13px; line-height: 1.65; color: #e2e8f0; }
+        .accountant-card { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; border-radius: 16px; padding: 20px 22px; margin-bottom: 18px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14); }
+        .accountant-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .accountant-card ul { padding-left: 18px; font-size: 14px; line-height: 1.7; color: #e2e8f0; }
         .accountant-card strong { color: #fde047; }
 
-        .admin-create-card { background: #fff; border: 1px solid var(--border-color); border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; }
-        .admin-create-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
-        .admin-create-card p.sub { font-size: 12px; color: #64748b; margin-bottom: 14px; }
-        .create-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end; }
+        .admin-create-card { background: #fff; border: 1px solid var(--border-color); border-radius: 14px; padding: 20px 22px; margin-bottom: 16px; }
+        .admin-create-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 5px; }
+        .admin-create-card p.sub { font-size: 13px; color: #64748b; margin-bottom: 14px; }
+        .create-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; align-items: end; }
 
         .table-card { background: #fff; border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; margin-bottom: 18px; }
         .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th { background: #f8fafc; color: #475569; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border-color); white-space: nowrap; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { background: #f8fafc; color: #475569; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; padding: 13px 14px; text-align: left; border-bottom: 1px solid var(--border-color); white-space: nowrap; }
         th.sortable { cursor: pointer; user-select: none; transition: background 0.15s; }
         th.sortable:hover { background: #e2e8f0; color: #0f172a; }
         .sort-icon { margin-left: 4px; font-size: 11px; opacity: 0.7; }
-        td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; color: #0f172a; }
+        td { padding: 13px 14px; border-bottom: 1px solid #f1f5f9; color: #0f172a; }
         tr:last-child td { border-bottom: none; }
-        .status-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .status-badge { display: inline-block; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
         .status-badge.btn-toggle { cursor: pointer; border: 1px solid transparent; transition: transform 0.1s; }
         .status-badge.btn-toggle:active { transform: scale(0.95); }
         .status-badge.custom { background: #dcfce7; color: #166534; }
@@ -148,12 +148,12 @@
         .status-badge.pending { background: #fef3c7; color: #92400e; }
         .status-badge.overdue { background: #fee2e2; color: #b91c1c; }
 
-        .cota-group-row td { font-weight: 800; font-size: 12px; letter-spacing: 0.03em; text-transform: uppercase; padding: 9px 14px; }
+        .cota-group-row td { font-weight: 800; font-size: 13px; letter-spacing: 0.03em; text-transform: uppercase; padding: 10px 14px; }
         .cota-group-row.cota1 td { background: #eff6ff; color: #1e40af; border-top: 2px solid #93c5fd; }
         .cota-group-row.cota2 td { background: #faf5ff; color: #6b21a8; border-top: 2px solid #d8b4fe; }
         .cota-group-row.outros td { background: #f0fdf4; color: #166534; border-top: 2px solid #86efac; }
 
-        .alert-banner { border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; font-size: 13px; line-height: 1.5; display: none; }
+        .alert-banner { border-radius: 12px; padding: 15px 18px; margin-bottom: 16px; font-size: 14px; line-height: 1.55; display: none; }
         .alert-banner.warning { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; }
         .alert-banner.danger { background: #fef2f2; border: 2px solid #ef4444; color: #991b1b; }
         .alert-banner strong { font-weight: 800; }
@@ -161,54 +161,54 @@
 
         .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 18px; }
         .chart-card { background: #fff; border: 1px solid var(--border-color); border-radius: 14px; padding: 16px 18px; }
-        .chart-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 12px; color: #0f172a; }
+        .chart-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 12px; color: #0f172a; }
         .chart-box { position: relative; height: 230px; }
 
-        .sim-smart-card { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 16px; padding: 18px 20px; margin-bottom: 18px; }
-        .sim-smart-card h3 { font-size: 15px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
-        .sim-smart-card p.sub { font-size: 12px; color: #475569; margin-bottom: 12px; }
+        .sim-smart-card { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 16px; padding: 20px 22px; margin-bottom: 18px; }
+        .sim-smart-card h3 { font-size: 17px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+        .sim-smart-card p.sub { font-size: 14px; color: #475569; margin-bottom: 12px; }
         .sim-smart-grid { display: grid; grid-template-columns: minmax(190px, 1.3fr) repeat(3, 1fr); gap: 10px; align-items: stretch; }
-        .sim-box { border-radius: 12px; padding: 12px; display: flex; flex-direction: column; justify-content: center; text-align: center; position: relative; border: 1px solid #e2e8f0; background: #fff; }
+        .sim-box { border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: center; text-align: center; position: relative; border: 1px solid #e2e8f0; background: #fff; }
         .sim-box.repay { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
         .sim-box.bonus { background: #f0fdf4; border-color: #86efac; color: #16a34a; }
-        .sim-box-badge { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; font-size: 9px; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
-        .sim-box-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }
-        .sim-box-val { font-size: 17px; font-weight: 800; margin-top: 4px; }
-        .table-header-blue { background: #2563eb; color: #fff; text-align: center; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; padding: 10px; text-transform: uppercase; }
+        .sim-box-badge { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+        .sim-box-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }
+        .sim-box-val { font-size: 19px; font-weight: 800; margin-top: 4px; }
+        .table-header-blue { background: #2563eb; color: #fff; text-align: center; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; padding: 11px; text-transform: uppercase; }
         .filter-bar-aligned { display: grid; grid-template-columns: repeat(4, minmax(130px, 1fr)) auto; gap: 12px; align-items: end; }
-        .filter-actions-aligned { display: flex; gap: 8px; align-items: center; height: 42px; }
+        .filter-actions-aligned { display: flex; gap: 8px; align-items: center; height: 44px; }
         .sub-tabs { display: inline-flex; gap: 6px; background: #e2e8f0; padding: 4px; border-radius: 10px; margin-bottom: 16px; }
-        .sub-tab-btn { padding: 8px 14px; border: none; border-radius: 8px; background: transparent; color: #475569; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+        .sub-tab-btn { padding: 9px 15px; border: none; border-radius: 8px; background: transparent; color: #475569; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
         .sub-tab-btn.active { background: #ffffff; color: #0f172a; box-shadow: 0 2px 6px rgba(15,23,42,0.08); }
 
         .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 100; align-items: center; justify-content: center; padding: 14px; }
-        .modal-card { background: #fff; width: 100%; max-width: 460px; border-radius: 18px; padding: 22px 20px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35); max-height: 90vh; overflow-y: auto; }
-        .modal-card h2 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
-        .modal-card p { font-size: 13px; color: #64748b; margin-bottom: 14px; }
+        .modal-card { background: #fff; width: 100%; max-width: 470px; border-radius: 18px; padding: 24px 22px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35); max-height: 90vh; overflow-y: auto; }
+        .modal-card h2 { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
+        .modal-card p { font-size: 14px; color: #64748b; margin-bottom: 14px; }
         .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
         /* PROGRESSO DE TAREFA */
         .progress-track { width: 100%; height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 12px 0 10px; }
         .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2563eb 0%, #16a34a 100%); border-radius: 999px; transition: width 0.3s ease; }
         .progress-fill.danger { background: linear-gradient(90deg, #f59e0b 0%, #dc2626 100%); }
-        .progress-step-text { font-size: 13px; font-weight: 600; color: #334155; }
+        .progress-step-text { font-size: 14px; font-weight: 600; color: #334155; }
 
-        .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.25); z-index: 200; display: none; max-width: 92vw; text-align: center; }
+        .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 13px 20px; border-radius: 12px; font-size: 14px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.25); z-index: 200; display: none; max-width: 92vw; text-align: center; }
 
         @media (max-width: 900px) {
-            body { font-size: 14px; }
+            body { font-size: 15px; }
             .sidebar { display: none; }
             .mobile-topbar, .mobile-nav { display: flex; }
             .main-content { margin-left: 0; width: 100%; padding: 12px 10px 40px; }
             .header-row { flex-direction: column; align-items: stretch; gap: 10px; }
-            .header-actions h1 { font-size: 20px; }
+            .header-actions h1 { font-size: 22px; }
             .actions-group { width: 100%; gap: 6px; }
             .admin-switcher { width: 100%; justify-content: space-between; }
             .admin-switcher select { flex: 1; }
             .kpi-grid-section { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-            .kpi-card { padding: 12px 10px; }
-            .kpi-label { font-size: 10px; }
-            .kpi-value { font-size: 17px; word-break: break-word; }
+            .kpi-card { padding: 14px 12px; }
+            .kpi-label { font-size: 11px; }
+            .kpi-value { font-size: 19px; word-break: break-word; }
             .queue-admin-grid { grid-template-columns: 1fr; }
             .limit-stats-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
             .loan-req-form { grid-template-columns: 1fr; }
@@ -224,8 +224,8 @@
             .create-form-grid { grid-template-columns: 1fr; }
             .admin-create-card { padding: 14px 12px; }
             .table-card { border-radius: 12px; }
-            table th, table td { padding: 10px; font-size: 12px; white-space: nowrap; }
-            .btn-sm-primary, .btn-sm-outline, .btn-sm-danger { padding: 8px 11px; font-size: 12px; min-height: 36px; }
+            table th, table td { padding: 11px 10px; font-size: 13px; white-space: nowrap; }
+            .btn-sm-primary, .btn-sm-outline, .btn-sm-danger { padding: 9px 12px; font-size: 13px; min-height: 38px; }
             .modal-card { padding: 20px 16px; border-radius: 16px; }
         }
         @media (max-width: 400px) { .kpi-grid-section { grid-template-columns: 1fr; } }
@@ -336,7 +336,7 @@
                         <button type="button" class="btn-sm-outline" onclick="exportSectionToPDF('Relatório Individual - Meu Caixinha 2027', 'tableBottomExport')">📄 PDF</button>
                     </div>
                 </div>
-                <div id="selfPasswordBanner" style="display:none; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:13px; color:#1e3a8a; align-items:center; justify-content:space-between;">
+                <div id="selfPasswordBanner" style="display:none; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:14px; color:#1e3a8a; align-items:center; justify-content:space-between;">
                     <span>🔑 Sua senha atual: <strong id="selfPasswordValue">••••••••</strong></span>
                     <button type="button" class="btn-sm-outline" onclick="document.getElementById('selfPasswordBanner').style.display='none'">Ocultar</button>
                 </div>
@@ -371,15 +371,15 @@
                         </div>
                         <div class="kpi-card green-top" id="kpiForecastCard">
                             <span class="kpi-label" id="kpiForecastLabel">Mês de Recebimento Programado</span>
-                            <div class="kpi-value green" id="kpiForecast" style="font-size:17px; line-height:1.4;">Seu pagamento de R$1.100 será em Outubro</div>
+                            <div class="kpi-value green" id="kpiForecast" style="font-size:18px; line-height:1.4;">Seu pagamento de R$1.100 será em Outubro</div>
                         </div>
                     </div>
 
                     <!-- SIMULADOR ACIMA DO MEU LIMITE -->
                     <div class="sim-smart-card">
                         <h3>🚀 Simulador de Empréstimo Inteligente</h3>
-                        <p class="sub">Quanto mais você pede, melhor! <strong>50% do lucro é seu</strong> e acumula para dezembro.</p>
-                        <div style="background:#fef2f2; border:1.5px solid #ef4444; color:#991b1b; padding:9px 12px; border-radius:10px; font-size:12px; font-weight:700; margin-bottom:12px;">
+                        <p class="sub">Quanto mais você pega e devolve em até <strong>20 dias</strong>, mais lucro acumula para dezembro e <strong>mais prioridade garante no próximo!</strong> 💪</p>
+                        <div style="background:#fef2f2; border:1.5px solid #ef4444; color:#991b1b; padding:10px 12px; border-radius:10px; font-size:13px; font-weight:700; margin-bottom:12px;">
                             ⚠️ ATENÇÃO: Não importa quanto tempo você fique com o valor — mesmo que seja por poucos dias, o pagamento será sempre o valor integral combinado do projeto (+30%).
                         </div>
                         <div class="sim-smart-grid">
@@ -395,7 +395,7 @@
                         <div class="limit-header">
                             <div>
                                 <h3>💳 Meu Limite de Empréstimo</h3>
-                                <div style="font-size:11px; color:#64748b; margin-top:2px;" id="memLimMaxLabel">Limite máximo da cota: R$ 500,00</div>
+                                <div style="font-size:12px; color:#64748b; margin-top:2px;" id="memLimMaxLabel">Limite máximo da cota: R$ 500,00</div>
                             </div>
                             <span id="memberLoanLimitBadge" class="status-badge default">Disponível</span>
                         </div>
@@ -411,25 +411,28 @@
                         <div id="myActiveLoansBox" style="margin-top:12px;"></div>
 
                         <div id="memberLoanRequestBox" style="margin-top:14px; padding-top:14px; border-top:1px dashed #cbd5e1;">
-                            <div style="font-size:12px; font-weight:800; color:#0f172a; margin-bottom:6px;">📲 Solicitar Empréstimo (envia também notificação para o WhatsApp do administrador)</div>
-                            <div style="background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:7px 10px; border-radius:8px; font-size:11px; font-weight:700; margin-bottom:8px;">
+                            <div style="font-size:14px; font-weight:800; color:#0f172a; margin-bottom:6px;">📲 Solicitar Empréstimo (envia também notificação para o WhatsApp do administrador)</div>
+                            <div style="background:#f0fdf4; border:1px solid #86efac; color:#166534; padding:9px 12px; border-radius:8px; font-size:13px; font-weight:700; margin-bottom:8px;">
+                                🚀 Dica de ouro: peça quando precisar e devolva em até <strong>20 dias</strong> para garantir <strong>prioridade total</strong> no próximo empréstimo e engordar seu bônus de dezembro!
+                            </div>
+                            <div style="background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:8px 10px; border-radius:8px; font-size:12px; font-weight:700; margin-bottom:8px;">
                                 ⚠️ Regra fixa: mesmo devolvendo antes ou em poucos dias, o valor a pagar é sempre o combinado (+30% de juros).
                             </div>
                             <form class="loan-req-form" onsubmit="handleMemberLoanRequest(event)">
                                 <div class="form-group" style="margin:0;"><label for="reqLoanAmount">Valor Desejado (R$)</label><input type="number" step="0.01" id="reqLoanAmount" class="form-input" placeholder="Ex: 100" required></div>
                                 <div class="form-group" style="margin:0;"><label for="reqLoanPix">Sua Chave Pix</label><input type="text" id="reqLoanPix" class="form-input" placeholder="CPF, telefone ou e-mail" required></div>
                                 <div class="form-group" style="margin:0;"><label for="reqLoanPhone">Seu WhatsApp (c/ DDD)</label><input type="tel" id="reqLoanPhone" class="form-input" placeholder="(21) 99999-9999" required></div>
-                                <button type="submit" id="btnReqLoan" class="btn-primary" style="margin:0; width:auto; padding:11px 16px;">Solicitar</button>
+                                <button type="submit" id="btnReqLoan" class="btn-primary" style="margin:0; width:auto; padding:12px 18px;">Solicitar</button>
                             </form>
-                            <div id="reqLoanPhoneHint" style="margin-top:6px; font-size:11px; color:#166534; font-weight:600; display:none;"></div>
-                            <div style="margin-top:8px; font-size:12px; color:#1e3a8a; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:8px 10px;" id="reqLoanDuePreview"></div>
+                            <div id="reqLoanPhoneHint" style="margin-top:6px; font-size:12px; color:#166534; font-weight:600; display:none;"></div>
+                            <div style="margin-top:8px; font-size:13px; color:#1e3a8a; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:9px 12px;" id="reqLoanDuePreview"></div>
                             <div id="myPendingLoanRequests" style="margin-top:10px;"></div>
                         </div>
                     </div>
 
-                    <div class="table-card" style="padding:16px 18px;">
-                        <h3 style="font-size:15px; font-weight:800; color:#0f172a; margin-bottom:6px;">📋 Fila de Empréstimos (Ordem de Prioridade)</h3>
-                        <p style="font-size:12px; color:#475569; margin-bottom:10px;"><strong>MEMBROS DO CAIXINHA TÊM PRIORIDADE.</strong> Pague a mensalidade até o <strong>dia 10</strong> ou devolva seu empréstimo em até <strong>20 dias</strong> para garantir seu nome na fila de prioridade novamente! 🥰</p>
+                    <div class="table-card" style="padding:18px 20px;">
+                        <h3 style="font-size:16px; font-weight:800; color:#0f172a; margin-bottom:6px;">📋 Fila de Empréstimos (Ordem de Prioridade)</h3>
+                        <p style="font-size:13px; color:#475569; margin-bottom:10px;"><strong>MEMBROS DO CAIXINHA TÊM PRIORIDADE.</strong> Pague a mensalidade até o <strong>dia 10</strong> ou devolva seu empréstimo em até <strong>20 dias</strong> para garantir seu nome na fila de prioridade novamente! 🥰</p>
                         <div id="loanQueueDisplay" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap:10px;"></div>
                     </div>
 
@@ -448,7 +451,7 @@
                     <div class="filter-bar-aligned" style="grid-template-columns: repeat(2, minmax(160px, 1fr)) auto;">
                         <div class="form-group" style="margin:0;"><label for="filterReceiptMonth">Mês de Recebimento</label><select id="filterReceiptMonth" class="form-select" onchange="renderReceiptsTable()"><option value="all">Todos (Junho → Maio)</option></select></div>
                         <div class="form-group" style="margin:0;"><label for="filterReceiptSearch">Buscar Membro</label><input type="text" id="filterReceiptSearch" class="form-input" placeholder="Ex: Heloisa, Inaiara..." oninput="renderReceiptsTable()"></div>
-                        <div class="filter-actions-aligned"><button type="button" class="btn-sm-outline" style="height:40px; padding:0 14px;" onclick="document.getElementById('filterReceiptMonth').value='all'; document.getElementById('filterReceiptSearch').value=''; renderReceiptsTable();">Limpar</button></div>
+                        <div class="filter-actions-aligned"><button type="button" class="btn-sm-outline" style="height:44px; padding:0 14px;" onclick="document.getElementById('filterReceiptMonth').value='all'; document.getElementById('filterReceiptSearch').value=''; renderReceiptsTable();">Limpar</button></div>
                     </div>
                 </div>
                 <div class="table-card"><div class="table-responsive"><table id="receiptsTableExport"><thead><tr>
@@ -491,7 +494,7 @@
                 <div class="header-row">
                     <div class="header-actions"><h1>Visão Geral do Grupo</h1><div class="last-update-text" id="groupOverviewTime">Sincronizando aba geral (gid=1484817366)...</div></div>
                     <div class="actions-group">
-                        <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; background:#fff; border:1px solid #cbd5e1; padding:7px 11px; border-radius:8px; cursor:pointer; user-select:none;"><input type="checkbox" id="chkIncludeJoabeTransfer" onchange="renderGroupOverviewTable()" style="width:14px; height:14px; cursor:pointer;"> Incluir Joabe</label>
+                        <label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; background:#fff; border:1px solid #cbd5e1; padding:8px 12px; border-radius:8px; cursor:pointer; user-select:none;"><input type="checkbox" id="chkIncludeJoabeTransfer" onchange="renderGroupOverviewTable()" style="width:15px; height:15px; cursor:pointer;"> Incluir Joabe</label>
                         <button type="button" class="btn-sm-outline" onclick="exportTableToExcel('groupOverviewTableExport', 'visao-geral-grupo-2027')">📊 Excel</button>
                         <button type="button" class="btn-sm-outline" onclick="exportSectionToPDF('Visão Geral do Grupo - Meu Caixinha 2027', 'groupOverviewTableExport')">📄 PDF</button>
                         <button type="button" class="btn-sm-primary" onclick="loadGroupOverviewSheet()">🔄 Atualizar</button>
@@ -502,10 +505,10 @@
                 <div class="kpi-grid-section">
                     <div class="kpi-card" style="border-top:4px solid #9333ea;"><span class="kpi-label">Valor para Transferência Final</span><div class="kpi-value" style="color:#7e22ce;" id="grpKpiTransferencia">R$ 0,00</div></div>
                     <div class="kpi-card blue-top"><span class="kpi-label">Total Geral do Caixinha</span><div class="kpi-value blue" id="grpKpiTotalGeral">R$ 0,00</div></div>
-                    <div class="kpi-card green-top"><div style="display:flex; justify-content:space-between; align-items:center; gap:6px;"><span class="kpi-label">Total Emprestado</span><select id="filterGrpLoanPeriod" onchange="renderGroupOverviewTable()" style="font-size:10px; font-weight:700; padding:2px 6px; border-radius:6px; border:1px solid #cbd5e1; background:#f8fafc;"><option value="all">Todo o Ano</option></select></div><div class="kpi-value green" id="grpKpiEmprestado">R$ 0,00</div><div style="font-size:11px; color:#64748b; margin-top:4px;" id="grpKpiEmprestadoSub">0 empréstimo(s) no período</div></div>
+                    <div class="kpi-card green-top"><div style="display:flex; justify-content:space-between; align-items:center; gap:6px;"><span class="kpi-label">Total Emprestado</span><select id="filterGrpLoanPeriod" onchange="renderGroupOverviewTable()" style="font-size:11px; font-weight:700; padding:2px 6px; border-radius:6px; border:1px solid #cbd5e1; background:#f8fafc;"><option value="all">Todo o Ano</option></select></div><div class="kpi-value green" id="grpKpiEmprestado">R$ 0,00</div><div style="font-size:12px; color:#64748b; margin-top:4px;" id="grpKpiEmprestadoSub">0 empréstimo(s) no período</div></div>
                     <div class="kpi-card" style="border-top:4px solid #dc2626;"><span class="kpi-label">Empréstimo Fora do Caixa</span><div class="kpi-value" style="color:#dc2626;" id="grpKpiForaCaixa">R$ 0,00</div></div>
                     <div class="kpi-card" style="border-top:4px solid #eab308;"><span class="kpi-label">Total de Multa 20%</span><div class="kpi-value" style="color:#ca8a04;" id="grpKpiMulta">R$ 0,00</div></div>
-                    <div class="kpi-card" style="border-top:4px solid #16a34a;"><span class="kpi-label">Falta Pagar (PG de R$ 1.100)</span><div class="kpi-value" style="color:#15803d;" id="grpKpiFalta1100">R$ 0,00</div><div style="font-size:11px; color:#64748b; margin-top:4px;" id="grpKpiFalta1100Sub">0 pendente(s)</div></div>
+                    <div class="kpi-card" style="border-top:4px solid #16a34a;"><span class="kpi-label">Falta Pagar (PG de R$ 1.100)</span><div class="kpi-value" style="color:#15803d;" id="grpKpiFalta1100">R$ 0,00</div><div style="font-size:12px; color:#64748b; margin-top:4px;" id="grpKpiFalta1100Sub">0 pendente(s)</div></div>
                 </div>
                 <div class="kpi-grid-section">
                     <div class="kpi-card blue-top clickable" onclick="jumpToGroupFilter('all')" title="Ver todos os membros reais"><span class="kpi-label">Total de Cotas Reais ↗</span><div class="kpi-value blue" id="grpKpiTotal">0</div></div>
@@ -518,7 +521,7 @@
                         <div class="form-group" style="margin:0;"><label for="filterGrpMember">Membro</label><input type="text" id="filterGrpMember" class="form-input" placeholder="Buscar membro..."></div>
                         <div class="form-group" style="margin:0;"><label for="filterGrpStatus">Status</label><select id="filterGrpStatus" class="form-select"><option value="all">Todos</option><option value="ativo">Ativo / OK</option><option value="pendente">Pendente</option></select></div>
                         <div class="form-group" style="margin:0;"><label for="filterGrp1100">PG de R$ 1.100</label><select id="filterGrp1100" class="form-select"><option value="all">Todos</option><option value="pago">Pago</option><option value="pendente">Falta Pagar</option></select></div>
-                        <div class="filter-actions-aligned"><button type="button" class="btn-sm-primary" style="height:40px; padding:0 18px;" onclick="renderGroupOverviewTable()">OK</button><button type="button" class="btn-sm-outline" style="height:40px; padding:0 14px;" onclick="clearGroupFilters()">Limpar</button></div>
+                        <div class="filter-actions-aligned"><button type="button" class="btn-sm-primary" style="height:44px; padding:0 18px;" onclick="renderGroupOverviewTable()">OK</button><button type="button" class="btn-sm-outline" style="height:44px; padding:0 14px;" onclick="clearGroupFilters()">Limpar</button></div>
                     </div>
                 </div>
                 <div class="charts-grid"><div class="chart-card"><h3>📊 Desempenho por Membro</h3><div class="chart-box"><canvas id="groupBarChart"></canvas></div></div><div class="chart-card"><h3>🍩 Status Geral do Grupo</h3><div class="chart-box"><canvas id="groupDoughnutChart"></canvas></div></div></div>
@@ -553,7 +556,7 @@
                             <div class="form-group" style="margin:0;"><label for="filterPayMember">Nomes / Cota</label><select id="filterPayMember" class="form-select"><option value="all">Todos os Membros</option></select></div>
                             <div class="form-group" style="margin:0;"><label for="filterPayType">Tipo</label><select id="filterPayType" class="form-select"><option value="all">Todos</option><option value="em_dia">PAGAMENTO</option><option value="atraso">PAGAMENTO EM ATRASO</option></select></div>
                             <div class="form-group" style="margin:0;"><label for="filterPayStatus">Status</label><select id="filterPayStatus" class="form-select"><option value="all">Todos</option><option value="ok">OK</option><option value="pending">Pendente</option></select></div>
-                            <div class="filter-actions-aligned"><button type="button" class="btn-sm-primary" style="height:40px; padding:0 18px;" onclick="applyPaymentFilters()">OK</button><button type="button" class="btn-sm-outline" style="height:40px; padding:0 14px;" onclick="clearPaymentFilters()">Limpar</button></div>
+                            <div class="filter-actions-aligned"><button type="button" class="btn-sm-primary" style="height:44px; padding:0 18px;" onclick="applyPaymentFilters()">OK</button><button type="button" class="btn-sm-outline" style="height:44px; padding:0 14px;" onclick="clearPaymentFilters()">Limpar</button></div>
                         </div>
                     </div>
                     <div class="table-card"><div class="table-responsive"><table id="paymentsTableExport"><thead><tr><th class="sortable" onclick="toggleSort('payments', 'mes')">MES <span class="sort-icon" id="sort-payments-mes">↕</span></th><th class="sortable" onclick="toggleSort('payments', 'participante')">Nomes <span class="sort-icon" id="sort-payments-participante">↕</span></th><th class="sortable" onclick="toggleSort('payments', 'tipoPagamento')">Tipo <span class="sort-icon" id="sort-payments-tipoPagamento">↕</span></th><th class="sortable" onclick="toggleSort('payments', 'valor')">Valor <span class="sort-icon" id="sort-payments-valor">↕</span></th><th class="sortable" onclick="toggleSort('payments', 'multa')">MULTA 20% <span class="sort-icon" id="sort-payments-multa">↕</span></th><th class="sortable" onclick="toggleSort('payments', 'ok')">Status <span class="sort-icon" id="sort-payments-ok">↕</span></th><th>Ações</th></tr></thead><tbody id="paymentsLogBody"></tbody></table></div></div>
@@ -570,8 +573,8 @@
                 <div class="admin-create-card" style="display:flex; flex-wrap:wrap; align-items:end; gap:12px; border:1.5px solid #2563eb; background:#eff6ff;">
                     <div class="form-group" style="margin:0; min-width:190px; flex:1;"><label for="adminLoanCapInput" style="color:#1e40af;">🎯 Teto Mensal — Membros (R$)</label><input type="number" step="10" id="adminLoanCapInput" class="form-input" placeholder="Ex: 100, 150, 200..."></div>
                     <div class="form-group" style="margin:0; min-width:190px; flex:1;"><label for="adminVisitorCapInput" style="color:#92400e;">👤 Limite Máx. — Visitantes (R$)</label><input type="number" step="10" id="adminVisitorCapInput" class="form-input" placeholder="Ex: 100"></div>
-                    <button type="button" class="btn-sm-primary" style="height:42px; padding:0 18px;" onclick="saveAdminLoanCap()">💾 Salvar Limites</button>
-                    <div style="font-size:12px; color:#1e3a8a; width:100%;" id="adminLoanCapHint">⚠️ <strong>Regra fixa exibida a todos:</strong> não importa quantos dias a pessoa fique com o valor, ela paga sempre o valor integral combinado do projeto (+30%). Visitantes não possuem teto de mês, apenas o limite máximo acima.</div>
+                    <button type="button" class="btn-sm-primary" style="height:44px; padding:0 18px;" onclick="saveAdminLoanCap()">💾 Salvar Limites</button>
+                    <div style="font-size:13px; color:#1e3a8a; width:100%;" id="adminLoanCapHint">⚠️ <strong>Regra fixa exibida a todos:</strong> não importa quantos dias a pessoa fique com o valor, ela paga sempre o valor integral combinado do projeto (+30%). Visitantes não possuem teto de mês, apenas o limite máximo acima.</div>
                 </div>
 
                 <div class="kpi-grid-section">
@@ -586,8 +589,8 @@
                 </div>
 
                 <div class="kpi-grid-section" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
-                    <div class="kpi-card" style="border-left:5px solid #f59e0b; background:#fffbeb;"><span class="kpi-label" style="color:#92400e;">🏆 Mais Produtivo do Ano</span><div class="kpi-value" style="font-size:18px; color:#0f172a;" id="loanTopYearMember">—</div><div style="font-size:12px; color:#78350f; margin-top:4px;" id="loanTopYearSub">Aguardando dados...</div></div>
-                    <div class="kpi-card" style="border-left:5px solid #2563eb; background:#eff6ff;"><span class="kpi-label" style="color:#1e40af;">🔥 Mais Produtivo do Mês / Período</span><div class="kpi-value" style="font-size:18px; color:#0f172a;" id="loanTopMonthMember">—</div><div style="font-size:12px; color:#1e3a8a; margin-top:4px;" id="loanTopMonthSub">Aguardando dados...</div></div>
+                    <div class="kpi-card" style="border-left:5px solid #f59e0b; background:#fffbeb;"><span class="kpi-label" style="color:#92400e;">🏆 Mais Produtivo do Ano</span><div class="kpi-value" style="font-size:19px; color:#0f172a;" id="loanTopYearMember">—</div><div style="font-size:13px; color:#78350f; margin-top:4px;" id="loanTopYearSub">Aguardando dados...</div></div>
+                    <div class="kpi-card" style="border-left:5px solid #2563eb; background:#eff6ff;"><span class="kpi-label" style="color:#1e40af;">🔥 Mais Produtivo do Mês / Período</span><div class="kpi-value" style="font-size:19px; color:#0f172a;" id="loanTopMonthMember">—</div><div style="font-size:13px; color:#1e3a8a; margin-top:4px;" id="loanTopMonthSub">Aguardando dados...</div></div>
                 </div>
 
                 <div class="charts-grid">
@@ -601,7 +604,7 @@
                     <form onsubmit="handleAdminAddQueuePerson(event)" style="display:flex; flex-wrap:wrap; gap:8px; align-items:end; margin-bottom:8px;">
                         <div class="form-group" style="margin:0; flex:1; min-width:180px;"><label for="qAddName">Nome da Pessoa</label><input type="text" id="qAddName" class="form-input" placeholder="Ex: Maria, João..." required></div>
                         <div class="form-group" style="margin:0; min-width:160px;"><label for="qAddList">Adicionar em:</label><select id="qAddList" class="form-select"><option value="prioridades">⭐ Prioridades</option><option value="membros">👥 Membros</option><option value="naoMembros">🌐 Não Membros</option></select></div>
-                        <button type="submit" class="btn-sm-primary" style="height:42px; padding:0 16px;">+ Adicionar</button>
+                        <button type="submit" class="btn-sm-primary" style="height:44px; padding:0 16px;">+ Adicionar</button>
                     </form>
                     <div class="queue-admin-grid" id="adminQueueManagerGrid"></div>
                 </div>
@@ -610,7 +613,7 @@
 
                 <div id="adminLoanRequestsCard" class="admin-create-card" style="border:2px solid #f59e0b; background:#fffbeb; display:none;">
                     <h3 style="color:#92400e;">🔔 Solicitações de Empréstimo Pendentes</h3>
-                    <p class="sub">Confirme apenas depois de fazer o Pix. Ao aprovar, o WhatsApp do solicitante é aberto com a confirmação. Ao recusar, você informa a justificativa.</p>
+                    <p class="sub">Confirme apenas depois de fazer o Pix. Ao aprovar, você pode ajustar a data de vencimento e o WhatsApp do solicitante é aberto com o resumo completo. Ao recusar, você informa a justificativa.</p>
                     <div id="adminLoanRequestsBody"></div>
                 </div>
 
@@ -625,7 +628,7 @@
                             <div class="form-group"><label for="loanVencimento">Data Vencimento</label><input type="date" id="loanVencimento" class="form-input" required></div>
                             <div><button type="submit" class="btn-primary" style="margin-top:0;">Registrar Empréstimo</button></div>
                         </form>
-                        <div id="loanCalcPreview" style="margin-top:10px; font-size:12px; color:#2563eb; font-weight:600;"></div>
+                        <div id="loanCalcPreview" style="margin-top:10px; font-size:13px; color:#2563eb; font-weight:600;"></div>
                     </div>
                 </div>
 
@@ -638,7 +641,7 @@
                             <div class="form-group" style="margin:0;"><label for="filterLoanDateTo">ATÉ (DATA)</label><input type="date" id="filterLoanDateTo" class="form-input"></div>
                             <div class="form-group" style="margin:0;"><label for="filterLoanSearch">INDICADO</label><input type="text" id="filterLoanSearch" class="form-input" placeholder="Buscar indicado..."></div>
                             <div class="form-group" style="margin:0;"><label for="filterLoanStatus">Status</label><select id="filterLoanStatus" class="form-select"><option value="all">Todos</option><option value="ok">OK</option><option value="pending">Pendente</option><option value="vencido">Vencido</option></select></div>
-                            <div class="filter-actions-aligned"><button type="button" class="btn-sm-primary" style="height:40px; padding:0 18px;" onclick="applyLoanFilters()">OK</button><button type="button" class="btn-sm-outline" style="height:40px; padding:0 14px;" onclick="clearLoanFilters()">Limpar</button></div>
+                            <div class="filter-actions-aligned"><button type="button" class="btn-sm-primary" style="height:44px; padding:0 18px;" onclick="applyLoanFilters()">OK</button><button type="button" class="btn-sm-outline" style="height:44px; padding:0 14px;" onclick="clearLoanFilters()">Limpar</button></div>
                         </div>
                     </div>
                     <div class="table-card"><div class="table-responsive"><table id="loansTableExport"><thead><tr><th class="sortable" onclick="toggleSort('loans', 'mes')">MESES <span class="sort-icon" id="sort-loans-mes">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'participante')">MEMBRO <span class="sort-icon" id="sort-loans-participante">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'indicado')">NOME <span class="sort-icon" id="sort-loans-indicado">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'valor')">EMPRESTIMO <span class="sort-icon" id="sort-loans-valor">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'vencimento')">Vencimento <span class="sort-icon" id="sort-loans-vencimento">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'juros30')">DEV 30% <span class="sort-icon" id="sort-loans-juros30">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'somaComMulta')">SOMA C/ MULTA <span class="sort-icon" id="sort-loans-somaComMulta">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'multa')">Multa 20% <span class="sort-icon" id="sort-loans-multa">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'pctMembro')">% Membro <span class="sort-icon" id="sort-loans-pctMembro">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'pctAdmin')">% Admin <span class="sort-icon" id="sort-loans-pctAdmin">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'totalEmprestado')">Total <span class="sort-icon" id="sort-loans-totalEmprestado">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'valorPago')">Pago <span class="sort-icon" id="sort-loans-valorPago">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'status')">Status <span class="sort-icon" id="sort-loans-status">↕</span></th><th>Ações</th></tr></thead><tbody id="loansLogBody"></tbody></table></div></div>
@@ -656,7 +659,7 @@
             <div class="progress-track">
                 <div id="progressFill" class="progress-fill"></div>
             </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#475569;">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; color:#475569;">
                 <span id="progressStepText" class="progress-step-text">Iniciando...</span>
                 <strong id="progressPctText">0%</strong>
             </div>
@@ -667,8 +670,8 @@
     <div id="modalVisitorRegister" class="modal-backdrop">
         <div class="modal-card" style="text-align:center;">
             <div class="login-logo" style="margin-bottom:10px;">👤</div>
-            <h2 style="font-size:20px; margin-bottom:2px;">Área do Visitante</h2>
-            <p style="font-size:12px; color:#64748b; margin-bottom:12px;">Entre com biometria facial automática, digital ou senha</p>
+            <h2 style="font-size:21px; margin-bottom:2px;">Área do Visitante</h2>
+            <p style="font-size:13px; color:#64748b; margin-bottom:12px;">Entre com biometria facial automática, digital ou senha</p>
 
             <div class="sub-tabs" style="width:100%; display:flex; margin:0 0 14px;">
                 <button type="button" class="sub-tab-btn active" id="tabVisLogin" style="flex:1;" onclick="switchVisitorModalTab('login')">Entrar</button>
@@ -713,7 +716,7 @@
             </form>
 
             <form id="formVisitorRegister" onsubmit="handleVisitorRegister(event)" style="display:none; text-align:left;">
-                <div style="background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:8px 10px; border-radius:8px; font-size:11px; font-weight:700; margin-bottom:12px;">
+                <div style="background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:8px 10px; border-radius:8px; font-size:12px; font-weight:700; margin-bottom:12px;">
                     ⚠️ Não importa quantos dias você fique com o valor, o pagamento será sempre o valor integral combinado (+30%).
                 </div>
                 <div class="form-group"><label for="visName">Nome Completo</label><input type="text" id="visName" class="form-input" placeholder="Ex: Carlos Silva" required></div>
@@ -735,7 +738,7 @@
             <div id="faceRing" style="position:relative; width:100%; max-width:280px; height:280px; margin:0 auto 14px; border-radius:50%; overflow:hidden; border:5px solid #2563eb; background:#0f172a; transition:border-color 0.2s;">
                 <video id="faceVideo" autoplay muted playsinline style="width:100%; height:100%; object-fit:cover; transform:scaleX(-1);"></video>
             </div>
-            <div id="faceModalStatus" style="font-size:13px; font-weight:700; color:#2563eb; margin-bottom:14px;">Carregando câmera...</div>
+            <div id="faceModalStatus" style="font-size:14px; font-weight:700; color:#2563eb; margin-bottom:14px;">Carregando câmera...</div>
             <div class="modal-actions" style="justify-content:center;">
                 <button type="button" class="btn-secondary" onclick="closeFaceCameraModal()">Cancelar</button>
                 <button type="button" id="btnCaptureFace" class="btn-primary" style="width:auto; margin:0; display:none;" onclick="executeFaceCaptureAuto()">📸 Capturar Agora</button>
@@ -805,7 +808,7 @@
             <h2 id="modalPassTitle">Alterar Senha</h2>
             <p id="modalPassSub">Defina uma nova senha para o participante (salva 100% no Firebase).</p>
             <div class="form-group"><label for="modalNewPass">Nova Senha</label><input type="text" id="modalNewPass" class="form-input" placeholder="Digite a nova senha"></div>
-            <div id="modalForceWrap" class="form-group" style="display:flex; align-items:center; gap:8px; margin-top:8px;"><input type="checkbox" id="modalForceChange" style="width:16px; height:16px;"><label for="modalForceChange" style="margin:0; text-transform:none; font-size:13px; color:#334155;">Forçar usuário a trocar a senha no próximo login</label></div>
+            <div id="modalForceWrap" class="form-group" style="display:flex; align-items:center; gap:8px; margin-top:8px;"><input type="checkbox" id="modalForceChange" style="width:16px; height:16px;"><label for="modalForceChange" style="margin:0; text-transform:none; font-size:14px; color:#334155;">Forçar usuário a trocar a senha no próximo login</label></div>
             <div class="modal-actions"><button type="button" id="modalCancelBtn" class="btn-secondary" onclick="closeModal('modalPassword')">Cancelar</button><button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="confirmPasswordChange()">Salvar no Firebase</button></div>
         </div>
     </div>
@@ -983,6 +986,72 @@
             const url = `https://wa.me/${phone}?text=${encodeURIComponent(messageText)}`;
             window.open(url, '_blank', 'noopener,noreferrer');
             return true;
+        }
+        function formatCurrencyNoSpace(val) {
+            return 'R$' + (Number(val) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        function formatDayMonth(dateInput) {
+            const d = (dateInput instanceof Date) ? dateInput : parsePtBrDate(dateInput);
+            if (!d || isNaN(d.getTime())) return String(dateInput || '--/--');
+            return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+        function getMemberPhoneByName(memberName) {
+            const acc = getAllAccounts().find(u => namesMatchPayment(u.nome, memberName));
+            if (acc && acc.telefone) return acc.telefone;
+            if (acc) {
+                const ls = localStorage.getItem('caixinha_phone_' + acc.id);
+                if (ls) return ls;
+            }
+            const lastReq = loanRequests.find(r => namesMatchPayment(r.nome, memberName) && r.telefone);
+            return lastReq ? lastReq.telefone : '';
+        }
+
+        /**
+         * Monta o resumo oficial no WhatsApp para todos os empréstimos EM ABERTO de um membro.
+         * Se quitado (0 em aberto), envia mensagem de Parabéns.
+         */
+        function buildMemberLoansWhatsAppSummary(memberName, extraHeader = '') {
+            const openLoans = loansHistory
+                .filter(l => namesMatchPayment(l.participante, memberName) && getLoanStatusInfo(l).code !== 'ok')
+                .sort((a, b) => {
+                    const da = parsePtBrDate(a.vencimento)?.getTime() || 0;
+                    const db = parsePtBrDate(b.vencimento)?.getTime() || 0;
+                    return da - db;
+                });
+
+            if (openLoans.length === 0) {
+                return `🎉 *PARABÉNS, ${memberName.toUpperCase()}!* 🎉\n\n` +
+                    (extraHeader ? `${extraHeader}\n\n` : '') +
+                    `Você *não tem mais nenhum empréstimo pendente* no *Meu Caixinha 2027*! ✅\n\n` +
+                    `Continue assim! Quem paga em dia e em até 20 dias garante *PRIORIDADE TOTAL* no próximo empréstimo e acumula ainda mais lucro para dezembro! 💪🚀`;
+            }
+
+            let totalPagar = 0;
+            let nextDueStr = '--/--';
+            const blocos = openLoans.map(l => {
+                const pegou = Number(l.valor) || 0;
+                const paga = pegou * 1.30 + (Number(l.multa) || 0);
+                totalPagar += paga;
+
+                const dataEmp = l.dataEmprestimo ? formatDayMonth(l.dataEmprestimo) : formatDayMonth(new Date());
+                const venc = formatDayMonth(l.vencimento);
+                if (nextDueStr === '--/--' && venc !== '--/--') nextDueStr = venc;
+
+                return `Data do empréstimo: ${dataEmp}\n` +
+                    `💵 Pegou: ${formatCurrencyNoSpace(pegou)}\n` +
+                    `💳 Paga: ${formatCurrencyNoSpace(paga)} (30%)\n` +
+                    `🗓️ Vencimento: ${venc}`;
+            });
+
+            return (extraHeader ? `${extraHeader}\n\n` : '') +
+                `Então vamos lá:\n\n` +
+                `💰 RESUMO DO EMPRÉSTIMO — CAIXINHA ${memberName.toUpperCase()}\n\n` +
+                blocos.join('\n\n') + `\n\n` +
+                `⚠️ Regras importantes:\n\n` +
+                `✅ Devolução em até 20 dias = Prioridade no próximo empréstimo.\n` +
+                `❌ Atraso = Multa de 20% ao mês.\n\n` +
+                `Total: ${formatCurrencyNoSpace(totalPagar)} para pagar ${nextDueStr}\n\n` +
+                `🚀 Dica: precisou de força? Conte com o Caixinha e devolvendo em até 20 dias você já garante prioridade no próximo e aumenta seu bônus de dezembro! 💪`;
         }
 
         let deletedUsersSet = new Set();
@@ -1454,8 +1523,8 @@
             const grid = document.getElementById('adminQueueManagerGrid'); if (!grid) return;
             const buildCol = (listKey, title, cssClass) => {
                 const arr = loanQueue[listKey] || [];
-                const rows = arr.length ? arr.map((name, i) => `<div class="queue-item-row"><span><strong>${i + 1}º</strong> ${name}</span><div style="display:flex; gap:3px;"><button type="button" class="btn-mini" onclick="moveQueueItem('${listKey}', ${i}, -1)" ${i === 0 ? 'disabled' : ''}>▲</button><button type="button" class="btn-mini" onclick="moveQueueItem('${listKey}', ${i}, 1)" ${i === arr.length - 1 ? 'disabled' : ''}>▼</button><button type="button" class="btn-mini del" onclick="removeQueueItem('${listKey}', ${i})">✕</button></div></div>`).join('') : '<div style="font-size:12px; color:#64748b; margin-top:6px;">Lista vazia.</div>';
-                return `<div class="queue-col ${cssClass}"><strong style="font-size:12px;">${title}</strong>${rows}</div>`;
+                const rows = arr.length ? arr.map((name, i) => `<div class="queue-item-row"><span><strong>${i + 1}º</strong> ${name}</span><div style="display:flex; gap:3px;"><button type="button" class="btn-mini" onclick="moveQueueItem('${listKey}', ${i}, -1)" ${i === 0 ? 'disabled' : ''}>▲</button><button type="button" class="btn-mini" onclick="moveQueueItem('${listKey}', ${i}, 1)" ${i === arr.length - 1 ? 'disabled' : ''}>▼</button><button type="button" class="btn-mini del" onclick="removeQueueItem('${listKey}', ${i})">✕</button></div></div>`).join('') : '<div style="font-size:13px; color:#64748b; margin-top:6px;">Lista vazia.</div>';
+                return `<div class="queue-col ${cssClass}"><strong style="font-size:13px;">${title}</strong>${rows}</div>`;
             };
             grid.innerHTML = buildCol('prioridades', '⭐ Prioridades', 'prio') + buildCol('membros', '👥 Membros', 'memb') + buildCol('naoMembros', '🌐 Não Membros', 'naom');
         }
@@ -1465,10 +1534,10 @@
 
         function renderLoanQueueDisplay() {
             const el = document.getElementById('loanQueueDisplay'); if (!el) return;
-            const rList = (arr, empty) => arr && arr.length ? arr.map((n, i) => `<div style="padding:5px 8px; background:#fff; border-radius:6px; border:1px solid #e2e8f0; margin-top:4px; font-size:12px;"><strong>${i + 1}º</strong> ${n}</div>`).join('') : `<div style="font-size:12px; color:#94a3b8; margin-top:4px;">${empty}</div>`;
-            el.innerHTML = `<div style="background:#fef3c7; border:1px solid #fcd34d; border-radius:10px; padding:10px;"><strong style="font-size:12px; color:#92400e;">⭐ Prioridades (Até 20/01)</strong>${rList(loanQueue.prioridades, 'Ninguém na fila.')}</div><div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px;"><strong style="font-size:12px; color:#1e40af;">👥 Membros</strong>${rList(loanQueue.membros, 'Nenhum membro aguardando.')}</div><div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px;"><strong style="font-size:12px; color:#475569;">🌐 Não Membros</strong>${rList(loanQueue.naoMembros, 'Nenhum não membro aguardando.')}</div>`;
+            const rList = (arr, empty) => arr && arr.length ? arr.map((n, i) => `<div style="padding:6px 9px; background:#fff; border-radius:6px; border:1px solid #e2e8f0; margin-top:4px; font-size:13px;"><strong>${i + 1}º</strong> ${n}</div>`).join('') : `<div style="font-size:13px; color:#94a3b8; margin-top:4px;">${empty}</div>`;
+            el.innerHTML = `<div style="background:#fef3c7; border:1px solid #fcd34d; border-radius:10px; padding:10px;"><strong style="font-size:13px; color:#92400e;">⭐ Prioridades (Até 20/01)</strong>${rList(loanQueue.prioridades, 'Ninguém na fila.')}</div><div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px;"><strong style="font-size:13px; color:#1e40af;">👥 Membros</strong>${rList(loanQueue.membros, 'Nenhum membro aguardando.')}</div><div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px;"><strong style="font-size:13px; color:#475569;">🌐 Não Membros</strong>${rList(loanQueue.naoMembros, 'Nenhum não membro aguardando.')}</div>`;
         }
-        function updateReqLoanDuePreview() { const el = document.getElementById('reqLoanDuePreview'); if (!el) return; const d30 = new Date(); d30.setDate(d30.getDate() + 30); const d20 = new Date(); d20.setDate(d20.getDate() + 20); el.innerHTML = `📅 Devolução em <strong>30 dias: ${formatDatePtBr(d30)}</strong> • Devolva em até <strong>20 dias (${formatDatePtBr(d20)})</strong> e garanta seu nome na <strong>Fila de Prioridade</strong>!`; }
+        function updateReqLoanDuePreview() { const el = document.getElementById('reqLoanDuePreview'); if (!el) return; const d30 = new Date(); d30.setDate(d30.getDate() + 30); const d20 = new Date(); d20.setDate(d20.getDate() + 20); el.innerHTML = `📅 Devolução em <strong>30 dias: ${formatDatePtBr(d30)}</strong> • Devolva em até <strong>20 dias (${formatDatePtBr(d20)})</strong> e garanta seu nome na <strong>Fila de Prioridade</strong>! 💪`; }
 
         function prefillLoanRequestPhone(user) {
             const phoneInp = document.getElementById('reqLoanPhone');
@@ -1566,10 +1635,10 @@
             const rejected = loanRequests.filter(r => r.userId === user.id && r.status === 'rejected');
             let html = '';
             if (rejected.length > 0) {
-                html += rejected.map(r => `<div style="background:#fef2f2; border:2px solid #ef4444; color:#991b1b; padding:12px 14px; border-radius:10px; font-size:12px; margin-top:8px;"><div style="font-weight:800; font-size:13px; margin-bottom:4px;">❌ Sua solicitação de empréstimo (${fmt(r.valor)}) foi recusada</div><div style="margin-bottom:8px;"><strong>Justificativa do administrador:</strong> ${r.rejectReason || 'Sem justificativa informada.'}</div><div style="font-weight:700; margin-bottom:8px;">Deseja manter seu nome na fila de espera?</div><div style="display:flex; flex-wrap:wrap; gap:8px;"><button type="button" class="btn-sm-primary" style="background:#16a34a;" onclick="respondToLoanRejection('${r.id}', true)">✅ Sim, manter na fila</button><button type="button" class="btn-sm-danger" onclick="respondToLoanRejection('${r.id}', false)">🚪 Não, sair da fila</button></div></div>`).join('');
+                html += rejected.map(r => `<div style="background:#fef2f2; border:2px solid #ef4444; color:#991b1b; padding:12px 14px; border-radius:10px; font-size:13px; margin-top:8px;"><div style="font-weight:800; font-size:14px; margin-bottom:4px;">❌ Sua solicitação de empréstimo (${fmt(r.valor)}) foi recusada</div><div style="margin-bottom:8px;"><strong>Justificativa do administrador:</strong> ${r.rejectReason || 'Sem justificativa informada.'}</div><div style="font-weight:700; margin-bottom:8px;">Deseja manter seu nome na fila de espera?</div><div style="display:flex; flex-wrap:wrap; gap:8px;"><button type="button" class="btn-sm-primary" style="background:#16a34a;" onclick="respondToLoanRejection('${r.id}', true)">✅ Sim, manter na fila</button><button type="button" class="btn-sm-danger" onclick="respondToLoanRejection('${r.id}', false)">🚪 Não, sair da fila</button></div></div>`).join('');
             }
             if (pendings.length > 0) {
-                html += pendings.map(r => `<div style="background:#fef3c7; border:1px solid #fcd34d; color:#92400e; padding:8px 12px; border-radius:8px; font-size:12px; margin-top:6px;">⏳ <strong>Solicitação pendente:</strong> ${fmt(r.valor)} • Pix: <code>${r.pix}</code>${r.telefone ? ` • WhatsApp: ${r.telefone}` : ''} (aguardando confirmação do administrador).</div>`).join('');
+                html += pendings.map(r => `<div style="background:#fef3c7; border:1px solid #fcd34d; color:#92400e; padding:9px 12px; border-radius:8px; font-size:13px; margin-top:6px;">⏳ <strong>Solicitação pendente:</strong> ${fmt(r.valor)} • Pix: <code>${r.pix}</code>${r.telefone ? ` • WhatsApp: ${r.telefone}` : ''} (aguardando confirmação do administrador).</div>`).join('');
             }
             el.innerHTML = html;
         }
@@ -1578,30 +1647,40 @@
             const card = document.getElementById('adminLoanRequestsCard'); const body = document.getElementById('adminLoanRequestsBody'); if (!card || !body) return;
             const pend = loanRequests.filter(r => r.status === 'pending'); if (!pend.length) { card.style.display = 'none'; return; }
             card.style.display = 'block'; const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            body.innerHTML = pend.map(r => `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#fff; border:1px solid #fcd34d; border-radius:10px; padding:10px 12px; margin-top:8px;"><div style="font-size:13px;"><strong>${r.nome}</strong> ${r.isVisitor ? '<span class="status-badge pending">Visitante</span>' : ''} pediu <strong>${fmt(r.valor)}</strong> • Pix: <code>${r.pix}</code>${r.telefone ? ` • 📱 ${r.telefone}` : ''} (${r.createdAt})${r.isVisitor ? `<div style="font-size:11px; color:#475569; margin-top:3px;">CPF: ${r.cpf || '—'} • End: ${r.endereco || '—'}</div>` : ''}</div><div class="actions-group"><button type="button" class="btn-sm-primary" onclick="approveLoanRequest('${r.id}')">✅ OK (Fiz o Pix)</button><button type="button" class="btn-sm-danger" onclick="rejectLoanRequest('${r.id}')">Recusar</button></div></div>`).join('');
+            body.innerHTML = pend.map(r => `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#fff; border:1px solid #fcd34d; border-radius:10px; padding:12px 14px; margin-top:8px;"><div style="font-size:14px;"><strong>${r.nome}</strong> ${r.isVisitor ? '<span class="status-badge pending">Visitante</span>' : ''} pediu <strong>${fmt(r.valor)}</strong> • Pix: <code>${r.pix}</code>${r.telefone ? ` • 📱 ${r.telefone}` : ''} (${r.createdAt})${r.isVisitor ? `<div style="font-size:12px; color:#475569; margin-top:3px;">CPF: ${r.cpf || '—'} • End: ${r.endereco || '—'}</div>` : ''}</div><div class="actions-group"><button type="button" class="btn-sm-primary" onclick="approveLoanRequest('${r.id}')">✅ OK (Fiz o Pix)</button><button type="button" class="btn-sm-danger" onclick="rejectLoanRequest('${r.id}')">Recusar</button></div></div>`).join('');
         }
 
         async function approveLoanRequest(reqId) {
             const req = loanRequests.find(r => r.id === reqId); if (!req) return;
             const mes = document.getElementById('loanMonth')?.value || 'Janeiro/2027';
-            const vencimento = req.vencimento || document.getElementById('loanVencimento')?.value || '2027-01-21';
+            const defaultVenc = req.vencimento || document.getElementById('loanVencimento')?.value || '2027-01-21';
+
+            // Permite ao administrador ajustar a data de vencimento na hora da aprovação
+            const vencInput = window.prompt(`Confirme ou altere a data de vencimento para ${req.nome} (AAAA-MM-DD):`, defaultVenc);
+            if (vencInput === null) return;
+            const vencimento = vencInput.trim() || defaultVenc;
+
             await sendToAppsScript({ tipo: 'emprestimo', gid: GID_LOANS, mes, participante: req.nome, indicado: req.isVisitor ? 'VISITANTE' : '********', valor: req.valor, multa: 0, vencimento });
-            loansHistory.unshift({ id: 'local-' + Date.now(), mes, participante: req.nome, indicado: req.isVisitor ? 'VISITANTE' : '********', valor: req.valor, multa: 0, vencimento, ok: true });
+            loansHistory.unshift({
+                id: 'local-' + Date.now(),
+                mes,
+                participante: req.nome,
+                indicado: req.isVisitor ? 'VISITANTE' : '********',
+                valor: req.valor,
+                multa: 0,
+                dataEmprestimo: new Date().toISOString().slice(0, 10),
+                vencimento,
+                ok: true
+            });
             req.status = 'approved';
             if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests);
             renderAdminLoanRequests(); renderLoansHistory(); renderGroupOverviewTable();
 
-            // Envia confirmação no WhatsApp da pessoa (se tiver número cadastrado)
-            const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            const phone = req.telefone || (getAllAccounts().find(u => u.id === req.userId)?.telefone) || '';
+            // Envia o RESUMO OFICIAL com todos os empréstimos em aberto daquele membro no WhatsApp
+            const phone = req.telefone || getMemberPhoneByName(req.nome);
             if (phone) {
-                const msgUser = `✅ *Empréstimo Aprovado — Meu Caixinha 2027*\n\n` +
-                    `Olá, *${req.nome}*! Seu empréstimo foi *aprovado* e o Pix já foi realizado.\n\n` +
-                    `💵 *Valor:* ${fmt(req.valor)}\n` +
-                    `🔄 *Total a devolver (+30%):* ${fmt(Number(req.valor) * 1.30)}\n` +
-                    `📅 *Vencimento:* ${vencimento}\n\n` +
-                    `Qualquer dúvida, estou à disposição!`;
-                openWhatsAppChat(phone, msgUser);
+                const msgResumo = buildMemberLoansWhatsAppSummary(req.nome, '✅ *Empréstimo aprovado e Pix realizado!*');
+                openWhatsAppChat(phone, msgResumo);
                 showToast(`✅ Empréstimo aprovado! Abrindo WhatsApp de ${req.nome}...`);
             } else {
                 showToast(`✅ Pix confirmado e empréstimo lançado! (Solicitante sem número de WhatsApp cadastrado)`);
@@ -1661,14 +1740,14 @@
 
             const badge = document.getElementById('memberLoanLimitBadge'); const msgEl = document.getElementById('memLimMsg');
             card.classList.remove('maxed', 'warning');
-            if (availableCota <= 0 || availableMonth <= 0) { card.classList.add('maxed'); badge.className = 'status-badge overdue'; badge.innerText = '🚫 Limite Atingido'; msgEl.innerHTML = `Você atingiu o limite máximo de <strong>${fmt(monthLimit)}</strong>. Devolva em até <strong>20 dias</strong> para entrar na fila de prioridade!`; }
-            else if (openLoans.length > 0) { card.classList.add('warning'); badge.className = 'status-badge pending'; badge.innerText = `${openLoans.length} Empréstimo(s) Ativo(s)`; msgEl.innerHTML = `Você ainda tem <strong>${fmt(availableCota)}</strong> disponíveis.`; }
-            else { badge.className = 'status-badge custom'; badge.innerText = '✅ Liberado'; msgEl.innerHTML = `Você tem <strong>${fmt(availableCota)}</strong> disponíveis para solicitar empréstimo.`; }
+            if (availableCota <= 0 || availableMonth <= 0) { card.classList.add('maxed'); badge.className = 'status-badge overdue'; badge.innerText = '🚫 Limite Atingido'; msgEl.innerHTML = `Você atingiu o limite máximo de <strong>${fmt(monthLimit)}</strong>. Devolva em até <strong>20 dias</strong> para entrar na fila de prioridade e liberar novamente! 💪`; }
+            else if (openLoans.length > 0) { card.classList.add('warning'); badge.className = 'status-badge pending'; badge.innerText = `${openLoans.length} Empréstimo(s) Ativo(s)`; msgEl.innerHTML = `Você ainda tem <strong>${fmt(availableCota)}</strong> disponíveis! Pagando em até <strong>20 dias</strong> você já garante prioridade no próximo. 🚀`; }
+            else { badge.className = 'status-badge custom'; badge.innerText = '✅ Liberado'; msgEl.innerHTML = `Você tem <strong>${fmt(availableCota)}</strong> disponíveis para solicitar empréstimo! Aproveite e acumule <strong>50% do lucro</strong> para dezembro. 🎉`; }
 
             const activeBox = document.getElementById('myActiveLoansBox');
             if (activeBox) {
-                activeBox.innerHTML = !openLoans.length ? '' : `<div style="font-size:12px; font-weight:800; color:#0f172a; margin-bottom:6px;">📌 Meus Empréstimos em Aberto (${openLoans.length})</div>` +
-                    openLoans.map(l => { const st = getLoanStatusInfo(l); const base = Number(l.valor) || 0; const dev30 = base * 1.30; const isV = st.code === 'vencido'; const m20 = isV ? (Number(l.multa) > 0 ? Number(l.multa) : dev30 * 0.20) : 0; return `<div style="background:${isV ? '#fef2f2' : '#fff'}; border:1.5px solid ${isV ? '#ef4444' : '#cbd5e1'}; border-radius:10px; padding:10px 12px; margin-bottom:6px; font-size:12px;"><div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;"><strong>Empréstimo ${l.mes} (${fmt(base)})</strong><span class="status-badge ${st.badgeClass}">${st.label}</span></div><div style="margin-top:4px; color:#334155;">Valor a devolver (+30% fixo): <strong>${fmt(dev30)}</strong>${isV ? ` • <span style="color:#dc2626; font-weight:800;">Multa 20%: ${fmt(m20)} • Total: ${fmt(dev30 + m20)}</span>` : ''}</div><div style="margin-top:3px; color:${isV ? '#b91c1c' : '#1e3a8a'}; font-weight:700;">📅 Data de devolução: ${l.vencimento || 'Em até 30 dias'}</div></div>`; }).join('');
+                activeBox.innerHTML = !openLoans.length ? '' : `<div style="font-size:13px; font-weight:800; color:#0f172a; margin-bottom:6px;">📌 Meus Empréstimos em Aberto (${openLoans.length})</div>` +
+                    openLoans.map(l => { const st = getLoanStatusInfo(l); const base = Number(l.valor) || 0; const dev30 = base * 1.30; const isV = st.code === 'vencido'; const m20 = isV ? (Number(l.multa) > 0 ? Number(l.multa) : dev30 * 0.20) : 0; return `<div style="background:${isV ? '#fef2f2' : '#fff'}; border:1.5px solid ${isV ? '#ef4444' : '#cbd5e1'}; border-radius:10px; padding:11px 13px; margin-bottom:6px; font-size:13px;"><div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;"><strong>Empréstimo ${l.mes} (${fmt(base)})</strong><span class="status-badge ${st.badgeClass}">${st.label}</span></div><div style="margin-top:4px; color:#334155;">Valor a devolver (+30% fixo): <strong>${fmt(dev30)}</strong>${isV ? ` • <span style="color:#dc2626; font-weight:800;">Multa 20%: ${fmt(m20)} • Total: ${fmt(dev30 + m20)}</span>` : ''}</div><div style="margin-top:3px; color:${isV ? '#b91c1c' : '#1e3a8a'}; font-weight:700;">📅 Data de devolução: ${l.vencimento || 'Em até 30 dias'}</div></div>`; }).join('');
             }
             prefillLoanRequestPhone(user);
             updateReqLoanDuePreview(); renderLoanQueueDisplay(); renderMyPendingLoanRequests(user);
@@ -1705,7 +1784,7 @@
                 <td><span class="status-badge ${r.mes === 'Sem mês definido' ? 'pending' : (r.cotaNum === 2 ? 'cota2' : 'default')}">${r.mes === 'Sem mês definido' ? '⏳ Sem mês definido' : r.mes}</span></td>
                 <td><strong>${r.label}</strong></td>
                 <td><span class="status-badge custom">Cota ${r.cotaNum}</span></td>
-                <td><select class="form-select" style="padding:6px 10px; font-size:12px; max-width:220px;" onchange="updateUserReceiptMonth('${r.userId}', this.value, ${r.cotaNum})">${opts(r.mes)}</select></td>
+                <td><select class="form-select" style="padding:7px 10px; font-size:13px; max-width:220px;" onchange="updateUserReceiptMonth('${r.userId}', this.value, ${r.cotaNum})">${opts(r.mes)}</select></td>
             </tr>`).join('');
         }
         function formatNowPtBr() { const n = new Date(); return `${n.toLocaleDateString('pt-BR')} às ${n.toLocaleTimeString('pt-BR')}`; }
@@ -1892,7 +1971,7 @@
                 document.getElementById('kpiTotalLabel').innerText = 'Total Ganho no Caixinha Este Ano';
                 document.getElementById('kpiForecastLabel').innerText = 'Mês de Recebimento Programado';
                 const txtMes1 = mesCota1 === 'Sem mês definido' ? 'Seu pagamento de R$1.100 ainda está sem mês definido' : `Seu pagamento de R$1.100 será em ${mesCota1}`;
-                document.getElementById('kpiForecast').innerHTML = totalCotas >= 2 ? `Cota 1: ${mesCota1}<br><span style="font-size:15px; color:#6b21a8;">Cota 2: ${mesCota2}</span>` : txtMes1;
+                document.getElementById('kpiForecast').innerHTML = totalCotas >= 2 ? `Cota 1: ${mesCota1}<br><span style="font-size:16px; color:#6b21a8;">Cota 2: ${mesCota2}</span>` : txtMes1;
 
                 const memberGlobalRows = groupOverviewMembersCache.filter(m => namesMatchPayment(m.nome, user.nome));
                 const td = memberGlobalRows.length > 0
@@ -1938,15 +2017,15 @@
             }
             tbody.innerHTML = list.map(u => {
                 const ir = !!revealedPasswordsMap[u.id];
-                const infoCol = u.isVisitor ? `<div style="font-size:11px; color:#475569;">CPF: ${u.cpf || '—'}<br>${u.telefone || '—'}</div>` : u.gid;
+                const infoCol = u.isVisitor ? `<div style="font-size:12px; color:#475569;">CPF: ${u.cpf || '—'}<br>${u.telefone || '—'}</div>` : u.gid;
                 return `<tr>
                     <td><strong>${u.nome}</strong>${u.isAdmin ? ' 👑' : (u.isVisitor ? ' <span class="status-badge pending">Visitante</span>' : '')}</td>
                     <td>${infoCol}</td>
                     <td>${u.isVisitor ? '<span class="status-badge pending">Não Membro</span>' : `<span class="status-badge ${u.cotas > 1 ? 'cota2' : 'default'}">${u.cotas} ${u.cotas > 1 ? 'cotas' : 'cota'}</span>`}</td>
                     <td><code style="margin-right:6px;">${ir ? u.rec.password : '••••••••'}</code><button type="button" class="btn-sm-outline" style="padding:3px 7px;" onclick="toggleAdminRowPassword('${u.id}')">${ir ? '🙈' : '👁️'}</button></td>
                     <td><div class="actions-group" style="gap:4px;">
-                        <button type="button" class="btn-sm-outline" style="padding:3px 7px; ${u.hasFace ? 'background:#dcfce7; border-color:#86efac; color:#166534;' : ''}" onclick="${u.hasFace ? `removeBiometric('${u.id}','face')` : `linkBiometricForUser('${u.id}','face')`}">😀 ${u.hasFace ? 'Ativa (Excluir)' : 'Cadastrar'}</button>
-                        <button type="button" class="btn-sm-outline" style="padding:3px 7px; ${u.hasFinger ? 'background:#dcfce7; border-color:#86efac; color:#166534;' : ''}" onclick="${u.hasFinger ? `removeBiometric('${u.id}','finger')` : `linkBiometricForUser('${u.id}','finger')`}">👆 ${u.hasFinger ? 'Ativa (Excluir)' : 'Vincular'}</button>
+                        <button type="button" class="btn-sm-outline" style="padding:4px 8px; ${u.hasFace ? 'background:#dcfce7; border-color:#86efac; color:#166534;' : ''}" onclick="${u.hasFace ? `removeBiometric('${u.id}','face')` : `linkBiometricForUser('${u.id}','face')`}">😀 ${u.hasFace ? 'Ativa (Excluir)' : 'Cadastrar'}</button>
+                        <button type="button" class="btn-sm-outline" style="padding:4px 8px; ${u.hasFinger ? 'background:#dcfce7; border-color:#86efac; color:#166534;' : ''}" onclick="${u.hasFinger ? `removeBiometric('${u.id}','finger')` : `linkBiometricForUser('${u.id}','finger')`}">👆 ${u.hasFinger ? 'Ativa (Excluir)' : 'Vincular'}</button>
                     </div></td>
                     <td><span class="status-badge ${u.rec.isCustom ? 'custom' : 'default'}">${u.statusLabel}</span></td>
                     <td><div class="actions-group">
@@ -2186,7 +2265,41 @@
         function parsePtBrDate(ds) { if (!ds) return null; const s = String(ds).trim().toLowerCase(); if (/^\d{4}-\d{2}-\d{2}/.test(s)) { const [y, m, d] = s.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); } if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(s)) { const [d, m, y] = s.split('/').map(Number); return new Date(y, m - 1, d); } return null; }
         function getLoanKey(item) { return `${normalizeText(item.mes)}|${compactKey(item.participante)}|${Number(item.valor) || 0}|${normalizeText(item.vencimento)}`; }
         function getLoanStatusInfo(item) { if (item.pago === true || paidLoansMap[getLoanKey(item)] === true) return { code: 'ok', label: '✅ OK (Pago)', badgeClass: 'custom' }; const due = parsePtBrDate(item.vencimento); if (due) { const t = new Date(); t.setHours(0, 0, 0, 0); due.setHours(0, 0, 0, 0); if (t > due) return { code: 'vencido', label: '🔴 Vencido', badgeClass: 'overdue' }; } return { code: 'pending', label: '⏳ Pendente', badgeClass: 'pending' }; }
-        async function toggleLoanPaid(id) { const item = loansHistory.find(l => String(l.id) === String(id)); if (!item) return; const key = getLoanKey(item); const np = !(item.pago === true || paidLoansMap[key] === true); paidLoansMap[key] = np; item.pago = np; localStorage.setItem(LS_LOAN_PAID, JSON.stringify(paidLoansMap)); renderLoansHistory(); renderGroupOverviewTable(); const base = Number(item.valor) || 0; await sendToAppsScript({ tipo: 'status_emprestimo', gid: GID_LOANS, mes: item.mes, participante: item.participante, indicado: item.indicado, valor: base, multa: Number(item.multa) || 0, vencimento: item.vencimento, pago: np, valorPago: np ? (base * 1.30 + (Number(item.multa) || 0)) : 0 }); showToast('Status atualizado.'); }
+
+        async function toggleLoanPaid(id) {
+            const item = loansHistory.find(l => String(l.id) === String(id)); if (!item) return;
+            const key = getLoanKey(item);
+            const np = !(item.pago === true || paidLoansMap[key] === true);
+            paidLoansMap[key] = np;
+            item.pago = np;
+            localStorage.setItem(LS_LOAN_PAID, JSON.stringify(paidLoansMap));
+            renderLoansHistory();
+            renderGroupOverviewTable();
+            const base = Number(item.valor) || 0;
+            const valorPagoTotal = base * 1.30 + (Number(item.multa) || 0);
+            await sendToAppsScript({
+                tipo: 'status_emprestimo', gid: GID_LOANS, mes: item.mes, participante: item.participante,
+                indicado: item.indicado, valor: base, multa: Number(item.multa) || 0,
+                vencimento: item.vencimento, pago: np, valorPago: np ? valorPagoTotal : 0
+            });
+
+            if (np) {
+                const phone = getMemberPhoneByName(item.participante);
+                if (phone) {
+                    const msgConfirm = buildMemberLoansWhatsAppSummary(
+                        item.participante,
+                        `✅ *Pagamento confirmado!* Recebemos *${formatCurrencyNoSpace(valorPagoTotal)}* referente ao empréstimo de *${item.mes}*.`
+                    );
+                    openWhatsAppChat(phone, msgConfirm);
+                    showToast(`✅ Pago! Abrindo WhatsApp de ${item.participante} com o status atualizado...`);
+                } else {
+                    showToast(`✅ Pagamento registrado! (Membro sem WhatsApp cadastrado)`);
+                }
+            } else {
+                showToast('Status atualizado para Pendente.');
+            }
+        }
+
         async function excluirEmprestimo(id) { const item = loansHistory.find(l => String(l.id) === String(id)); if (!item || !confirm(`Excluir empréstimo de ${item.participante}?`)) return; await sendToAppsScript({ tipo: 'excluir_emprestimo', gid: GID_LOANS, mes: item.mes, participante: item.participante, valor: Number(item.valor) || 0 }); loansHistory = loansHistory.filter(l => String(l.id) !== String(id)); renderLoansHistory(); renderGroupOverviewTable(); showToast('Excluído!'); }
 
         function renderLoansHistory() {
@@ -2243,14 +2356,14 @@
         };
         function previewLoanCalc() { const v = parseFloat(document.getElementById('loanAmount')?.value) || 0; const el = document.getElementById('loanCalcPreview'); if (el) el.innerText = v <= 0 ? '' : `Juros 30%: ${(v * 0.30).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} | 50% Lucro Membro: ${(v * 0.15).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} | Total: ${(v * 1.30).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`; }
         function autoFillLoanDueDate() { const ms = document.getElementById('loanMonth')?.value || ''; const inp = document.getElementById('loanVencimento'); if (!inp || !ms) return; const map = { 'dezembro/2026': '2026-12-21', 'janeiro/2027': '2027-01-21', 'fevereiro/2027': '2027-02-21', 'marco/2027': '2027-03-21', 'abril/2027': '2027-04-21', 'maio/2027': '2027-05-21', 'junho/2027': '2027-06-21', 'julho/2027': '2027-07-21', 'agosto/2027': '2027-08-21', 'setembro/2027': '2027-09-21', 'outubro/2027': '2027-10-21', 'novembro/2027': '2027-11-21' }; if (map[normalizeText(ms)] && !inp.value) inp.value = map[normalizeText(ms)]; }
-        async function handleSubmitLoan(e) { e.preventDefault(); const mes = document.getElementById('loanMonth').value; const p = document.getElementById('loanParticipant').value; const ind = document.getElementById('loanIndicado').value.trim() || '********'; const v = parseFloat(document.getElementById('loanAmount').value) || 0; const venc = document.getElementById('loanVencimento').value; await sendToAppsScript({ tipo: 'emprestimo', gid: GID_LOANS, mes, participante: p, indicado: ind, valor: v, multa: 0, vencimento: venc }); loansHistory.unshift({ id: 'local-' + Date.now(), mes, participante: p, indicado: ind, valor: v, multa: 0, vencimento: venc, ok: true }); renderLoansHistory(); renderGroupOverviewTable(); showToast('Empréstimo salvo!'); }
+        async function handleSubmitLoan(e) { e.preventDefault(); const mes = document.getElementById('loanMonth').value; const p = document.getElementById('loanParticipant').value; const ind = document.getElementById('loanIndicado').value.trim() || '********'; const v = parseFloat(document.getElementById('loanAmount').value) || 0; const venc = document.getElementById('loanVencimento').value; await sendToAppsScript({ tipo: 'emprestimo', gid: GID_LOANS, mes, participante: p, indicado: ind, valor: v, multa: 0, vencimento: venc }); loansHistory.unshift({ id: 'local-' + Date.now(), mes, participante: p, indicado: ind, valor: v, multa: 0, dataEmprestimo: new Date().toISOString().slice(0, 10), vencimento: venc, ok: true }); renderLoansHistory(); renderGroupOverviewTable(); showToast('Empréstimo salvo!'); }
         function clearLoanFilters() { document.getElementById('filterLoanMonth').value = 'all'; document.getElementById('filterLoanMember').value = 'all'; document.getElementById('filterLoanDateFrom').value = ''; document.getElementById('filterLoanDateTo').value = ''; document.getElementById('filterLoanSearch').value = ''; document.getElementById('filterLoanStatus').value = 'all'; renderLoansHistory(); }
         function applyLoanFilters() { showToast(`Filtro aplicado: ${renderLoansHistory()} empréstimo(s).`); }
         function editarEmprestimo(id) { const item = loansHistory.find(l => String(l.id) === String(id)); if (!item) return; editingLoanId = item.id; document.getElementById('editLoanMonth').value = item.mes; document.getElementById('editLoanMember').value = item.participante; document.getElementById('editLoanIndicado').value = item.indicado || ''; document.getElementById('editLoanAmount').value = item.valor; document.getElementById('editLoanMulta').value = Number(item.multa) || 0; document.getElementById('editLoanVenc').value = item.vencimento || ''; document.getElementById('modalEditLoan').style.display = 'flex'; }
         async function confirmEditLoan() { const mes = document.getElementById('editLoanMonth').value; const p = document.getElementById('editLoanMember').value.trim(); const ind = document.getElementById('editLoanIndicado').value.trim() || '********'; const v = parseFloat(document.getElementById('editLoanAmount').value) || 0; const m = parseFloat(document.getElementById('editLoanMulta').value) || 0; const venc = document.getElementById('editLoanVenc').value; await sendToAppsScript({ tipo: 'emprestimo', gid: GID_LOANS, mes, participante: p, indicado: ind, valor: v, multa: m, vencimento: venc }); const i = loansHistory.findIndex(l => String(l.id) === String(editingLoanId)); if (i !== -1) loansHistory[i] = { ...loansHistory[i], mes, participante: p, indicado: ind, valor: v, multa: m, vencimento: venc }; closeModal('modalEditLoan'); renderLoansHistory(); showToast('Empréstimo atualizado!'); }
 
         function exportTableToExcel(id, fn) { const t = document.getElementById(id); if (!t) return; const csv = Array.from(t.querySelectorAll('tr')).map(r => Array.from(r.querySelectorAll('th,td')).map(c => `"${(c.innerText || '').replace(/\s+/g, ' ').trim().replace(/"/g, '""')}"`).join(';')); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv.join('\r\n')], { type: 'text/csv;charset=utf-8;' })); a.download = `${fn}.csv`; document.body.appendChild(a); a.click(); document.body.removeChild(a); showToast('Exportado!'); }
-        function exportSectionToPDF(title, id) { const t = document.getElementById(id); if (!t) return; const w = window.open('', '_blank', 'width=1024,height=720'); if (!w) return; w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${title}</title><style>body{font-family:Arial,sans-serif;padding:24px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #cbd5e1;padding:8px}th{background:#f1f5f9}</style></head><body><h1>${title}</h1>${t.outerHTML}</body></html>`); w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 250); }
+        function exportSectionToPDF(title, id) { const t = document.getElementById(id); if (!t) return; const w = window.open('', '_blank', 'width=1024,height=720'); if (!w) return; w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${title}</title><style>body{font-family:Arial,sans-serif;padding:24px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:9px}th{background:#f1f5f9}</style></head><body><h1>${title}</h1>${t.outerHTML}</body></html>`); w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 250); }
 
         window.onload = function () {
             loadLocalState(); populateLoginDropdown(); populateMemberSelects(); populateReceiptFilterMonths(); autoFillLoanDueDate(); renderLoanQueueDisplay(); updateReqLoanDuePreview();
