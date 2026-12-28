@@ -81,12 +81,18 @@
         .btn-sm-primary { padding: 9px 13px; border-radius: 8px; border: none; background: var(--primary); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
         .btn-sm-outline { padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 13px; font-weight: 600; cursor: pointer; }
         .btn-sm-outline:hover { background: #f1f5f9; }
-        .btn-sm-whatsapp { padding: 8px 12px; border-radius: 8px; border: 1px solid #86efac; background: #f0fdf4; color: #166534; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .btn-sm-whatsapp { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; border: 1px solid #22c55e; background: #f0fdf4; color: #15803d; font-size: 13px; font-weight: 700; cursor: pointer; transition: background 0.15s; }
         .btn-sm-whatsapp:hover { background: #dcfce7; }
         .btn-sm-danger { padding: 8px 12px; border-radius: 8px; border: 1px solid #fecaca; background: #fef2f2; color: var(--danger); font-size: 13px; font-weight: 600; cursor: pointer; }
         .btn-mini { padding: 4px 8px; font-size: 12px; font-weight: 700; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; color: #334155; }
         .btn-mini:hover { background: #e2e8f0; }
         .btn-mini.del { border-color: #fecaca; background: #fef2f2; color: #dc2626; }
+
+        /* BLOCOS DE MÊS E MEMBRO NA TABELA DE EMPRÉSTIMOS */
+        .loan-month-row td { background: #1e3a8a !important; color: #ffffff !important; font-weight: 800; font-size: 14px; letter-spacing: 0.03em; text-transform: uppercase; padding: 11px 14px !important; }
+        .loan-member-header-row td { background: #eff6ff !important; color: #0f172a !important; border-top: 2px solid #93c5fd; border-bottom: 1px solid #bfdbfe; padding: 11px 14px !important; }
+        .loan-sub-row td { background: #ffffff; }
+        .loan-sub-row:hover td { background: #f8fafc; }
 
         .kpi-grid-section { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
         .kpi-card { background: #fff; border-radius: 14px; padding: 18px 20px; border: 1px solid var(--border-color); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); transition: transform 0.12s, box-shadow 0.12s; }
@@ -996,6 +1002,30 @@
             'Sem mês definido'
         ];
 
+        // Ícone SVG oficial do WhatsApp para o botão "Zap"
+        const WHATSAPP_SVG = `<svg width="15" height="15" viewBox="0 0 32 32" fill="#16a34a" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19.11 17.205c-.372 0-1.088 1.39-1.518 1.39a.63.63 0 0 1-.315-.1c-.802-.402-1.504-.817-2.163-1.447-.545-.516-1.146-1.29-1.46-1.963a.426.426 0 0 1-.073-.215c0-.33.99-.945.99-1.49 0-.143-.73-2.09-.832-2.335-.143-.372-.214-.487-.6-.487-.187 0-.36-.043-.53-.043-.302 0-.53.115-.746.315-.688.645-1.032 1.318-1.06 2.264v.114c-.015.99.472 1.977 1.017 2.78 1.23 1.82 2.506 3.41 4.554 4.34.616.287 2.035.888 2.722.888.817 0 2.15-.515 2.478-1.318.13-.33.244-.73.244-1.088 0-.058 0-.144-.03-.215-.1-.172-2.434-1.39-2.678-1.39zm-2.908 7.593c-1.747 0-3.48-.53-4.942-1.49L7.793 24.41l1.132-3.337a8.955 8.955 0 0 1-1.72-5.272c0-4.955 4.04-8.995 8.997-8.995S25.2 10.845 25.2 15.8c0 4.958-4.04 8.998-8.998 8.998zm0-19.798c-5.96 0-10.8 4.842-10.8 10.8 0 1.964.53 3.898 1.546 5.574L5 27.176l5.974-1.92a10.807 10.807 0 0 0 16.03-9.455c0-5.958-4.842-10.8-10.802-10.8z"/></svg>`;
+
+        function needsFirstAccessPasswordChange(user, record) {
+            if (!user || user.isDemo || user.isVisitor) return false;
+            const defaultPass = getDefaultPassword(user.nome);
+            if (!record) return true;
+            if (!record.isCustom) return true;
+            if (record.mustChangePassword) return true;
+            if (record.password === defaultPass) return true;
+            return false;
+        }
+
+        function forcePasswordChangeModal(user) {
+            modalTargetUserId = user.id;
+            modalIsForcedSelf = true;
+            document.getElementById('modalPassTitle').innerText = 'Troca de Senha Obrigatória';
+            document.getElementById('modalPassSub').innerText = 'É regra alterar a senha padrão de primeiro acesso antes de entrar ou cadastrar biometria.';
+            document.getElementById('modalNewPass').value = '';
+            document.getElementById('modalForceWrap').style.display = 'none';
+            document.getElementById('modalCancelBtn').style.display = 'none';
+            document.getElementById('modalPassword').style.display = 'flex';
+        }
+
         function formatPhoneForWhatsApp(rawPhone) {
             let digits = String(rawPhone || '').replace(/\D/g, '');
             if (!digits) return '';
@@ -1058,28 +1088,25 @@
             return lastReq ? lastReq.telefone : '';
         }
 
-        /**
-         * Botão manual de WhatsApp na coluna Ações da tabela de Empréstimos
-         */
-        function sendLoanWhatsAppManual(id) {
-            const item = loansHistory.find(l => String(l.id) === String(id));
-            if (!item) return;
-            const phone = getMemberPhoneByName(item.participante);
-            const msgResumo = buildMemberLoansWhatsAppSummary(item.participante);
+        function sendMemberWhatsAppByName(memberName) {
+            const phone = getMemberPhoneByName(memberName);
+            const msgResumo = buildMemberLoansWhatsAppSummary(memberName);
             openWhatsAppModal(
-                `📲 Enviar Resumo para ${item.participante}`,
+                `📲 Enviar Resumo para ${memberName}`,
                 phone
-                    ? 'Confira o número e a mensagem abaixo e clique em Abrir WhatsApp!'
+                    ? 'Confira o número e a mensagem abaixo (com todos os empréstimos em aberto) e clique em Abrir WhatsApp!'
                     : 'Digite o WhatsApp da pessoa com DDD e clique em Abrir WhatsApp!',
                 phone,
                 msgResumo
             );
         }
 
-        /**
-         * Monta o resumo oficial no WhatsApp para todos os empréstimos EM ABERTO de um membro.
-         * Se quitado (0 em aberto), envia mensagem de Parabéns.
-         */
+        function sendLoanWhatsAppManual(id) {
+            const item = loansHistory.find(l => String(l.id) === String(id));
+            if (!item) return;
+            sendMemberWhatsAppByName(item.participante);
+        }
+
         function buildMemberLoansWhatsAppSummary(memberName, extraHeader = '') {
             const openLoans = loansHistory
                 .filter(l => namesMatchPayment(l.participante, memberName) && getLoanStatusInfo(l).code !== 'ok')
@@ -1509,11 +1536,27 @@
             document.getElementById('bioCardFinger').classList.toggle('active', hasFinger); document.getElementById('bioStatusFinger').innerText = hasFinger ? '✅ Vinculada' : 'Não vinculada';
             document.getElementById('btnBioFinger').innerText = hasFinger ? 'Entrar' : 'Vincular'; document.getElementById('btnBioFinger').className = `bio-card-btn ${hasFinger ? 'login' : 'register'}`;
         }
+
+        // Bloqueia cadastrar ou usar biometria enquanto o usuário ainda estiver na senha padrão
         async function handleBioCardAction(method) {
-            const userId = document.getElementById('loginUser').value; const errEl = document.getElementById('loginError'); errEl.style.display = 'none';
+            const userId = document.getElementById('loginUser').value;
+            const errEl = document.getElementById('loginError');
+            errEl.style.display = 'none';
             if (!userId) { errEl.innerText = 'Selecione seu nome primeiro.'; errEl.style.display = 'block'; return; }
-            const bio = getUserBio(userId); const user = getAllAccounts().find(u => u.id === userId);
+            const bio = getUserBio(userId);
+            const user = getAllAccounts().find(u => u.id === userId);
             const record = passwordsMap[userId] || { password: getDefaultPassword(user?.nome), isCustom: false, mustChangePassword: false };
+
+            // Regra obrigatória: primeiro acesso deve alterar a senha padrão ANTES de usar/cadastrar biometria
+            if (needsFirstAccessPasswordChange(user, record)) {
+                errEl.innerText = '🔒 Primeiro acesso: altere sua senha padrão antes de cadastrar ou usar a biometria.';
+                errEl.style.display = 'block';
+                currentUser = user;
+                isAdminSession = !!user.isAdmin;
+                forcePasswordChangeModal(user);
+                return;
+            }
+
             if (method === 'face') {
                 if (Array.isArray(bio.face) && bio.face.length > 0) { await openFaceCameraModal('login', userId); return; }
                 let pass = document.getElementById('loginPass').value || window.prompt(`Para cadastrar seu rosto, confirme sua senha de ${user?.nome}:`) || '';
@@ -1527,6 +1570,7 @@
             if (typeof window.saveBiometricToFirebase === 'function') await window.saveBiometricToFirebase(userId, bio);
             onLoginUserSelected(userId); showToast(`✅ Digital vinculada para ${user.nome}!`);
         }
+
         function linkBiometricForUser(userId, method) {
             if (method === 'face') { openFaceCameraModal('register', userId); return; }
             const u = getAllAccounts().find(x => x.id === userId); if (!u) return;
@@ -1562,6 +1606,7 @@
         async function saveMemberOwnPassword() {
             if (!currentUser || currentUser.isDemo) return;
             const np = document.getElementById('secNewPass').value.trim(); if (!np) { showToast('Digite uma nova senha.'); return; }
+            if (np === getDefaultPassword(currentUser.nome)) { showToast('⚠️ Escolha uma senha diferente da senha padrão!'); return; }
             const ok = (typeof window.savePasswordToFirebase === 'function') ? await window.savePasswordToFirebase({ userId: currentUser.id, nome: currentUser.nome, password: np, isCustom: true, mustChangePassword: false }) : false;
             if (!ok) { showToast('⚠️ Erro ao salvar no Firebase.'); return; }
             passwordsMap[currentUser.id] = { password: np, isCustom: true, mustChangePassword: false }; window.passwordsMapRef = passwordsMap; savePasswords();
@@ -1569,20 +1614,9 @@
         }
         function finalizeLoginAfterAuth(user, record) {
             currentUser = user; isAdminSession = !!user.isAdmin;
-            const defaultPass = getDefaultPassword(user.nome);
-            const enteredDefaultPass = record && record.password === defaultPass;
-            const precisaTrocar = !user.isDemo && (
-                !record ||
-                !record.isCustom ||
-                !!record.mustChangePassword ||
-                enteredDefaultPass
-            );
-            if (precisaTrocar) {
-                modalTargetUserId = user.id; modalIsForcedSelf = true;
-                document.getElementById('modalPassTitle').innerText = 'Troca de Senha Obrigatória';
-                document.getElementById('modalPassSub').innerText = 'Você entrou com a senha padrão. Defina uma nova senha pessoal (diferente da padrão) para continuar.';
-                document.getElementById('modalNewPass').value = ''; document.getElementById('modalForceWrap').style.display = 'none'; document.getElementById('modalCancelBtn').style.display = 'none';
-                document.getElementById('modalPassword').style.display = 'flex'; return;
+            if (needsFirstAccessPasswordChange(user, record)) {
+                forcePasswordChangeModal(user);
+                return;
             }
             openApp();
         }
@@ -2433,8 +2467,78 @@
                 if (mbc) { if (loansByMemberChartInstance) loansByMemberChartInstance.destroy(); loansByMemberChartInstance = new Chart(mbc, { type: 'bar', data: { labels: mbSorted.map(x => x[0]), datasets: [{ label: 'Volume (R$)', data: mbSorted.map(x => x[1]), backgroundColor: '#2563eb', borderRadius: 6 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false } }); }
             }
 
-            if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="14" style="text-align:center; padding:24px;">Nenhum empréstimo encontrado.</td></tr>'; return 0; }
-            tbody.innerHTML = filtered.map(item => `<tr><td>${item.mes}</td><td><strong>${item.participante}</strong></td><td>${item.indicado || '********'}</td><td>${fmt(item.valor)}</td><td>${item.vencimento || '--'}</td><td>${fmt(item.juros30)}</td><td>${fmt(item.somaComMulta)}</td><td>${fmt(item.multa)}</td><td style="color:#16a34a; font-weight:600;">${fmt(item.pctMembro)}</td><td>${fmt(item.pctAdmin)}</td><td style="background:#ffedd5; font-weight:700;">${fmt(item.totalEmprestado)}</td><td>${item.valorPago > 0 ? fmt(item.valorPago) : '—'}</td><td><span class="status-badge ${item.statusInfo.badgeClass}">${item.statusInfo.label}</span></td><td><div class="actions-group"><button type="button" class="btn-sm-outline" onclick="toggleLoanPaid('${item.id}')">${item.statusInfo.code === 'ok' ? 'Desfazer' : '✅ OK'}</button><button type="button" class="btn-sm-whatsapp" onclick="sendLoanWhatsAppManual('${item.id}')" title="Enviar resumo no WhatsApp">📲 Zap</button><button type="button" class="btn-sm-outline" onclick="editarEmprestimo('${item.id}')">Editar</button><button type="button" class="btn-sm-danger" onclick="excluirEmprestimo('${item.id}')">Excluir</button></div></td></tr>`).join('');
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr><td colspan="14" style="text-align:center; padding:24px;">Nenhum empréstimo encontrado.</td></tr>';
+                return 0;
+            }
+
+            // AGRUPAMENTO EM BLOCOS POR MÊS -> E POR MEMBRO (sem repetir o mesmo membro!)
+            const monthGroups = {};
+            filtered.forEach(item => {
+                const mk = item.mes || 'Sem mês';
+                if (!monthGroups[mk]) monthGroups[mk] = {};
+                const pk = compactKey(item.participante) || item.participante;
+                if (!monthGroups[mk][pk]) {
+                    monthGroups[mk][pk] = { name: item.participante, items: [] };
+                }
+                monthGroups[mk][pk].items.push(item);
+            });
+
+            let html = '';
+            Object.keys(monthGroups).forEach(mesKey => {
+                const membersObj = monthGroups[mesKey];
+                const monthTotalBase = Object.values(membersObj).reduce((sum, g) => sum + g.items.reduce((s, x) => s + (Number(x.valor) || 0), 0), 0);
+                html += `<tr class="loan-month-row"><td colspan="14">📅 ${mesKey} &nbsp;•&nbsp; Total emprestado no mês: ${fmt(monthTotalBase)}</td></tr>`;
+
+                Object.values(membersObj).forEach(group => {
+                    const mItems = group.items;
+                    const escapedName = group.name.replace(/'/g, "\\'");
+                    const sumBase = mItems.reduce((s, i) => s + (Number(i.valor) || 0), 0);
+                    const sumTotal = mItems.reduce((s, i) => s + i.totalEmprestado + i.multa, 0);
+                    const sumOpen = mItems.filter(i => i.statusInfo.code !== 'ok').reduce((s, i) => s + i.totalEmprestado + i.multa, 0);
+
+                    // Se o membro tiver 2+ empréstimos no mesmo mês, cria um cabeçalho único consolidado com botão Zap
+                    if (mItems.length > 1) {
+                        html += `<tr class="loan-member-header-row">
+                            <td colspan="11">
+                                <strong>👤 ${group.name}</strong> &nbsp;
+                                <span class="status-badge default">${mItems.length} empréstimos</span> &nbsp;
+                                <span style="font-size:13px; color:#334155;">Pegou: <strong>${fmt(sumBase)}</strong> &nbsp;•&nbsp; Total c/ 30%: <strong>${fmt(sumTotal)}</strong> &nbsp;•&nbsp; Em aberto: <strong style="color:${sumOpen > 0 ? '#b91c1c' : '#15803d'};">${fmt(sumOpen)}</strong></span>
+                            </td>
+                            <td colspan="3" style="text-align:right;">
+                                <button type="button" class="btn-sm-whatsapp" onclick="sendMemberWhatsAppByName('${escapedName}')" title="Enviar todos os empréstimos de ${group.name} no WhatsApp">${WHATSAPP_SVG} Zap (${mItems.length})</button>
+                            </td>
+                        </tr>`;
+                    }
+
+                    mItems.forEach(item => {
+                        const showZapOnRow = mItems.length === 1;
+                        html += `<tr class="loan-sub-row">
+                            <td style="color:#64748b; font-size:13px;">${item.mes}</td>
+                            <td>${mItems.length > 1 ? `<span style="color:#94a3b8; font-size:12px;">↳</span> ${item.participante}` : `<strong>${item.participante}</strong>`}</td>
+                            <td>${item.indicado || '********'}</td>
+                            <td>${fmt(item.valor)}</td>
+                            <td>${item.vencimento || '--'}</td>
+                            <td>${fmt(item.juros30)}</td>
+                            <td>${fmt(item.somaComMulta)}</td>
+                            <td>${fmt(item.multa)}</td>
+                            <td style="color:#16a34a; font-weight:600;">${fmt(item.pctMembro)}</td>
+                            <td>${fmt(item.pctAdmin)}</td>
+                            <td style="background:#ffedd5; font-weight:700;">${fmt(item.totalEmprestado)}</td>
+                            <td>${item.valorPago > 0 ? fmt(item.valorPago) : '—'}</td>
+                            <td><span class="status-badge ${item.statusInfo.badgeClass}">${item.statusInfo.label}</span></td>
+                            <td><div class="actions-group">
+                                <button type="button" class="btn-sm-outline" onclick="toggleLoanPaid('${item.id}')">${item.statusInfo.code === 'ok' ? 'Desfazer' : '✅ OK'}</button>
+                                ${showZapOnRow ? `<button type="button" class="btn-sm-whatsapp" onclick="sendLoanWhatsAppManual('${item.id}')" title="Enviar resumo no WhatsApp">${WHATSAPP_SVG} Zap</button>` : ''}
+                                <button type="button" class="btn-sm-outline" onclick="editarEmprestimo('${item.id}')">Editar</button>
+                                <button type="button" class="btn-sm-danger" onclick="excluirEmprestimo('${item.id}')">Excluir</button>
+                            </div></td>
+                        </tr>`;
+                    });
+                });
+            });
+
+            tbody.innerHTML = html;
             return filtered.length;
         }
 
