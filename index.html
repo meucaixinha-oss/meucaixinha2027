@@ -88,10 +88,11 @@
         .btn-mini:hover { background: #e2e8f0; }
         .btn-mini.del { border-color: #fecaca; background: #fef2f2; color: #dc2626; }
 
-        /* BLOCOS DE MÊS E MEMBRO NA TABELA DE EMPRÉSTIMOS */
+        /* BLOCOS LIMPOS POR MÊS E MEMBRO (COM ROWSPAN) */
         .loan-month-row td { background: #1e3a8a !important; color: #ffffff !important; font-weight: 800; font-size: 14px; letter-spacing: 0.03em; text-transform: uppercase; padding: 11px 14px !important; }
-        .loan-member-header-row td { background: #eff6ff !important; color: #0f172a !important; border-top: 2px solid #93c5fd; border-bottom: 1px solid #bfdbfe; padding: 10px 14px !important; }
-        .loan-sub-row td { background: #ffffff; }
+        .loan-member-cell { background: #f8fafc !important; vertical-align: middle !important; border-right: 1px solid #e2e8f0; border-bottom: 2px solid #cbd5e1 !important; font-weight: 700; min-width: 150px; }
+        .loan-actions-cell { background: #f8fafc !important; vertical-align: middle !important; border-left: 1px solid #e2e8f0; border-bottom: 2px solid #cbd5e1 !important; white-space: nowrap; }
+        .loan-row-last td { border-bottom: 2px solid #cbd5e1 !important; }
         .loan-sub-row:hover td { background: #f8fafc; }
 
         .kpi-grid-section { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
@@ -656,7 +657,21 @@
                             <div class="filter-actions-aligned"><button type="button" class="btn-sm-primary" style="height:44px; padding:0 18px;" onclick="applyLoanFilters()">OK</button><button type="button" class="btn-sm-outline" style="height:44px; padding:0 14px;" onclick="clearLoanFilters()">Limpar</button></div>
                         </div>
                     </div>
-                    <div class="table-card"><div class="table-responsive"><table id="loansTableExport"><thead><tr><th class="sortable" onclick="toggleSort('loans', 'mes')">MESES <span class="sort-icon" id="sort-loans-mes">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'participante')">MEMBRO <span class="sort-icon" id="sort-loans-participante">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'indicado')">NOME <span class="sort-icon" id="sort-loans-indicado">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'valor')">EMPRESTIMO <span class="sort-icon" id="sort-loans-valor">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'vencimento')">Vencimento <span class="sort-icon" id="sort-loans-vencimento">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'juros30')">DEV 30% <span class="sort-icon" id="sort-loans-juros30">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'somaComMulta')">SOMA C/ MULTA <span class="sort-icon" id="sort-loans-somaComMulta">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'multa')">Multa 20% <span class="sort-icon" id="sort-loans-multa">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'pctMembro')">% Membro <span class="sort-icon" id="sort-loans-pctMembro">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'pctAdmin')">% Admin <span class="sort-icon" id="sort-loans-pctAdmin">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'totalEmprestado')">Total <span class="sort-icon" id="sort-loans-totalEmprestado">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'valorPago')">Pago <span class="sort-icon" id="sort-loans-valorPago">↕</span></th><th class="sortable" onclick="toggleSort('loans', 'status')">Status <span class="sort-icon" id="sort-loans-status">↕</span></th></tr></thead><tbody id="loansLogBody"></tbody></table></div></div>
+                    <div class="table-card"><div class="table-responsive"><table id="loansTableExport"><thead><tr>
+                        <th class="sortable" onclick="toggleSort('loans', 'participante')">MEMBRO <span class="sort-icon" id="sort-loans-participante">↕</span></th>
+                        <th class="sortable" onclick="toggleSort('loans', 'indicado')">NOME <span class="sort-icon" id="sort-loans-indicado">↕</span></th>
+                        <th class="sortable" onclick="toggleSort('loans', 'valor')">EMPRESTIMO <span class="sort-icon" id="sort-loans-valor">↕</span></th>
+                        <th class="sortable" onclick="toggleSort('loans', 'vencimento')">Vencimento <span class="sort-icon" id="sort-loans-vencimento">↕</span></th>
+                        <th class="sortable" onclick="toggleSort('loans', 'juros30')">DEV 30% <span class="sort-icon" id="sort-loans-juros30">↕</span></th>
+                        <th class="sortable" onclick="toggleSort('loans', 'somaComMulta')">SOMA C/ MULTA <span class="sort-icon" id="sort-loans-somaComMulta">↕</span></th>
+                        <th class="sortable" onclick="toggleSort('loans', 'multa')">Multa 20% <span class="sort-icon" id="sort-loans-multa">↕</span></th>
+                        <th class="sortable" onclick="toggleSort('loans', 'pctMembro')">% Membro <span class="sort-icon" id="sort-loans-pctMembro">↕</span></th>
+                        <th class="sortable" onclick="toggleSort('loans', 'pctAdmin')">% Admin <span class="sort-icon" id="sort-loans-pctAdmin">↕</span></th>
+                        <th class="sortable" onclick="toggleSort('loans', 'totalEmprestado')">Total <span class="sort-icon" id="sort-loans-totalEmprestado">↕</span></th>
+                        <th class="sortable" onclick="toggleSort('loans', 'valorPago')">Pago <span class="sort-icon" id="sort-loans-valorPago">↕</span></th>
+                        <th class="sortable" onclick="toggleSort('loans', 'status')">Status <span class="sort-icon" id="sort-loans-status">↕</span></th>
+                        <th>Ações</th>
+                    </tr></thead><tbody id="loansLogBody"></tbody></table></div></div>
                 </div>
             </section>
 
@@ -1018,7 +1033,6 @@
             'Sem mês definido'
         ];
 
-        // Ícone SVG oficial do WhatsApp para o botão "Zap"
         const WHATSAPP_SVG = `<svg width="15" height="15" viewBox="0 0 32 32" fill="#16a34a" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19.11 17.205c-.372 0-1.088 1.39-1.518 1.39a.63.63 0 0 1-.315-.1c-.802-.402-1.504-.817-2.163-1.447-.545-.516-1.146-1.29-1.46-1.963a.426.426 0 0 1-.073-.215c0-.33.99-.945.99-1.49 0-.143-.73-2.09-.832-2.335-.143-.372-.214-.487-.6-.487-.187 0-.36-.043-.53-.043-.302 0-.53.115-.746.315-.688.645-1.032 1.318-1.06 2.264v.114c-.015.99.472 1.977 1.017 2.78 1.23 1.82 2.506 3.41 4.554 4.34.616.287 2.035.888 2.722.888.817 0 2.15-.515 2.478-1.318.13-.33.244-.73.244-1.088 0-.058 0-.144-.03-.215-.1-.172-2.434-1.39-2.678-1.39zm-2.908 7.593c-1.747 0-3.48-.53-4.942-1.49L7.793 24.41l1.132-3.337a8.955 8.955 0 0 1-1.72-5.272c0-4.955 4.04-8.995 8.997-8.995S25.2 10.845 25.2 15.8c0 4.958-4.04 8.998-8.998 8.998zm0-19.798c-5.96 0-10.8 4.842-10.8 10.8 0 1.964.53 3.898 1.546 5.574L5 27.176l5.974-1.92a10.807 10.807 0 0 0 16.03-9.455c0-5.958-4.842-10.8-10.802-10.8z"/></svg>`;
 
         function needsFirstAccessPasswordChange(user, record) {
@@ -1104,7 +1118,6 @@
             return lastReq ? lastReq.telefone : '';
         }
 
-        // Seleciona qual empréstimo do bloco será afetado (OK / Editar / Excluir)
         function triggerMemberLoanAction(action, mesKey, memberName) {
             const items = loansHistory.filter(l =>
                 normalizeText(l.mes) === normalizeText(mesKey) &&
@@ -2539,7 +2552,9 @@
                 return 0;
             }
 
-            // AGRUPAMENTO UNIFORME: TODO MÊS E TODO MEMBRO TEM O MESMO CABEÇALHO COM OS 4 BOTÕES PROPORCIONAIS
+            // AGRUPAMENTO LIMPO COM ROWSPAN:
+            // - Nome do membro aparece UMA única vez, centralizado ao lado de todos os seus empréstimos
+            // - Coluna AÇÕES fica logo ao lado de STATUS, também em um único bloco centralizado
             const monthGroups = {};
             filtered.forEach(item => {
                 const mk = item.mes || 'Sem mês';
@@ -2560,36 +2575,25 @@
 
                 Object.values(membersObj).forEach(group => {
                     const mItems = group.items;
+                    const rowSpan = mItems.length;
                     const escapedName = group.name.replace(/'/g, "\\'");
-                    const sumBase = mItems.reduce((s, i) => s + (Number(i.valor) || 0), 0);
-                    const sumTotal = mItems.reduce((s, i) => s + i.totalEmprestado + i.multa, 0);
                     const sumOpen = mItems.filter(i => i.statusInfo.code !== 'ok').reduce((s, i) => s + i.totalEmprestado + i.multa, 0);
-                    const countLabel = mItems.length === 1 ? '1 empréstimo' : `${mItems.length} empréstimos`;
+                    const countLabel = rowSpan === 1 ? '1 empréstimo' : `${rowSpan} empréstimos`;
 
-                    // Cabeçalho PADRÃO para TODOS os membros com os 4 botões juntos e proporcionais
-                    html += `<tr class="loan-member-header-row">
-                        <td colspan="13">
-                            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-                                <div>
-                                    <strong>👤 ${group.name}</strong> &nbsp;
-                                    <span class="status-badge default">${countLabel}</span> &nbsp;
-                                    <span style="font-size:13px; color:#334155;">Pegou: <strong>${fmt(sumBase)}</strong> &nbsp;•&nbsp; Total c/ 30%: <strong>${fmt(sumTotal)}</strong> &nbsp;•&nbsp; Em aberto: <strong style="color:${sumOpen > 0 ? '#b91c1c' : '#15803d'};">${fmt(sumOpen)}</strong></span>
-                                </div>
-                                <div class="actions-group" style="gap:6px;">
-                                    <button type="button" class="btn-sm-outline" onclick="triggerMemberLoanAction('ok', '${escapedMes}', '${escapedName}')">✅ OK</button>
-                                    <button type="button" class="btn-sm-whatsapp" onclick="sendMemberWhatsAppByName('${escapedName}')" title="Enviar todos os empréstimos de ${group.name} no WhatsApp">${WHATSAPP_SVG} Zap</button>
-                                    <button type="button" class="btn-sm-outline" onclick="triggerMemberLoanAction('edit', '${escapedMes}', '${escapedName}')">Editar</button>
-                                    <button type="button" class="btn-sm-danger" onclick="triggerMemberLoanAction('delete', '${escapedMes}', '${escapedName}')">Excluir</button>
-                                </div>
-                            </div>
-                        </td>
-                    </tr>`;
+                    mItems.forEach((item, idx) => {
+                        const isFirst = idx === 0;
+                        const isLast = idx === rowSpan - 1;
+                        html += `<tr class="loan-sub-row${isLast ? ' loan-row-last' : ''}">`;
 
-                    mItems.forEach(item => {
-                        html += `<tr class="loan-sub-row">
-                            <td style="color:#64748b; font-size:13px;">${item.mes}</td>
-                            <td><span style="color:#94a3b8; font-size:12px;">↳</span> ${item.participante}</td>
-                            <td>${item.indicado || '********'}</td>
+                        if (isFirst) {
+                            html += `<td class="loan-member-cell" rowspan="${rowSpan}">
+                                <div style="font-size:14px; color:#0f172a;">${group.name}</div>
+                                <div style="font-size:11px; color:#64748b; margin-top:4px;">${countLabel}</div>
+                                ${rowSpan > 1 ? `<div style="font-size:11px; color:${sumOpen > 0 ? '#b91c1c' : '#15803d'}; margin-top:2px;">Aberto: ${fmt(sumOpen)}</div>` : ''}
+                            </td>`;
+                        }
+
+                        html += `<td>${item.indicado || '********'}</td>
                             <td>${fmt(item.valor)}</td>
                             <td>${item.vencimento || '--'}</td>
                             <td>${fmt(item.juros30)}</td>
@@ -2599,8 +2603,20 @@
                             <td>${fmt(item.pctAdmin)}</td>
                             <td style="background:#ffedd5; font-weight:700;">${fmt(item.totalEmprestado)}</td>
                             <td>${item.valorPago > 0 ? fmt(item.valorPago) : '—'}</td>
-                            <td><span class="status-badge ${item.statusInfo.badgeClass}">${item.statusInfo.label}</span></td>
-                        </tr>`;
+                            <td><span class="status-badge ${item.statusInfo.badgeClass}">${item.statusInfo.label}</span></td>`;
+
+                        if (isFirst) {
+                            html += `<td class="loan-actions-cell" rowspan="${rowSpan}">
+                                <div class="actions-group" style="gap:5px; flex-wrap:nowrap;">
+                                    <button type="button" class="btn-sm-outline" onclick="triggerMemberLoanAction('ok', '${escapedMes}', '${escapedName}')">✅ OK</button>
+                                    <button type="button" class="btn-sm-whatsapp" onclick="sendMemberWhatsAppByName('${escapedName}')" title="Enviar todos os empréstimos de ${group.name} no WhatsApp">${WHATSAPP_SVG} Zap</button>
+                                    <button type="button" class="btn-sm-outline" onclick="triggerMemberLoanAction('edit', '${escapedMes}', '${escapedName}')">Editar</button>
+                                    <button type="button" class="btn-sm-danger" onclick="triggerMemberLoanAction('delete', '${escapedMes}', '${escapedName}')">Excluir</button>
+                                </div>
+                            </td>`;
+                        }
+
+                        html += `</tr>`;
                     });
                 });
             });
