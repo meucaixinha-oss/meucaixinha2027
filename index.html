@@ -2122,7 +2122,17 @@
             const members = getSortedUsers();
             ['payParticipant', 'filterPayMember'].forEach(id => { const el = document.getElementById(id); if (!el) return; const isF = id.startsWith('filter'); let h = isF ? '<option value="all">Todos os Membros</option>' : ''; members.forEach(u => { const c = Number(u.cotas) || 1; if (c > 1) { for (let i = 1; i <= c; i++) h += `<option value="${u.nome} - Cota ${i}">${u.nome} - Cota ${i}</option>`; } else h += `<option value="${u.nome}">${u.nome}</option>`; }); el.innerHTML = h; });
         }
-        function suggestPayFine(tId, aId, fId) { const t = document.getElementById(tId)?.value; const a = parseFloat(document.getElementById(aId)?.value) || 0; const f = document.getElementById(fId); if (!f) return; if (t === 'atraso' && (!f.value || parseFloat(f.value) === 0) && a > 0) f.value = (a * 0.20).toFixed(2); else if (t === 'em_dia' && !f.value) f.value = '0'; }
+        function suggestPayFine(tId, aId, fId) {
+            const t = document.getElementById(tId)?.value;
+            const a = parseFloat(document.getElementById(aId)?.value) || 0;
+            const f = document.getElementById(fId);
+            if (!f) return;
+            if (t === 'atraso' && a > 0) {
+                f.value = (a * 0.20).toFixed(2);
+            } else {
+                f.value = '0';
+            }
+        }
         function toggleNewPayFineField() { suggestPayFine('payType', 'payAmount', 'payMulta'); }
         function syncEditPayStatusFromAmount() { const v = parseFloat(document.getElementById('editPayAmount')?.value) || 0; const s = document.getElementById('editPayStatus'); if (s && v === 0) s.value = 'pending'; }
 
