@@ -92,15 +92,75 @@
         .btn-mini.del { border-color: #fecaca; background: #fef2f2; color: #dc2626; }
 
         /* ==================== CARTÃO VIRTUAL (MEMBRO & VISITANTE) ==================== */
+        .top-card-goal-grid {
+            display: grid;
+            grid-template-columns: minmax(300px, 470px) 1fr;
+            gap: 18px;
+            align-items: stretch;
+            margin-bottom: 18px;
+        }
         .virtual-card-wrap {
             background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #2563eb 100%);
             color: #fff;
             border-radius: 20px;
-            padding: 22px 24px;
-            margin-bottom: 18px;
+            padding: 20px 22px;
             box-shadow: 0 14px 30px rgba(15, 23, 42, 0.22);
             position: relative;
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            max-width: 100%;
+        }
+        .virtual-card-wrap.visitor {
+            background: linear-gradient(135deg, #0f172a 0%, #334155 55%, #0f766e 100%);
+        }
+        .virtual-card-wrap::after {
+            content: '';
+            position: absolute;
+            right: -40px;
+            top: -40px;
+            width: 160px;
+            height: 160px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .vc-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; position: relative; z-index: 1; }
+        .vc-brand { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.92; }
+        .vc-chip { font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.28); }
+        .vc-name { font-size: 21px; font-weight: 800; letter-spacing: 0.01em; margin-bottom: 10px; position: relative; z-index: 1; }
+        .vc-status-line { font-size: 11px; font-weight: 800; letter-spacing: 0.03em; color: #bbf7d0; background: rgba(22, 163, 74, 0.22); border: 1px solid rgba(134, 239, 172, 0.35); border-radius: 8px; padding: 6px 10px; margin-bottom: 12px; position: relative; z-index: 1; }
+        .vc-status-line.warn { color: #fef08a; background: rgba(217, 119, 6, 0.28); border-color: rgba(253, 224, 71, 0.45); }
+        .vc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 12px; position: relative; z-index: 1; }
+        .vc-item .lbl { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.78; line-height: 1.2; }
+        .vc-item .val { font-size: 14px; font-weight: 800; margin-top: 2px; word-break: break-word; }
+        .vc-pix-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            margin-top: 12px; padding: 8px 10px; border-radius: 10px;
+            background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+            position: relative; z-index: 1;
+        }
+        .vc-pix-info { font-size: 11.5px; line-height: 1.25; overflow: hidden; }
+        .vc-pix-info .lbl { font-size: 9px; text-transform: uppercase; opacity: 0.8; font-weight: 700; letter-spacing: 0.05em; }
+        .vc-pix-info .val { font-weight: 800; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+        .vc-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.14); position: relative; z-index: 1; font-size: 11px; opacity: 0.9; }
+        .vc-pix-btn { background: #fff; color: #0f172a; border: none; border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+        .vc-pix-btn:hover { background: #e0f2fe; }
+
+        /* ==================== BARRA DE META DO GRUPO (SEMANAL / MENSAL) ==================== */
+        .goal-card {
+            background: #fff;
+            border: 1.5px solid #dbeafe;
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        @media (max-width: 1050px) {
+            .top-card-goal-grid { grid-template-columns: 1fr; }
         }
         .virtual-card-wrap.visitor {
             background: linear-gradient(135deg, #0f172a 0%, #334155 55%, #0f766e 100%);
@@ -138,16 +198,16 @@
         }
         .goal-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
         .goal-header h3 { font-size: 16px; font-weight: 800; color: #0f172a; }
-        .goal-tabs { display: inline-flex; background: #f1f5f9; padding: 3px; border-radius: 9px; gap: 4px; }
-        .goal-tab { border: none; background: transparent; padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; }
-        .goal-tab.active { background: #2563eb; color: #fff; }
         .goal-bar-track { width: 100%; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 10px 0 8px; }
         .goal-bar-fill { height: 100%; background: linear-gradient(90deg, #2563eb 0%, #16a34a 100%); border-radius: 999px; transition: width 0.35s ease; }
         .goal-meta-text { font-size: 13px; color: #475569; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
-
-        /* ==================== RANKING & SELOS (SEM EXPOR QUEM ATRASOU) ==================== */
-        .badges-section { background: #fff; border: 1px solid var(--border-color); border-radius: 16px; padding: 18px 20px; margin-bottom: 18px; }
-        .badges-section h3 { font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+        .smart-insights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 18px; }
+        .countdown-box { background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%); border: 1.5px solid #bfdbfe; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+        .countdown-box.green { background: linear-gradient(135deg, #f0fdf4 0%, #f8fafc 100%); border-color: #86efac; }
+        .countdown-days { font-size: 24px; font-weight: 800; color: #1e3a8a; line-height: 1.1; }
+        .countdown-box.green .countdown-days { color: #15803d; }
+        .pix-alert-pill { display: inline-flex; align-items: center; gap: 6px; background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; width: fit-content; }
+        .pix-alert-pill:hover { background: #fde68a; }
         .badges-section p.sub { font-size: 13px; color: #64748b; margin-bottom: 12px; }
         .badges-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
         .badge-spotlight-card { border-radius: 14px; padding: 14px 16px; border: 1.5px solid #e2e8f0; background: #f8fafc; display: flex; flex-direction: column; gap: 6px; }
@@ -451,41 +511,90 @@
 
                 <div id="participantOverdueBanner" class="alert-banner danger"></div>
 
-                <!-- CARTÃO VIRTUAL (MEMBRO & VISITANTE) -->
-                <div id="virtualMemberCard" class="virtual-card-wrap">
-                    <div class="vc-top">
-                        <div class="vc-brand">💰 Meu caixinha 2027</div>
-                        <div class="vc-chip" id="vcRoleBadge">CARTÃO DO MEMBRO</div>
-                    </div>
-                    <div class="vc-name" id="vcHolderName">Nome do Participante</div>
-                    <div class="vc-grid" id="vcStatsGrid"></div>
-                    <div class="vc-footer">
-                        <div style="font-size:12px; opacity:0.9;" id="vcFooterNote">Mantenha tudo em dia para garantir seu destaque!</div>
-                        <button type="button" class="vc-pix-btn" onclick="copyCaixinhaPix()">📋 Copiar Chave Pix</button>
-                    </div>
-                </div>
-
-                <!-- BARRA DE META DO GRUPO (MENSAL & SEMANAL — SEM EXPOR NOMES) -->
-                <div class="goal-card">
-                    <div class="goal-header">
-                        <h3>🎯 Meta Coletiva do Grupo</h3>
-                        <div class="goal-tabs">
-                            <button type="button" class="goal-tab active" id="goalTabWeekly" onclick="switchGoalMode('weekly')">Semanal</button>
-                            <button type="button" class="goal-tab" id="goalTabMonthly" onclick="switchGoalMode('monthly')">Mensal</button>
+                <!-- CARTÃO VIRTUAL + META COLETIVA LADO A LADO -->
+                <div class="top-card-goal-grid">
+                    <div id="virtualMemberCard" class="virtual-card-wrap">
+                        <div>
+                            <div class="vc-top">
+                                <div class="vc-brand">💰 Meu caixinha 2027</div>
+                                <div class="vc-chip" id="vcRoleBadge">CARTÃO DO MEMBRO</div>
+                            </div>
+                            <div class="vc-name" id="vcHolderName">Nome do Participante</div>
+                            <div class="vc-status-line" id="vcStatusLine">MEMBRO: EM DIA COM A MENSALIDADE E EMPRÉSTIMO</div>
+                            <div class="vc-grid" id="vcStatsGrid"></div>
+                        </div>
+                        <div>
+                            <div class="vc-pix-bar">
+                                <div class="vc-pix-info">
+                                    <div class="lbl" id="vcPixLabel">Sua Chave Pix</div>
+                                    <div class="val" id="vcPixValue">Não cadastrada</div>
+                                </div>
+                                <button type="button" class="vc-pix-btn" onclick="copyMemberOrCaixinhaPix()">📋 Copiar Pix</button>
+                            </div>
+                            <div class="vc-footer">
+                                <span id="vcContactNote">📱 WhatsApp: —</span>
+                                <span id="vcFooterNote">Em dia = prioridade!</span>
+                            </div>
                         </div>
                     </div>
-                    <div style="font-size:13px; color:#475569;" id="goalDescription">Acompanhe o ritmo do Caixinha sem expor ninguém.</div>
-                    <div class="goal-bar-track"><div class="goal-bar-fill" id="goalBarFill" style="width:0%;"></div></div>
-                    <div class="goal-meta-text">
-                        <span id="goalProgressLabel">0% da meta atingida</span>
-                        <strong id="goalValuesLabel">R$ 0,00 / R$ 0,00</strong>
+
+                    <!-- BARRA DE META DO GRUPO (MENSAL & SEMANAL — SEM EXPOR NOMES) -->
+                <div class="smart-insights-grid">
+                    <!-- 1) META INDIVIDUAL DE ACÚMULO -->
+                    <div class="goal-card" style="margin-bottom:0;">
+                        <div class="goal-header" style="margin-bottom:4px;">
+                            <h3>🎯 Sua Meta Individual</h3>
+                            <span class="status-badge default" id="indGoalBadge">Em evolução</span>
+                        </div>
+                        <div style="font-size:13px; color:#334155; line-height:1.45;" id="indGoalMsg">Acompanhe quanto você já acumulou para si no Meu Caixinha 2027!</div>
+                        <div class="goal-bar-track"><div class="goal-bar-fill" id="indGoalBarFill" style="width:0%;"></div></div>
+                        <div class="goal-meta-text">
+                            <span id="indGoalPctLabel">0% acumulado</span>
+                            <strong id="indGoalValLabel">R$ 0,00 / R$ 1.100,00</strong>
+                        </div>
+                    </div>
+
+                    <!-- 2) CONTAGEM REGRESSIVA DUPLA (MENSAL DIA 20 + RECEBIMENTO R$ 1.100) -->
+                    <div class="goal-card" style="margin-bottom:0;">
+                        <div class="goal-header" style="margin-bottom:8px;">
+                            <h3>📅 Contagem Regressiva</h3>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                            <div class="countdown-box">
+                                <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:#475569;">Pagamento Dia 20</div>
+                                <div class="countdown-days" id="cdPayDays">-- dias</div>
+                                <div style="font-size:11px; color:#475569;" id="cdPayDate">Próximo vencimento</div>
+                            </div>
+                            <div class="countdown-box green">
+                                <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:#166534;">Seu R$ 1.100</div>
+                                <div class="countdown-days" id="cdRecDays">-- dias</div>
+                                <div style="font-size:11px; color:#166534;" id="cdRecDate">Aguardando mês</div>
+                            </div>
+                        </div>
+                        <button type="button" class="pix-alert-pill" onclick="copyCaixinhaPix()" title="Clique para copiar o Pix">
+                            🔑 Pix do Caixinha: <strong>meucaixinha@gmail.com</strong> (Copiar)
+                        </button>
+                    </div>
+
+                    <!-- 3) SAÚDE / LIQUIDEZ DE EMPRÉSTIMOS DO MÊS (SEM EXPOR NOMES) -->
+                    <div class="goal-card" style="margin-bottom:0;">
+                        <div class="goal-header" style="margin-bottom:4px;">
+                            <h3>💰 Liquidez para Empréstimos</h3>
+                            <span class="status-badge custom" id="liqStatusBadge">Disponível</span>
+                        </div>
+                        <div style="font-size:13px; color:#475569;" id="liqDesc">Visão geral do caixa livre para novos empréstimos agora (nenhum nome é exposto).</div>
+                        <div class="goal-bar-track"><div class="goal-bar-fill" id="liqBarFill" style="width:0%;"></div></div>
+                        <div class="goal-meta-text">
+                            <span id="liqFreeLabel">Livre: R$ 0,00</span>
+                            <strong id="liqOutLabel">Girando: R$ 0,00</strong>
+                        </div>
                     </div>
                 </div>
 
-                <!-- RANKING & SELOS (INVESTIDOR FIEL, GIRO RÁPIDO, DESTAQUE VISITANTE) -->
+                <!-- DESTAQUES DO GRUPO: MEMBRO DO MÊS & MEMBRO DO ANO (SEM VALORES) -->
                 <div class="badges-section">
-                    <h3>🏆 Destaques &amp; Selos do Meu Caixinha 2027</h3>
-                    <p class="sub">Reconhecemos quem cumpre o combinado, gira rápido para lucrar mais e está sempre presente. (Quem estiver em pendência não aparece aqui.)</p>
+                    <h3>🏆 Destaques do Meu Caixinha 2027</h3>
+                    <p class="sub">Reconhecemos quem mantém mensalidade e empréstimo em dia com dedicação e parceria. (Nenhum valor ou pendência é exposto.)</p>
                     <div class="badges-grid" id="badgesRankingGrid"></div>
                 </div>
 
@@ -510,17 +619,6 @@
                 </div>
 
                 <div id="dashboardContent">
-                    <div class="kpi-grid-section" id="memberTopKpis" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
-                        <div class="kpi-card blue-top">
-                            <span class="kpi-label" id="kpiTotalLabel">Total Ganho no Caixinha Este Ano</span>
-                            <div class="kpi-value blue" id="kpiTotalDeposited">R$ 0,00</div>
-                        </div>
-                        <div class="kpi-card green-top" id="kpiForecastCard">
-                            <span class="kpi-label" id="kpiForecastLabel">Mês de Recebimento Programado</span>
-                            <div class="kpi-value green" id="kpiForecast" style="font-size:18px; line-height:1.4;">Seu pagamento de R$1.100 será em Outubro</div>
-                        </div>
-                    </div>
-
                     <div class="sim-smart-card">
                         <h3>🚀 Simulador de Empréstimo Inteligente</h3>
                         <p class="sub">Quanto mais você pega e devolve em até <strong>20 dias</strong>, mais lucro coloca no <strong>próprio bolso</strong> em dezembro e <strong>mais prioridade garante no próximo!</strong> 💪</p>
@@ -942,132 +1040,176 @@
                 <button type="button" id="btnCaptureFace" class="btn-primary" style="width:auto; margin:0; display:none;" onclick="executeFaceCaptureAuto()">📸 Capturar Agora</button>
             </div>
         </div>
-    </div>
+        /* ==================== MENSAGENS DINÂMICAS DOS DESTAQUES (SEM VALORES) ==================== */
+        const MEMBRO_MES_MSGS = [
+            (n) => `Parabéns, <strong>${n}</strong>! Mensalidade e empréstimos em dia fazem você se destacar neste mês. Continue firme nesse ritmo!`,
+            (n) => `Exemplo de compromisso no mês! <strong>${n}</strong> cumpre cada combinado com leveza e parceria. Bora todo mundo junto!`,
+            (n) => `Destaque merecido para <strong>${n}</strong> neste mês! Disciplina e pontualidade abrem sempre as melhores portas no Caixinha!`,
+            (n) => `Orgulho do grupo! <strong>${n}</strong> fecha o mês com tudo em dia e inspira todo mundo a manter a mesma constância!`
+        ];
+        const MEMBRO_ANO_MSGS = [
+            (n) => `Que trajetória incrível, <strong>${n}</strong>! Constância o ano inteiro mostra respeito pelo grupo e inteligência financeira para si mesmo.`,
+            (n) => `Destaque do ano até aqui: <strong>${n}</strong>! Parceria, pontualidade e compromisso que fazem o Meu Caixinha 2027 mais forte a cada mês.`,
+            (n) => `Parabéns, <strong>${n}</strong>! Manter essa regularidade ao longo do ano é o que transforma sonhos em conquistas reais!`,
+            (n) => `Referência do ano no Caixinha! <strong>${n}</strong> prova que organização e palavra em dia fazem toda a diferença!`
+        ];
 
-    <div id="modalSecurity" class="modal-backdrop">
-        <div class="modal-card">
-            <h2>🔒 Segurança e Biometria</h2>
-            <p>Gerencie sua Biometria Facial (salva no Firebase), Digital e altere sua senha.</p>
-            <div class="bio-grid" style="margin-bottom:16px;">
-                <div id="secCardFace" class="bio-card"><div class="bio-card-icon">😀</div><div class="bio-card-name">Facial</div><div id="secStatusFace" class="bio-card-status">Não cadastrada</div><button type="button" id="secBtnFace" class="bio-card-btn register" onclick="openFaceCameraModal('register', currentUser.id)">Cadastrar</button><button type="button" id="secDelFace" class="btn-sm-danger" style="display:none; width:100%; padding:5px;" onclick="removeBiometric(currentUser.id, 'face')">Remover</button></div>
-                <div id="secCardFinger" class="bio-card"><div class="bio-card-icon">👆</div><div class="bio-card-name">Digital</div><div id="secStatusFinger" class="bio-card-status">Não vinculada</div><button type="button" id="secBtnFinger" class="bio-card-btn register" onclick="linkBiometricForUser(currentUser.id, 'finger')">Vincular</button><button type="button" id="secDelFinger" class="btn-sm-danger" style="display:none; width:100%; padding:5px;" onclick="removeBiometric(currentUser.id, 'finger')">Remover</button></div>
-            </div>
-            <div class="form-group"><label for="secNewPass">Nova Senha</label><input type="text" id="secNewPass" class="form-input" placeholder="Digite sua nova senha"></div>
-            <div class="modal-actions"><button type="button" class="btn-secondary" onclick="closeModal('modalSecurity')">Fechar</button><button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="saveMemberOwnPassword()">Salvar Nova Senha</button></div>
-        </div>
-    </div>
+        function pickMsg(arr, seed) {
+            return arr[Math.abs(seed) % arr.length];
+        }
 
-    <div id="modalEditPayment" class="modal-backdrop">
-        <div class="modal-card">
-            <h2>Editar Pagamento</h2>
-            <div class="form-group"><label for="editPayMonth">MES</label><select id="editPayMonth" class="form-select"><option value="Dezembro/2026">Dezembro/2026</option><option value="Janeiro/2027">Janeiro/2027</option><option value="Fevereiro/2027">Fevereiro/2027</option><option value="Março/2027">Março/2027</option><option value="Abril/2027">Abril/2027</option><option value="Maio/2027">Maio/2027</option><option value="Junho/2027">Junho/2027</option><option value="Julho/2027">Julho/2027</option><option value="Agosto/2027">Agosto/2027</option><option value="Setembro/2027">Setembro/2027</option><option value="Outubro/2027">Outubro/2027</option><option value="Novembro/2027">Novembro/2027</option></select></div>
-            <div class="form-group"><label for="editPayMember">Nomes / Cota</label><input type="text" id="editPayMember" class="form-input"></div>
-            <div class="form-group"><label for="editPayType">Tipo</label><select id="editPayType" class="form-select" onchange="suggestPayFine('editPayType','editPayAmount','editPayMulta')"><option value="em_dia">PAGAMENTO (Em dia)</option><option value="atraso">PAGAMENTO EM ATRASO</option></select></div>
-            <div class="form-group"><label for="editPayAmount">Valor (R$)</label><input type="number" step="0.01" id="editPayAmount" class="form-input" oninput="suggestPayFine('editPayType','editPayAmount','editPayMulta'); syncEditPayStatusFromAmount();"></div>
-            <div class="form-group"><label for="editPayMulta">Multa por Atraso (R$)</label><input type="number" step="0.01" id="editPayMulta" class="form-input"></div>
-            <div class="form-group"><label for="editPayStatus">Status</label><select id="editPayStatus" class="form-select"><option value="ok">✅ OK</option><option value="pending">⏳ Pendente</option></select></div>
-            <div class="modal-actions"><button type="button" class="btn-secondary" onclick="closeModal('modalEditPayment')">Cancelar</button><button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="confirmEditPayment()">Salvar na Planilha</button></div>
-        </div>
-    </div>
+        function getMemberPixByUser(user) {
+            if (!user) return '';
+            if (user.pix) return user.pix;
+            const ls = localStorage.getItem('caixinha_pix_' + user.id);
+            if (ls) return ls;
+            const lastReq = (loanRequests || []).find(r => (r.userId === user.id || namesMatchPayment(r.nome, user.nome)) && r.pix);
+            return lastReq ? lastReq.pix : '';
+        }
 
-    <div id="modalEditLoan" class="modal-backdrop">
-        <div class="modal-card">
-            <h2>Editar Empréstimo</h2>
-            <div class="form-group"><label for="editLoanMonth">MESES</label><select id="editLoanMonth" class="form-select"><option value="Dezembro/2026">Dezembro/2026</option><option value="Janeiro/2027">Janeiro/2027</option><option value="Fevereiro/2027">Fevereiro/2027</option><option value="Março/2027">Março/2027</option><option value="Abril/2027">Abril/2027</option><option value="Maio/2027">Maio/2027</option><option value="Junho/2027">Junho/2027</option><option value="Julho/2027">Julho/2027</option><option value="Agosto/2027">Agosto/2027</option><option value="Setembro/2027">Setembro/2027</option><option value="Outubro/2027">Outubro/2027</option><option value="Novembro/2027">Novembro/2027</option></select></div>
-            <div class="form-group"><label for="editLoanMember">MEMBRO</label><input type="text" id="editLoanMember" class="form-input"></div>
-            <div class="form-group"><label for="editLoanIndicado">NOME DO INDICADO</label><input type="text" id="editLoanIndicado" class="form-input"></div>
-            <div class="form-group"><label for="editLoanAmount">EMPRESTIMO SEM MULTA</label><input type="number" step="0.01" id="editLoanAmount" class="form-input"></div>
-            <div class="form-group"><label for="editLoanMulta">MULTA DE 20% / JUROS ADICIONAL (R$)</label><input type="number" step="0.01" id="editLoanMulta" class="form-input"></div>
-            <div class="form-group"><label for="editLoanVenc">Data Vencimento</label><input type="date" id="editLoanVenc" class="form-input"></div>
-            <div class="modal-actions"><button type="button" class="btn-secondary" onclick="closeModal('modalEditLoan')">Cancelar</button><button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="confirmEditLoan()">Salvar na Planilha</button></div>
-        </div>
-    </div>
+        function copyMemberOrCaixinhaPix() {
+            const u = window._activeCardUser || currentUser;
+            const pix = getMemberPixByUser(u) || CAIXINHA_PIX_KEY;
+            const label = getMemberPixByUser(u) ? 'Chave Pix cadastrada' : 'Chave Pix do Caixinha';
+            navigator.clipboard?.writeText(pix)
+                .then(() => showToast(`📋 ${label} (${pix}) copiada!`))
+                .catch(() => showToast(`${label}: ${pix}`));
+        }
 
-    <div id="modalEditUser" class="modal-backdrop">
-        <div class="modal-card">
-            <h2>Editar Participante</h2>
-            <div class="form-group"><label for="editUserName">Nome</label><input type="text" id="editUserName" class="form-input"></div>
-            <div class="form-group"><label for="editUserPrep">Preposição</label><select id="editUserPrep" class="form-select"><option value="da">da</option><option value="do">do</option></select></div>
-            <div class="form-group"><label for="editUserGid">GID da Planilha</label><input type="text" id="editUserGid" class="form-input"></div>
-            <div class="form-group"><label for="editUserCotas">Quantidade de Cotas</label><select id="editUserCotas" class="form-select" onchange="toggleEditUserCota2Field()"><option value="1">1 cota</option><option value="2">2 cotas</option><option value="3">3 cotas</option></select></div>
-            <div class="form-group"><label for="editUserReceiptMonth">Mês Cota 1 (R$ 1.100)</label><select id="editUserReceiptMonth" class="form-select"><option value="Sem mês definido">⏳ Ainda sem mês definido</option><option value="Junho/2027">Junho/2027</option><option value="Julho/2027">Julho/2027</option><option value="Agosto/2027">Agosto/2027</option><option value="Setembro/2027">Setembro/2027</option><option value="Outubro/2027">Outubro/2027</option><option value="Novembro/2027">Novembro/2027</option><option value="Dezembro/2027">Dezembro/2027</option><option value="Janeiro/2028">Janeiro/2028</option><option value="Fevereiro/2028">Fevereiro/2028</option><option value="Março/2028">Março/2028</option><option value="Abril/2028">Abril/2028</option><option value="Maio/2028">Maio/2028</option></select></div>
-            <div class="form-group" id="editUserReceiptMonth2Wrap" style="display:none;"><label for="editUserReceiptMonth2">Mês Cota 2 (R$ 1.100)</label><select id="editUserReceiptMonth2" class="form-select"><option value="Sem mês definido">⏳ Ainda sem mês definido</option><option value="Junho/2027">Junho/2027</option><option value="Julho/2027">Julho/2027</option><option value="Agosto/2027">Agosto/2027</option><option value="Setembro/2027">Setembro/2027</option><option value="Outubro/2027">Outubro/2027</option><option value="Novembro/2027">Novembro/2027</option><option value="Dezembro/2027">Dezembro/2027</option><option value="Janeiro/2028">Janeiro/2028</option><option value="Fevereiro/2028">Fevereiro/2028</option><option value="Março/2028">Março/2028</option><option value="Abril/2028">Abril/2028</option><option value="Maio/2028">Maio/2028</option></select></div>
-            <div class="modal-actions"><button type="button" class="btn-secondary" onclick="closeModal('modalEditUser')">Cancelar</button><button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="confirmEditUser()">Salvar Alterações</button></div>
-        </div>
-    </div>
+        function copyCaixinhaPix() {
+            navigator.clipboard?.writeText(CAIXINHA_PIX_KEY)
+                .then(() => showToast(`📋 Chave Pix (${CAIXINHA_PIX_KEY}) copiada!`))
+                .catch(() => showToast(`Chave Pix do Caixinha: ${CAIXINHA_PIX_KEY}`));
+        }
 
-    <div id="modalPassword" class="modal-backdrop">
-        <div class="modal-card">
-            <h2 id="modalPassTitle">Alterar Senha</h2>
-            <p id="modalPassSub">Defina uma nova senha para o participante (salva 100% no Firebase).</p>
-            <div class="form-group"><label for="modalNewPass">Nova Senha</label><input type="text" id="modalNewPass" class="form-input" placeholder="Digite a nova senha"></div>
-            <div id="modalForceWrap" class="form-group" style="display:flex; align-items:center; gap:8px; margin-top:8px;"><input type="checkbox" id="modalForceChange" style="width:16px; height:16px;"><label for="modalForceChange" style="margin:0; text-transform:none; font-size:14px; color:#334155;">Forçar usuário a trocar a senha no próximo login</label></div>
-            <div class="modal-actions"><button type="button" id="modalCancelBtn" class="btn-secondary" onclick="closeModal('modalPassword')">Cancelar</button><button type="button" class="btn-primary" style="width:auto; margin:0;" onclick="confirmPasswordChange()">Salvar no Firebase</button></div>
-        </div>
-    </div>
+        /* ==================== CARTÃO VIRTUAL (MEMBRO & VISITANTE) ==================== */
+        function renderVirtualCard(user, ml, mp) {
+            const card = document.getElementById('virtualMemberCard');
+            if (!card || !user) return;
+            window._activeCardUser = user;
+            const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const isVis = !!user.isVisitor;
+            card.classList.toggle('visitor', isVis);
+            document.getElementById('vcHolderName').innerText = user.nome || 'Participante';
+            document.getElementById('vcRoleBadge').innerText = isVis
+                ? 'CARTÃO VISITANTE'
+                : (user.isDemo ? 'CARTÃO DEMONSTRAÇÃO' : 'CARTÃO DO MEMBRO');
 
-    <div id="toast" class="toast"></div>
+            const statusEl = document.getElementById('vcStatusLine');
+            const hasLatePay = !isVis && !user.isDemo && mp.some(p => p.tipoPagamento === 'atraso');
+            const hasOverdueLoan = !user.isDemo && ml.some(l => getLoanStatusInfo(l).code === 'vencido');
+            if (isVis) {
+                statusEl.className = 'vc-status-line' + (hasOverdueLoan ? ' warn' : '');
+                statusEl.innerText = hasOverdueLoan
+                    ? 'VISITANTE: HÁ EMPRÉSTIMO EM ATRASO'
+                    : 'VISITANTE: EM DIA COM O EMPRÉSTIMO';
+            } else {
+                statusEl.className = 'vc-status-line' + ((hasLatePay || hasOverdueLoan) ? ' warn' : '');
+                statusEl.innerText = (hasLatePay || hasOverdueLoan)
+                    ? 'MEMBRO: VERIFIQUE PENDÊNCIA NO PAINEL'
+                    : 'MEMBRO: EM DIA COM A MENSALIDADE E EMPRÉSTIMO';
+            }
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+            const grid = document.getElementById('vcStatsGrid');
+            const openLoans = user.isDemo ? [] : ml.filter(l => getLoanStatusInfo(l).code !== 'ok');
+            const usedWithInterest = openLoans.reduce((s, l) => s + ((Number(l.valor) || 0) * 1.30), 0);
+            const limInfo = getCurrentLoanLimitInfo();
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'meu-caixinha-2027';
-        const fallbackFirebaseConfig = {
-            apiKey: "AIzaSyDlAu2olO7hynMV67dt3G4y8Z3STYOTSns",
-            authDomain: "meucaixinha2027.firebaseapp.com",
-            projectId: "meucaixinha2027",
-            storageBucket: "meucaixinha2027.firebasestorage.app",
-            messagingSenderId: "693639154533",
-            appId: "1:693639154533:web:9cc6cffd7ae37bacfbef8c"
-        };
-        const rawConfig = (typeof __firebase_config !== 'undefined') ? JSON.parse(__firebase_config) : fallbackFirebaseConfig;
-        let db = null; let auth = null; let firebaseReady = false;
+            if (isVis) {
+                const totalAsked = ml.reduce((s, l) => s + (Number(l.valor) || 0), 0);
+                const wouldEarn = totalAsked * 0.15;
+                const avail = Math.max(0, adminVisitorLoanCap - usedWithInterest);
+                grid.innerHTML = `
+                    <div class="vc-item"><div class="lbl">LIMITE DISPONÍVEL DE EMPRÉSTIMO</div><div class="val">${fmt(avail)}</div></div>
+                    <div class="vc-item"><div class="lbl">Movimentado no Ano</div><div class="val">${fmt(totalAsked)}</div></div>
+                    <div class="vc-item"><div class="lbl">Potencial Bônus (50%)</div><div class="val" style="color:#fde047;">${fmt(wouldEarn)}</div></div>
+                    <div class="vc-item"><div class="lbl">Perfil</div><div class="val">Não Membro</div></div>
+                `;
+            } else {
+                const totalCotas = Number(user.cotas) || 1;
+                const maxCotaLimit = totalCotas >= 2 ? 700 : 500;
+                const monthCap = Math.min(maxCotaLimit, limInfo.limit);
+                const avail = Math.max(0, monthCap - usedWithInterest);
+                const mesCota1 = user.isDemo ? 'Outubro/2027' : getReceiptMonthForMember(user.nome, 1);
+                const mesCota2 = (!user.isDemo && totalCotas >= 2) ? getReceiptMonthForMember(user.nome, 2) : null;
+                const memberGlobalRows = groupOverviewMembersCache.filter(m => namesMatchPayment(m.nome, user.nome));
+                const td = user.isDemo ? 1775 : (memberGlobalRows.length > 0 ? memberGlobalRows.reduce((s, r) => s + (Number(r.depMensal) || 0), 0) : mp.reduce((s, p) => s + (Number(p.valor) || 0), 0));
+                const tb = user.isDemo ? 75 : (memberGlobalRows.length > 0 ? memberGlobalRows.reduce((s, r) => s + (Number(r.juros) || 0), 0) : ml.reduce((s, l) => s + ((Number(l.valor) || 0) * 0.15), 0));
+                grid.innerHTML = `
+                    <div class="vc-item"><div class="lbl">LIMITE DISPONÍVEL DE EMPRÉSTIMO</div><div class="val">${fmt(avail)}</div></div>
+                    <div class="vc-item"><div class="lbl">Total Ganho no Ano</div><div class="val">${fmt(td + tb)}</div></div>
+                    <div class="vc-item"><div class="lbl">Recebimento R$ 1.100</div><div class="val">${mesCota1 === 'Sem mês definido' ? 'A definir' : mesCota1}${mesCota2 ? ` / ${mesCota2}` : ''}</div></div>
+                    <div class="vc-item"><div class="lbl">Bônus Dezembro (50%)</div><div class="val" style="color:#fde047;">${fmt(tb)}</div></div>
+                `;
+            }
 
-        async function initFirebase() {
-            if (!rawConfig || !rawConfig.apiKey) return;
-            try {
-                const app = initializeApp(rawConfig); auth = getAuth(app); db = getFirestore(app);
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) await signInWithCustomToken(auth, __initial_auth_token);
-                else await signInAnonymously(auth);
-                firebaseReady = true;
-                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'senhas'), (snapshot) => {
-                    if (!window.passwordsMapRef) window.passwordsMapRef = {};
-                    snapshot.forEach(docSnap => { const d = docSnap.data(); if (d && d.userId) window.passwordsMapRef[d.userId] = { password: d.password || '', isCustom: !!d.isCustom, mustChangePassword: !!d.mustChangePassword }; });
-                    if (typeof window.onFirebasePasswordsUpdated === 'function') window.onFirebasePasswordsUpdated();
-                });
-                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'participantes'), (snapshot) => {
-                    const list = [];
-                    snapshot.forEach(docSnap => { const d = docSnap.data(); if (d && d.id && d.nome) list.push(d); });
-                    window.firebaseMembersRef = list;
-                    if (typeof window.onFirebaseMembersUpdated === 'function') window.onFirebaseMembersUpdated();
-                });
-                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'visitantes'), (snapshot) => {
-                    const list = [];
-                    snapshot.forEach(docSnap => { const d = docSnap.data(); if (d && d.id) list.push(d); });
-                    window.visitorsListRef = list;
-                    if (typeof window.onFirebaseVisitorsUpdated === 'function') window.onFirebaseVisitorsUpdated();
-                });
-                onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'status_geral', 'controle'), (docSnap) => {
-                    if (docSnap.exists()) {
-                        const d = docSnap.data() || {};
-                        if (d.paid1100Map) window.paid1100MapRef = d.paid1100Map;
-                        if (d.paidTransferMap) window.paidTransferMapRef = d.paidTransferMap;
-                        if (d.paidLoansMap) window.paidLoansMapRef = d.paidLoansMap;
-                        if (d.receiptMonthsMap) window.receiptMonthsMapRef = d.receiptMonthsMap;
-                        if (typeof d.customLoanCap === 'number' && d.customLoanCap > 0) window.customLoanCapRef = d.customLoanCap;
-                        if (typeof d.visitorLoanCap === 'number' && d.visitorLoanCap > 0) window.visitorLoanCapRef = d.visitorLoanCap;
-                        if (typeof window.onFirebaseStatusUpdated === 'function') window.onFirebaseStatusUpdated();
-                    }
-                });
-                onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'fila_emprestimos', 'controle'), (docSnap) => {
-                    if (docSnap.exists()) {
-                        const d = docSnap.data() || {};
-                        if (d.queue) window.loanQueueRef = d.queue;
-                        if (d.requests) window.loanRequestsRef = d.requests;
-                        if (typeof window.onFirebaseQueueUpdated === 'function') window.onFirebaseQueueUpdated();
-                    }
+            const pix = getMemberPixByUser(user);
+            const pixLbl = document.getElementById('vcPixLabel');
+            const pixVal = document.getElementById('vcPixValue');
+            if (pixLbl && pixVal) {
+                if (pix) {
+                    pixLbl.innerText = 'Chave Pix do Membro (Atualizada)';
+                    pixVal.innerText = pix;
+                } else {
+                    pixLbl.innerText = 'Chave Pix do Caixinha';
+                    pixVal.innerText = CAIXINHA_PIX_KEY;
+                }
+            }
+            const contactNote = document.getElementById('vcContactNote');
+            const phone = user.telefone || localStorage.getItem('caixinha_phone_' + user.id) || '';
+            if (contactNote) contactNote.innerText = phone ? `📱 ${phone}` : '📱 Atualize seu WhatsApp ao pedir empréstimo';
+        }
+        /* ==================== DESTAQUES: MEMBRO DO MÊS & MEMBRO DO ANO (SEM VALORES) ==================== */
+        function renderBadgesRanking() {
+            const grid = document.getElementById('badgesRankingGrid');
+            if (!grid) return;
+            const seedBase = Math.floor(Date.now() / 1000) + Math.floor(Math.random() * 17);
+
+            const eligible = getSortedUsers().filter(u => {
+                if (isTestUser(u.nome) || u.isAdmin) return false;
+                const hasLatePay = paymentsHistory.some(p => namesMatchPayment(p.participante, u.nome) && p.tipoPagamento === 'atraso');
+                const hasOverdueLoan = loansHistory.some(l => namesMatchPayment(l.participante, u.nome) && getLoanStatusInfo(l).code === 'vencido');
+                return !hasLatePay && !hasOverdueLoan;
+            });
+
+            if (!eligible.length) {
+                grid.innerHTML = `<div class="badge-spotlight-card fiel"><span class="badge-pill">🏆 Em breve</span><div class="badge-msg">Os destaques do mês e do ano aparecerão aqui conforme os pagamentos e devoluções em dia forem confirmados!</div></div>`;
+                return;
+            }
+
+            // Membro do Mês: quem está em dia no mês atual (com maior engajamento de empréstimos/pagamentos no mês ou rodízio justo)
+            const curMes = getCurrentMonthLabel();
+            const scoredMonth = eligible.map((u, idx) => {
+                const paidCur = paymentsHistory.some(p => namesMatchPayment(p.participante, u.nome) && normalizeText(p.mes) === normalizeText(curMes) && p.ok) ? 2 : 0;
+                const loansCur = loansHistory.filter(l => namesMatchPayment(l.participante, u.nome) && normalizeText(l.mes) === normalizeText(curMes)).length;
+                return { u, score: paidCur + loansCur, idx };
+            }).sort((a, b) => b.score - a.score || a.idx - b.idx);
+            const memberOfMonth = scoredMonth[0].u;
+
+            // Membro do Ano até aqui: maior regularidade/movimento acumulado no ano entre os elegíveis em dia
+            const scoredYear = eligible.map((u, idx) => {
+                const paidCount = paymentsHistory.filter(p => namesMatchPayment(p.participante, u.nome) && p.ok).length;
+                const okLoansCount = loansHistory.filter(l => namesMatchPayment(l.participante, u.nome) && getLoanStatusInfo(l).code === 'ok').length;
+                return { u, score: paidCount + okLoansCount * 2, idx };
+            }).sort((a, b) => b.score - a.score || a.idx - b.idx);
+            let memberOfYear = scoredYear[0].u;
+            if (memberOfYear.id === memberOfMonth.id && scoredYear.length > 1) {
+                memberOfYear = scoredYear[1].u;
+            }
+
+            grid.innerHTML = `
+                <div class="badge-spotlight-card fiel">
+                    <span class="badge-pill">🌟 Membro do Mês</span>
+                    <div class="badge-member-name">${memberOfMonth.nome}</div>
+                    <div class="badge-msg">${pickMsg(MEMBRO_MES_MSGS, seedBase)(memberOfMonth.nome)}</div>
+                </div>
+                <div class="badge-spotlight-card giro">
+                    <span class="badge-pill">🏆 Membro do Ano até aqui</span>
+                    <div class="badge-member-name">${memberOfYear.nome}</div>
+                    <div class="badge-msg">${pickMsg(MEMBRO_ANO_MSGS, seedBase + 1)(memberOfYear.nome)}</div>
+                </div>
+            `;
+        }
                 });
                 onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'biometrias'), (snapshot) => {
                     if (!window.biometricsMapRef) window.biometricsMapRef = {};
@@ -1144,103 +1286,114 @@
 
     <script>
         const ADMIN_WHATSAPP = '5521985415117';
-        const CAIXINHA_PIX_KEY = '21985415117';
+        const CAIXINHA_PIX_KEY = 'meucaixinha@gmail.com';
         const SPREADSHEET_ID = '1xVMd-4WTkNVUKI0dIdTnA9Xd061y0M8HTS1uFnXVZ5o';
-        const GID_GROUP_OVERVIEW = '1484817366';
-        const GID_PAYMENTS = '1193249988';
-        const GID_LOANS = '2046538494';
-        const LS_USERS = 'caixinha_2027_users_v2';
-        const LS_DELETED_USERS = 'caixinha_2027_deleted_users_v1';
-        const LS_VISITORS = 'caixinha_2027_visitors_v1';
-        const LS_PASSWORDS = 'caixinha_2027_passwords_v2';
-        const LS_SCRIPT_URL = 'caixinha_2027_script_url_v2';
-        const LS_PAID_1100 = 'caixinha_2027_paid_1100_v1';
-        const LS_PAID_TRANSFER = 'caixinha_2027_paid_transfer_v1';
-        const LS_LOAN_PAID = 'caixinha_2027_loan_paid_v1';
-        const LS_RECEIPT_MONTHS = 'caixinha_2027_receipt_months_v1';
-        const LS_BIOMETRICS = 'caixinha_2027_biometrics_v4';
-        const LS_SAVED_FILTERS = 'caixinha_2027_saved_filters_v1';
-        const MONTH_NAMES_PT = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-        const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwgBHIdt7EYgSsjDM207s11C2wE5G2zQ7zHevRXporofx0eKe7N8oSr8sezCXbxWDzvpw/exec';
-        const RECEIPT_MONTHS_START_JUNE = [
-            'Junho/2027', 'Julho/2027', 'Agosto/2027', 'Setembro/2027',
-            'Outubro/2027', 'Novembro/2027', 'Dezembro/2027',
-            'Janeiro/2028', 'Fevereiro/2028', 'Março/2028', 'Abril/2028', 'Maio/2028',
-            'Sem mês definido'
-        ];
-
-        const WHATSAPP_SVG = `<svg width="15" height="15" viewBox="0 0 32 32" fill="#16a34a" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19.11 17.205c-.372 0-1.088 1.39-1.518 1.39a.63.63 0 0 1-.315-.1c-.802-.402-1.504-.817-2.163-1.447-.545-.516-1.146-1.29-1.46-1.963a.426.426 0 0 1-.073-.215c0-.33.99-.945.99-1.49 0-.143-.73-2.09-.832-2.335-.143-.372-.214-.487-.6-.487-.187 0-.36-.043-.53-.043-.302 0-.53.115-.746.315-.688.645-1.032 1.318-1.06 2.264v.114c-.015.99.472 1.977 1.017 2.78 1.23 1.82 2.506 3.41 4.554 4.34.616.287 2.035.888 2.722.888.817 0 2.15-.515 2.478-1.318.13-.33.244-.73.244-1.088 0-.058 0-.144-.03-.215-.1-.172-2.434-1.39-2.678-1.39zm-2.908 7.593c-1.747 0-3.48-.53-4.942-1.49L7.793 24.41l1.132-3.337a8.955 8.955 0 0 1-1.72-5.272c0-4.955 4.04-8.995 8.997-8.995S25.2 10.845 25.2 15.8c0 4.958-4.04 8.998-8.998 8.998zm0-19.798c-5.96 0-10.8 4.842-10.8 10.8 0 1.964.53 3.898 1.546 5.574L5 27.176l5.974-1.92a10.807 10.807 0 0 0 16.03-9.455c0-5.958-4.842-10.8-10.802-10.8z"/></svg>`;
-
-        /* ==================== MENSAGENS DINÂMICAS DOS SELOS (ROTAÇÃO) ==================== */
-        const INVESTIDOR_FIEL_MSGS = [
-            (n) => `Parabéns, <strong>${n}</strong>! Compromisso em dia é o que faz o nosso Caixinha crescer forte. Quem segue esse ritmo garante tranquilidade e lucro maior em dezembro!`,
-            (n) => `Exemplo de confiança! <strong>${n}</strong> mantém tudo em dia e mostra como constância transforma economia em resultado. Bora todo mundo nesse ritmo!`,
-            (n) => `Destaque merecido para <strong>${n}</strong>! Zero atrasos, parceria total e o nome sempre bem visto no grupo. Continue brilhando!`,
-            (n) => `Orgulho do grupo! <strong>${n}</strong> cumpre cada combinado com excelência. É assim que construímos um Caixinha seguro para todos!`
-        ];
-        const GIRO_RAPIDO_MSGS = [
-            (n) => `Visão de quem sabe lucrar! <strong>${n}</strong> devolveu em até 20 dias e colocou mais bônus direto no <strong>próprio bolso</strong>. Continue assim — e fica a dica pro grupo: giro rápido é lucro multiplicado pra você mesmo!`,
-            (n) => `Parabéns, <strong>${n}</strong>! Cada devolução em até 20 dias é você <strong>faturando para si mesmo</strong> e ainda garantindo prioridade total no próximo empréstimo. Quem quiser lucrar mais em dezembro, segue esse ritmo!`,
-            (n) => `Fogo no próprio lucro! <strong>${n}</strong> fechou o giro em até 20 dias e mostrou na prática como fazer o dinheiro trabalhar a seu favor. Continue voando, <strong>${n}</strong> — bora todo mundo aproveitar!`,
-            (n) => `Mandou muito bem, <strong>${n}</strong>! Devolver rápido não é só compromisso: é estratégia pra <strong>encher o próprio bolso</strong> com o bônus de 50% em dezembro. Quer prioridade e mais lucro pra você? Esse é o caminho!`
-        ];
-        const VISITANTE_DESTAQUE_MSGS = [
-            (n, b) => `Olha essa presença! <strong>${n}</strong> está sempre girando com o Caixinha — se fosse membro, já teria faturado <strong>${b}</strong> só de bônus de 50%!`,
-            (n) => `Parceria de respeito! <strong>${n}</strong> mantém o nome limpo e movimenta o projeto. Imagine esse mesmo ritmo com limite maior e recebendo R$ 1.100 como membro!`,
-            (n) => `Potencial gigante! <strong>${n}</strong> já mostrou que sabe girar rápido com a gente. Como membro oficial, cada empréstimo devolvido coloca 50% do lucro direto no bolso!`
-        ];
-
-        function pickMsg(arr, seed) {
-            return arr[Math.abs(seed) % arr.length];
+        /* ==================== BARRA DE META INDIVIDUAL, CONTAGENS E LIQUIDEZ ==================== */
+        function parseReceiptMonthToDate(mesStr) {
+            if (!mesStr || normalizeText(mesStr).includes('sem mes')) return null;
+            const norm = normalizeText(mesStr);
+            const parts = norm.split('/');
+            const monthName = parts[0] || '';
+            const year = parseInt(parts[1], 10) || 2027;
+            const mIdx = MONTH_NAMES_PT.findIndex(m => normalizeText(m) === monthName);
+            if (mIdx === -1) return null;
+            return new Date(year, mIdx, 20);
         }
 
-        function copyCaixinhaPix() {
-            navigator.clipboard?.writeText(CAIXINHA_PIX_KEY)
-                .then(() => showToast(`📋 Chave Pix (${CAIXINHA_PIX_KEY}) copiada!`))
-                .catch(() => showToast(`Chave Pix do Caixinha: ${CAIXINHA_PIX_KEY}`));
-        }
-
-        /* ==================== CARTÃO VIRTUAL (MEMBRO & VISITANTE) ==================== */
-        function renderVirtualCard(user, ml, mp) {
-            const card = document.getElementById('virtualMemberCard');
-            if (!card || !user) return;
+        function renderGroupGoalBar(userArg, mlArg, mpArg) {
             const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            const isVis = !!user.isVisitor;
-            card.classList.toggle('visitor', isVis);
-            document.getElementById('vcHolderName').innerText = user.nome || 'Participante';
-            document.getElementById('vcRoleBadge').innerText = isVis
-                ? 'CARTÃO VISITANTE'
-                : (user.isDemo ? 'CARTÃO DEMONSTRAÇÃO' : 'CARTÃO DO MEMBRO');
+            const user = userArg || currentUser;
+            const ml = Array.isArray(mlArg) ? mlArg : (user ? loansHistory.filter(l => namesMatchPayment(l.participante, user.nome)) : []);
+            const mp = Array.isArray(mpArg) ? mpArg : (user ? paymentsHistory.filter(p => namesMatchPayment(p.participante, user.nome)) : []);
 
-            const grid = document.getElementById('vcStatsGrid');
-            const note = document.getElementById('vcFooterNote');
-            const openLoans = user.isDemo ? [] : ml.filter(l => getLoanStatusInfo(l).code !== 'ok');
-            const usedWithInterest = openLoans.reduce((s, l) => s + ((Number(l.valor) || 0) * 1.30), 0);
+            // 1) META INDIVIDUAL DE ACÚMULO
+            const indFill = document.getElementById('indGoalBarFill');
+            const indMsg = document.getElementById('indGoalMsg');
+            const indPctLbl = document.getElementById('indGoalPctLabel');
+            const indValLbl = document.getElementById('indGoalValLabel');
+            const indBadge = document.getElementById('indGoalBadge');
+            if (indFill && indMsg && indPctLbl && indValLbl && user) {
+                const isVis = !!user.isVisitor;
+                const totalCotas = isVis ? 1 : (Number(user.cotas) || 1);
+                const targetInd = isVis ? 500 : (totalCotas * 1100);
+                const memberGlobalRows = isVis ? [] : groupOverviewMembersCache.filter(m => namesMatchPayment(m.nome, user.nome));
+                const td = user.isDemo ? 150 : (isVis ? ml.reduce((s, l) => s + (Number(l.valor) || 0), 0) : (memberGlobalRows.length > 0 ? memberGlobalRows.reduce((s, r) => s + (Number(r.depMensal) || 0), 0) : mp.reduce((s, p) => s + (Number(p.valor) || 0), 0)));
+                const tb = user.isDemo ? 75 : (memberGlobalRows.length > 0 ? memberGlobalRows.reduce((s, r) => s + (Number(r.juros) || 0), 0) : ml.reduce((s, l) => s + ((Number(l.valor) || 0) * 0.15), 0));
+                const accumulated = td + tb;
+                const pct = targetInd > 0 ? Math.min(100, Math.round((accumulated / targetInd) * 100)) : 0;
 
-            if (isVis) {
-                const totalAsked = ml.reduce((s, l) => s + (Number(l.valor) || 0), 0);
-                const wouldEarn = totalAsked * 0.15;
-                const avail = Math.max(0, adminVisitorLoanCap - usedWithInterest);
-                grid.innerHTML = `
-                    <div class="vc-item"><div class="lbl">Limite Visitante</div><div class="val">${fmt(avail)}</div></div>
-                    <div class="vc-item"><div class="lbl">Movimentado no Ano</div><div class="val">${fmt(totalAsked)}</div></div>
-                    <div class="vc-item"><div class="lbl">Faturaria (50% Membro)</div><div class="val" style="color:#fde047;">${fmt(wouldEarn)}</div></div>
-                    <div class="vc-item"><div class="lbl">Status</div><div class="val">Não Membro</div></div>
-                `;
-                note.innerText = 'Como membro, seu limite sobe até R$ 500+ e você ainda fatura 50% do lucro!';
-            } else {
-                const totalCotas = Number(user.cotas) || 1;
-                const maxLimit = totalCotas >= 2 ? 700 : 500;
-                const avail = Math.max(0, maxLimit - usedWithInterest);
-                const mesCota1 = user.isDemo ? 'Outubro/2027' : getReceiptMonthForMember(user.nome, 1);
-                const tb = user.isDemo ? 75 : ml.reduce((s, l) => s + ((Number(l.valor) || 0) * 0.15), 0);
-                grid.innerHTML = `
-                    <div class="vc-item"><div class="lbl">Limite Disponível</div><div class="val">${fmt(avail)}</div></div>
-                    <div class="vc-item"><div class="lbl">Recebimento R$ 1.100</div><div class="val">${mesCota1 === 'Sem mês definido' ? 'A definir' : mesCota1}</div></div>
-                    <div class="vc-item"><div class="lbl">Bônus Dezembro (50%)</div><div class="val" style="color:#fde047;">${fmt(tb)}</div></div>
-                    <div class="vc-item"><div class="lbl">Membro</div><div class="val">${user.isDemo ? 'Simulação' : 'Ativo'}</div></div>
-                `;
-                note.innerText = 'Pague em até 20 dias para faturar mais para si mesmo e manter prioridade!';
+                indFill.style.width = `${pct}%`;
+                indPctLbl.innerText = `${pct}% da meta alcançada`;
+                indValLbl.innerText = `${fmt(accumulated)} / ${fmt(targetInd)}`;
+
+                if (isVis) {
+                    indBadge.innerText = 'Potencial Visitante';
+                    indMsg.innerHTML = `Você já movimentou <strong>${fmt(accumulated)}</strong>. Como membro, cada passo acumula <strong>50% do lucro</strong> para você!`;
+                } else if (pct >= 100) {
+                    indBadge.innerText = '🏆 Meta Batida!';
+                    indMsg.innerHTML = `Incrível, <strong>${user.nome.split(' ')[0]}</strong>! Você atingiu sua meta e continua multiplicando seus ganhos até dezembro!`;
+                } else if (pct >= 50) {
+                    indBadge.innerText = '🔥 Mais da metade!';
+                    indMsg.innerHTML = `Ótimo ritmo, <strong>${user.nome.split(' ')[0]}</strong>! Você já passou da metade — siga em frente para conquistar ainda mais!`;
+                } else if (accumulated > 0) {
+                    indBadge.innerText = '🚀 Em crescimento';
+                    indMsg.innerHTML = `Bom começo, <strong>${user.nome.split(' ')[0]}</strong>! Cada depósito e giro rápido aproxima você dos <strong>${fmt(targetInd)}</strong> e engorda seu bônus!`;
+                } else {
+                    indBadge.innerText = '✨ Pronto para começar';
+                    indMsg.innerHTML = `Seu espaço está pronto, <strong>${user.nome.split(' ')[0]}</strong>! Realize seu pagamento até o dia 20 para acelerar sua conquista!`;
+                }
+            }
+
+            // 2) CONTAGEM REGRESSIVA DUPLA (PAGAMENTO DIA 20 + RECEBIMENTO R$ 1.100)
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            let nextPay = new Date(today.getFullYear(), today.getMonth(), 20);
+            if (today > nextPay) nextPay = new Date(today.getFullYear(), today.getMonth() + 1, 20);
+            const diffPayDays = Math.max(0, Math.ceil((nextPay - today) / (1000 * 60 * 60 * 24)));
+            const cdPayDays = document.getElementById('cdPayDays');
+            const cdPayDate = document.getElementById('cdPayDate');
+            if (cdPayDays && cdPayDate) {
+                cdPayDays.innerText = diffPayDays === 0 ? 'Hoje!' : `${diffPayDays} ${diffPayDays === 1 ? 'dia' : 'dias'}`;
+                cdPayDate.innerText = `Vence em ${formatDatePtBr(nextPay)}`;
+            }
+
+            const cdRecDays = document.getElementById('cdRecDays');
+            const cdRecDate = document.getElementById('cdRecDate');
+            if (cdRecDays && cdRecDate && user) {
+                if (user.isVisitor) {
+                    cdRecDays.innerText = 'Membro';
+                    cdRecDate.innerText = 'Recebe R$ 1.100';
+                } else {
+                    const mesRec = user.isDemo ? 'Outubro/2027' : getReceiptMonthForMember(user.nome, 1);
+                    const recDate = parseReceiptMonthToDate(mesRec);
+                    if (!recDate) {
+                        cdRecDays.innerText = 'A definir';
+                        cdRecDate.innerText = 'Sem mês definido';
+                    } else {
+                        const diffRec = Math.ceil((recDate - today) / (1000 * 60 * 60 * 24));
+                        cdRecDays.innerText = diffRec <= 0 ? 'Chegou!' : `${diffRec} dias`;
+                        cdRecDate.innerText = `${mesRec}`;
+                    }
+                }
+            }
+
+            // 3) LIQUIDEZ / DISPONIBILIDADE PARA EMPRÉSTIMOS (SEM NOMES)
+            const liqFill = document.getElementById('liqBarFill');
+            const liqFreeLbl = document.getElementById('liqFreeLabel');
+            const liqOutLbl = document.getElementById('liqOutLabel');
+            const liqBadge = document.getElementById('liqStatusBadge');
+            if (liqFill && liqFreeLbl && liqOutLbl && liqBadge) {
+                const totalCash = Number(groupGlobalSummary.totalGeral) || 0;
+                const outCash = loansHistory.filter(l => !isTestUser(l.participante) && getLoanStatusInfo(l).code !== 'ok').reduce((s, l) => s + ((Number(l.valor) || 0) * 1.30), 0);
+                const freeCash = Math.max(0, totalCash - outCash);
+                const denom = freeCash + outCash;
+                const freePct = denom > 0 ? Math.round((freeCash / denom) * 100) : 100;
+                liqFill.style.width = `${freePct}%`;
+                liqFreeLbl.innerText = `Livre: ${fmt(freeCash)}`;
+                liqOutLbl.innerText = `Girando: ${fmt(outCash)}`;
+                if (freePct >= 50) { liqBadge.className = 'status-badge custom'; liqBadge.innerText = 'Caixa Forte'; }
+                else if (freePct >= 20) { liqBadge.className = 'status-badge pending'; liqBadge.innerText = 'Moderado'; }
+                else { liqBadge.className = 'status-badge overdue'; liqBadge.innerText = 'Em giro alto'; }
             }
         }
 
@@ -1656,8 +1809,10 @@
             if (valor <= 0 || !pix || !telefone) { showToast('Preencha valor, chave Pix e seu WhatsApp.'); return; }
             if (currentUser.isVisitor && valor > adminVisitorLoanCap) { showToast(`⚠️ Visitantes têm limite máximo de R$ ${adminVisitorLoanCap.toFixed(2)}.`); return; }
             currentUser.telefone = telefone; localStorage.setItem('caixinha_phone_' + currentUser.id, telefone);
-            if (!currentUser.isVisitor) { const uIdx = usersList.findIndex(u => u.id === currentUser.id); if (uIdx !== -1) { usersList[uIdx].telefone = telefone; saveUsers(); if (typeof window.saveMemberToFirebase === 'function') window.saveMemberToFirebase(usersList[uIdx]); } }
-            else { const vIdx = visitorsList.findIndex(v => v.id === currentUser.id); if (vIdx !== -1) { visitorsList[vIdx].telefone = telefone; localStorage.setItem(LS_VISITORS, JSON.stringify(visitorsList)); if (typeof window.saveVisitorToFirebase === 'function') window.saveVisitorToFirebase(visitorsList[vIdx]); } }
+            currentUser.pix = pix; localStorage.setItem('caixinha_pix_' + currentUser.id, pix);
+            if (!currentUser.isVisitor) { const uIdx = usersList.findIndex(u => u.id === currentUser.id); if (uIdx !== -1) { usersList[uIdx].telefone = telefone; usersList[uIdx].pix = pix; saveUsers(); if (typeof window.saveMemberToFirebase === 'function') window.saveMemberToFirebase(usersList[uIdx]); } }
+            else { const vIdx = visitorsList.findIndex(v => v.id === currentUser.id); if (vIdx !== -1) { visitorsList[vIdx].telefone = telefone; visitorsList[vIdx].pix = pix; localStorage.setItem(LS_VISITORS, JSON.stringify(visitorsList)); if (typeof window.saveVisitorToFirebase === 'function') window.saveVisitorToFirebase(visitorsList[vIdx]); } }
+            renderVirtualCard(currentUser, loansHistory.filter(l => namesMatchPayment(l.participante, currentUser.nome)), paymentsHistory.filter(p => namesMatchPayment(p.participante, currentUser.nome)));
             const d30 = new Date(); d30.setDate(d30.getDate() + 30); const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); const dueStr = formatDatePtBr(d30);
             loanRequests.unshift({ id: 'req-' + Date.now(), userId: currentUser.id, nome: currentUser.nome, isVisitor: !!currentUser.isVisitor, cpf: currentUser.cpf || '', telefone, endereco: currentUser.endereco || '', valor, pix, vencimento: d30.toISOString().slice(0, 10), status: 'pending', createdAt: new Date().toLocaleDateString('pt-BR') });
             if (typeof window.saveQueueToFirebase === 'function') await window.saveQueueToFirebase(loanQueue, loanRequests);
@@ -1853,11 +2008,11 @@
             const mp = user.isDemo ? [] : paymentsHistory.filter(p => namesMatchPayment(p.participante, user.nome));
 
             renderVirtualCard(user, ml, mp);
-            renderGroupGoalBar();
+            renderGroupGoalBar(user, ml, mp);
             renderBadgesRanking();
 
             if (user.isDemo) {
-                visBanner.style.display = 'none'; document.getElementById('kpiTotalLabel').innerText = 'Exemplo de Ganho no Ano'; document.getElementById('kpiTotalDeposited').innerText = 'R$ 1.850,00'; document.getElementById('kpiForecastLabel').innerText = 'Recebimento Programado'; document.getElementById('kpiForecast').innerText = 'Seu pagamento de R$1.100 será em Outubro';
+                visBanner.style.display = 'none';
                 document.getElementById('memberTopTableCard').style.display = 'block'; document.getElementById('memberBottomTableCard').style.display = 'block';
                 document.getElementById('tableHeadTop').innerHTML = `<tr><th>TRANSFERÊNCIA</th><th>COTA / MEMBRO</th><th>DEP MENSAL</th><th>PARCELAS</th><th>LUCRO (50% SEU)</th></tr>`;
                 document.getElementById('tableBodyTop').innerHTML = `<tr><td><strong>R$ 150,00</strong></td><td><span class="status-badge default">TESTE DO PAINEL</span></td><td>R$ 150,00</td><td>1</td><td>R$ 75,00</td></tr>`;
@@ -1866,19 +2021,13 @@
             } else if (user.isVisitor) {
                 visBanner.style.display = 'block'; const totalAsked = ml.reduce((s, l) => s + (Number(l.valor) || 0), 0);
                 document.getElementById('visTotalYear').innerText = fmt(totalAsked); document.getElementById('visWouldEarn').innerText = fmt(totalAsked * 0.15);
-                document.getElementById('kpiTotalLabel').innerText = 'Total Movimentado no Ano'; document.getElementById('kpiTotalDeposited').innerText = fmt(totalAsked);
-                document.getElementById('kpiForecastLabel').innerText = 'Se Fosse Membro Teria Faturado'; document.getElementById('kpiForecast').innerText = fmt(totalAsked * 0.15);
                 document.getElementById('memberTopTableCard').style.display = 'none'; document.getElementById('memberBottomTableCard').style.display = 'none';
             } else {
                 visBanner.style.display = 'none'; document.getElementById('memberTopTableCard').style.display = 'block'; document.getElementById('memberBottomTableCard').style.display = 'block';
                 const totalCotas = Number(user.cotas) || 1; const mesCota1 = getReceiptMonthForMember(user.nome, 1); const mesCota2 = totalCotas >= 2 ? getReceiptMonthForMember(user.nome, 2) : null;
-                document.getElementById('kpiTotalLabel').innerText = 'Total Ganho no Caixinha Este Ano'; document.getElementById('kpiForecastLabel').innerText = 'Mês de Recebimento Programado';
-                const txtMes1 = mesCota1 === 'Sem mês definido' ? 'Seu pagamento de R$1.100 ainda está sem mês definido' : `Seu pagamento de R$1.100 será em ${mesCota1}`;
-                document.getElementById('kpiForecast').innerHTML = totalCotas >= 2 ? `Cota 1: ${mesCota1}<br><span style="font-size:16px; color:#6b21a8;">Cota 2: ${mesCota2}</span>` : txtMes1;
                 const memberGlobalRows = groupOverviewMembersCache.filter(m => namesMatchPayment(m.nome, user.nome));
                 const td = memberGlobalRows.length > 0 ? memberGlobalRows.reduce((s, r) => s + (Number(r.depMensal) || 0), 0) : mp.reduce((s, p) => s + (Number(p.valor) || 0), 0);
                 const tb = memberGlobalRows.length > 0 ? memberGlobalRows.reduce((s, r) => s + (Number(r.juros) || 0), 0) : ml.reduce((s, l) => s + ((Number(l.valor) || 0) * 0.15), 0);
-                document.getElementById('kpiTotalDeposited').innerText = fmt(td + tb);
                 document.getElementById('tableHeadTop').innerHTML = `<tr><th>TRANSFERÊNCIA</th><th>COTA / MEMBRO</th><th>DEP MENSAL</th><th>PARCELAS</th><th>LUCRO (50% SEU)</th></tr>`;
                 if (memberGlobalRows.length > 0) document.getElementById('tableBodyTop').innerHTML = memberGlobalRows.map((r, idx) => `<tr><td><strong>${fmt(r.transferencia)}</strong></td><td><span class="status-badge ${idx > 0 ? 'cota2' : 'default'}">${r.nome}</span></td><td>${fmt(r.depMensal)}</td><td>${r.depMensal > 0 ? Math.round(r.depMensal / 150) : 0}</td><td>${fmt(r.juros)}</td></tr>`).join('');
                 else document.getElementById('tableBodyTop').innerHTML = `<tr><td><strong>${fmt(td / totalCotas)}</strong></td><td><span class="status-badge default">${user.nome}</span></td><td>${fmt(td / totalCotas)}</td><td>${mp.length || (td > 0 ? 1 : 0)}</td><td>${fmt(tb)}</td></tr>`;
