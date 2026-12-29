@@ -502,7 +502,7 @@
                         </div>
                     </div>
 
-                    <!-- 1) META INDIVIDUAL DUPLA (R$ 1.100 + PAGAMENTO FINAL) -->
+                    <!-- 1) META INDIVIDUAL DUPLA (R$ 1.100 + R$ 500) -->
                     <div class="goal-card">
                         <div class="goal-header" style="margin-bottom:6px;">
                             <h3>🎯 Sua Meta Individual</h3>
@@ -525,7 +525,7 @@
                                 <span id="indFinalPctLabel">0%</span>
                             </div>
                             <div class="goal-bar-track" style="margin:0 0 4px;"><div class="goal-bar-fill" id="indFinalBarFill" style="width:0%; background:linear-gradient(90deg,#16a34a 0%,#22c55e 100%);"></div></div>
-                            <div style="text-align:right; font-size:12px; font-weight:700; color:#475569;" id="indFinalValLabel">R$ 0,00 / R$ 1.800,00</div>
+                            <div style="text-align:right; font-size:12px; font-weight:700; color:#475569;" id="indFinalValLabel">R$ 0,00 / R$ 500,00</div>
                         </div>
                     </div>
 
@@ -1440,7 +1440,7 @@
             }
         }
 
-        /* ==================== DESTAQUES: MEMBRO DO MÊS & MEMBRO DO ANO (POR PRODUTIVIDADE) ==================== */
+        /* ==================== DESTAQUES: MAIOR VALOR PRODUZIDO (EM DIA) ==================== */
         function renderBadgesRanking() {
             const grid = document.getElementById('badgesRankingGrid');
             if (!grid) return;
@@ -1460,26 +1460,26 @@
 
             const curMes = getCurrentMonthLabel();
             const curMesNome = normalizeText(curMes.split('/')[0]);
+            const curMesShort = curMesNome.slice(0, 3);
 
             const scoredMonth = eligible.map(u => {
                 const mLoans = loansHistory.filter(l => {
                     if (!namesMatchPayment(l.participante, u.nome)) return false;
                     const lMes = normalizeText(l.mes || '');
-                    return lMes === normalizeText(curMes) || lMes.includes(curMesNome);
+                    return lMes === normalizeText(curMes) || lMes.includes(curMesNome) || lMes.startsWith(curMesShort);
                 });
                 const mVol = mLoans.reduce((s, l) => s + (Number(l.valor) || 0), 0);
-                return { u, count: mLoans.length, vol: mVol };
+                return { u, vol: mVol, count: mLoans.length };
             }).sort((a, b) => b.vol - a.vol || b.count - a.count);
-
-            const topMonth = scoredMonth[0];
-            const hasMonthActivity = topMonth && topMonth.vol > 0;
 
             const scoredYear = eligible.map(u => {
                 const yLoans = loansHistory.filter(l => namesMatchPayment(l.participante, u.nome));
                 const yVol = yLoans.reduce((s, l) => s + (Number(l.valor) || 0), 0);
-                return { u, count: yLoans.length, vol: yVol };
+                return { u, vol: yVol, count: yLoans.length };
             }).sort((a, b) => b.vol - a.vol || b.count - a.count);
 
+            const topMonth = (scoredMonth[0] && scoredMonth[0].vol > 0) ? scoredMonth[0] : scoredYear[0];
+            const hasMonthActivity = topMonth && topMonth.vol > 0;
             const topYear = scoredYear[0];
             const hasYearActivity = topYear && topYear.vol > 0;
 
@@ -1528,7 +1528,7 @@
             return new Date(year, mIdx, 20);
         }
 
-        /* ==================== META INDIVIDUAL DUPLA, CONTAGEM TRIPLA E LIQUIDEZ ==================== */
+        /* ==================== META INDIVIDUAL CORRIGIDA (R$ 1.100 E R$ 500) ==================== */
         function renderGroupGoalBar(user, ml, mp) {
             const activeUser = user || currentUser;
             const memberLoans = Array.isArray(ml) ? ml : (activeUser ? loansHistory.filter(l => namesMatchPayment(l.participante, activeUser.nome)) : []);
@@ -1547,34 +1547,49 @@
                 const isVis = !!activeUser.isVisitor;
                 const totalCotas = isVis ? 1 : (Number(activeUser.cotas) || 1);
                 const targetInd = isVis ? 500 : (totalCotas * 1100);
-                const targetFinal = isVis ? 500 : (totalCotas * 1800);
+                const targetFinal = isVis ? 500 : (totalCotas * 500);
                 const memberGlobalRows = isVis ? [] : groupOverviewMembersCache.filter(m => namesMatchPayment(m.nome, activeUser.nome));
-                const td = activeUser.isDemo ? 150 : (isVis ? memberLoans.reduce((s, l) => s + (Number(l.valor) || 0), 0) : (memberGlobalRows.length > 0 ? memberGlobalRows.reduce((s, r) => s + (Number(r.depMensal) || 0), 0) : memberPays.reduce((s, p) => s + (Number(p.valor) || 0), 0)));
-                const tb = activeUser.isDemo ? 75 : (memberGlobalRows.length > 0 ? memberGlobalRows.reduce((s, r) => s + (Number(r.juros) || 0), 0) : memberLoans.reduce((s, l) => s + ((Number(l.valor) || 0) * 0.15), 0));
-                const accumulated = td + tb;
-                const pct = targetInd > 0 ? Math.min(100, Math.round((accumulated / targetInd) * 100)) : 0;
-                const pctFinal = targetFinal > 0 ? Math.min(100, Math.round((accumulated / targetFinal) * 100)) : 0;
+                const td = activeUser.isDemo
+                    ? 150
+                    : (isVis
+                        ? memberLoans.reduce((s, l) => s + (Number(l.valor) || 0), 0)
+                        : (memberGlobalRows.length > 0
+                            ? memberGlobalRows.reduce((s, r) => s + (Number(r.depMensal) || 0), 0)
+                            : memberPays.reduce((s, p) => s + (Number(p.valor) || 0), 0)));
+                const tb = activeUser.isDemo
+                    ? 75
+                    : (memberGlobalRows.length > 0
+                        ? memberGlobalRows.reduce((s, r) => s + (Number(r.juros) || 0), 0)
+                        : memberLoans.reduce((s, l) => s + ((Number(l.valor) || 0) * 0.15), 0));
+
+                const parcelasEquivalentes = isVis ? 0 : (td / 150);
+                const accInd = isVis ? td : Math.min(targetInd, parcelasEquivalentes * 100);
+                const accFinalBase = isVis ? td : Math.min(targetFinal, parcelasEquivalentes * 50);
+                const accFinal = accFinalBase + tb;
+
+                const pct = targetInd > 0 ? Math.min(100, Math.round((accInd / targetInd) * 100)) : 0;
+                const pctFinal = targetFinal > 0 ? Math.min(100, Math.round((accFinal / targetFinal) * 100)) : 0;
 
                 indFill.style.width = `${pct}%`;
                 indPctLbl.innerText = `${pct}%`;
-                indValLbl.innerText = `${fmt(accumulated)} / ${fmt(targetInd)}`;
+                indValLbl.innerText = `${fmt(accInd)} / ${fmt(targetInd)}`;
 
                 if (indFinalFill && indFinalPctLbl && indFinalValLbl) {
                     indFinalFill.style.width = `${pctFinal}%`;
                     indFinalPctLbl.innerText = `${pctFinal}%`;
-                    indFinalValLbl.innerText = `${fmt(accumulated)} / ${fmt(targetFinal)}`;
+                    indFinalValLbl.innerText = `${fmt(accFinal)} / ${fmt(targetFinal)}`;
                 }
 
                 if (isVis) {
                     indBadge.innerText = 'Potencial Visitante';
-                    indMsg.innerHTML = `Você já movimentou <strong>${fmt(accumulated)}</strong>. Como membro, cada passo acumula <strong>50% do lucro</strong> para você!`;
-                } else if (pct >= 100) {
+                    indMsg.innerHTML = `Você já movimentou <strong>${fmt(accInd)}</strong>. Como membro, cada passo acumula <strong>50% do lucro</strong> para você!`;
+                } else if (pct >= 100 && pctFinal >= 100) {
                     indBadge.innerText = '🏆 Meta Batida!';
                     indMsg.innerHTML = `Incrível, <strong>${activeUser.nome.split(' ')[0]}</strong>! Você atingiu sua meta e continua multiplicando seus ganhos até novembro!`;
-                } else if (pct >= 50) {
+                } else if (pct >= 50 || pctFinal >= 50) {
                     indBadge.innerText = '🔥 Mais da metade!';
                     indMsg.innerHTML = `Ótimo ritmo, <strong>${activeUser.nome.split(' ')[0]}</strong>! Você já passou da metade — siga em frente para conquistar ainda mais!`;
-                } else if (accumulated > 0) {
+                } else if (td > 0 || tb > 0) {
                     indBadge.innerText = '🚀 Em crescimento';
                     indMsg.innerHTML = `Bom começo, <strong>${activeUser.nome.split(' ')[0]}</strong>! Cada mensalidade e giro rápido aproxima você dos <strong>${fmt(targetInd)}</strong> e do pagamento final!`;
                 } else {
