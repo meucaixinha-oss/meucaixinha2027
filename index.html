@@ -522,6 +522,20 @@
                             <div class="vc-name" id="vcHolderName">Nome do Participante</div>
                             <div class="vc-status-line" id="vcStatusLine">MEMBRO: EM DIA COM A MENSALIDADE E EMPRÉSTIMO</div>
                             <div class="vc-grid" id="vcStatsGrid"></div>
+                        </div>
+                        <div class="vc-pix-bar">
+                            <div class="vc-pix-info">
+                                <div class="lbl" id="vcPixLabel">Sua Chave Pix</div>
+                                <div class="val" id="vcPixValue">Não cadastrada — cadastre ao pedir empréstimo</div>
+                            </div>
+                            <button type="button" class="vc-pix-btn" onclick="copyMemberOrCaixinhaPix()">Copiar Pix</button>
+                        </div>
+                        <div class="vc-footer">
+                            <span id="vcContactNote">📱 Atualize seu WhatsApp ao pedir empréstimo</span>
+                            <span>Em dia = prioridade!</span>
+                        </div>
+                    </div>
+
                     <!-- 1) META INDIVIDUAL DUPLA (R$ 1.100 + PAGAMENTO FINAL) -->
                     <div class="goal-card" style="margin-bottom:0;">
                         <div class="goal-header" style="margin-bottom:6px;">
@@ -1444,6 +1458,24 @@
                 </div>
             `;
         }
+
+        function parseReceiptMonthToDate(mesStr) {
+            if (!mesStr || normalizeText(mesStr).includes('sem mes')) return null;
+            const parts = String(mesStr).split('/');
+            if (parts.length < 2) return null;
+            const mIdx = MONTH_NAMES_PT.findIndex(m => normalizeText(m) === normalizeText(parts[0].trim()));
+            const year = parseInt(parts[1].trim(), 10);
+            if (mIdx === -1 || isNaN(year)) return null;
+            return new Date(year, mIdx, 20);
+        }
+
+        /* ==================== META INDIVIDUAL DUPLA, CONTAGEM TRIPLA E LIQUIDEZ ==================== */
+        function renderGroupGoalBar(user, ml, mp) {
+            const activeUser = user || currentUser;
+            const memberLoans = Array.isArray(ml) ? ml : (activeUser ? loansHistory.filter(l => namesMatchPayment(l.participante, activeUser.nome)) : []);
+            const memberPays = Array.isArray(mp) ? mp : (activeUser ? paymentsHistory.filter(p => namesMatchPayment(p.participante, activeUser.nome)) : []);
+            const fmt = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
             // 1) META INDIVIDUAL DUPLA (R$ 1.100 + PAGAMENTO FINAL)
             const indFill = document.getElementById('indGoalBarFill');
             const indMsg = document.getElementById('indGoalMsg');
@@ -1453,14 +1485,14 @@
             const indFinalPctLbl = document.getElementById('indFinalPctLabel');
             const indFinalValLbl = document.getElementById('indFinalValLabel');
             const indBadge = document.getElementById('indGoalBadge');
-            if (indFill && indMsg && indPctLbl && indValLbl && user) {
-                const isVis = !!user.isVisitor;
-                const totalCotas = isVis ? 1 : (Number(user.cotas) || 1);
+            if (indFill && indMsg && indPctLbl && indValLbl && activeUser) {
+                const isVis = !!activeUser.isVisitor;
+                const totalCotas = isVis ? 1 : (Number(activeUser.cotas) || 1);
                 const targetInd = isVis ? 500 : (totalCotas * 1100);
                 const targetFinal = isVis ? 500 : (totalCotas * 1800);
-                const memberGlobalRows = isVis ? [] : groupOverviewMembersCache.filter(m => namesMatchPayment(m.nome, user.nome));
-                const td = user.isDemo ? 150 : (isVis ? ml.reduce((s, l) => s + (Number(l.valor) || 0), 0) : (memberGlobalRows.length > 0 ? memberGlobalRows.reduce((s, r) => s + (Number(r.depMensal) || 0), 0) : mp.reduce((s, p) => s + (Number(p.valor) || 0), 0)));
-                const tb = user.isDemo ? 75 : (memberGlobalRows.length > 0 ? memberGlobalRows.reduce((s, r) => s + (Number(r.juros) || 0), 0) : ml.reduce((s, l) => s + ((Number(l.valor) || 0) * 0.15), 0));
+                const memberGlobalRows = isVis ? [] : groupOverviewMembersCache.filter(m => namesMatchPayment(m.nome, activeUser.nome));
+                const td = activeUser.isDemo ? 150 : (isVis ? memberLoans.reduce((s, l) => s + (Number(l.valor) || 0), 0) : (memberGlobalRows.length > 0 ? memberGlobalRows.reduce((s, r) => s + (Number(r.depMensal) || 0), 0) : memberPays.reduce((s, p) => s + (Number(p.valor) || 0), 0)));
+                const tb = activeUser.isDemo ? 75 : (memberGlobalRows.length > 0 ? memberGlobalRows.reduce((s, r) => s + (Number(r.juros) || 0), 0) : memberLoans.reduce((s, l) => s + ((Number(l.valor) || 0) * 0.15), 0));
                 const accumulated = td + tb;
                 const pct = targetInd > 0 ? Math.min(100, Math.round((accumulated / targetInd) * 100)) : 0;
                 const pctFinal = targetFinal > 0 ? Math.min(100, Math.round((accumulated / targetFinal) * 100)) : 0;
@@ -1480,16 +1512,16 @@
                     indMsg.innerHTML = `Você já movimentou <strong>${fmt(accumulated)}</strong>. Como membro, cada passo acumula <strong>50% do lucro</strong> para você!`;
                 } else if (pct >= 100) {
                     indBadge.innerText = '🏆 Meta Batida!';
-                    indMsg.innerHTML = `Incrível, <strong>${user.nome.split(' ')[0]}</strong>! Você atingiu sua meta e continua multiplicando seus ganhos até novembro!`;
+                    indMsg.innerHTML = `Incrível, <strong>${activeUser.nome.split(' ')[0]}</strong>! Você atingiu sua meta e continua multiplicando seus ganhos até novembro!`;
                 } else if (pct >= 50) {
                     indBadge.innerText = '🔥 Mais da metade!';
-                    indMsg.innerHTML = `Ótimo ritmo, <strong>${user.nome.split(' ')[0]}</strong>! Você já passou da metade — siga em frente para conquistar ainda mais!`;
+                    indMsg.innerHTML = `Ótimo ritmo, <strong>${activeUser.nome.split(' ')[0]}</strong>! Você já passou da metade — siga em frente para conquistar ainda mais!`;
                 } else if (accumulated > 0) {
                     indBadge.innerText = '🚀 Em crescimento';
-                    indMsg.innerHTML = `Bom começo, <strong>${user.nome.split(' ')[0]}</strong>! Cada mensalidade e giro rápido aproxima você dos <strong>${fmt(targetInd)}</strong> e do pagamento final!`;
+                    indMsg.innerHTML = `Bom começo, <strong>${activeUser.nome.split(' ')[0]}</strong>! Cada mensalidade e giro rápido aproxima você dos <strong>${fmt(targetInd)}</strong> e do pagamento final!`;
                 } else {
                     indBadge.innerText = '✨ Pronto para começar';
-                    indMsg.innerHTML = `Seu espaço está pronto, <strong>${user.nome.split(' ')[0]}</strong>! Realize seu pagamento até o dia 20 para acelerar sua conquista!`;
+                    indMsg.innerHTML = `Seu espaço está pronto, <strong>${activeUser.nome.split(' ')[0]}</strong>! Realize seu pagamento até o dia 20 para acelerar sua conquista!`;
                 }
             }
 
@@ -1508,12 +1540,12 @@
 
             const cdRecDays = document.getElementById('cdRecDays');
             const cdRecDate = document.getElementById('cdRecDate');
-            if (cdRecDays && cdRecDate && user) {
-                if (user.isVisitor) {
+            if (cdRecDays && cdRecDate && activeUser) {
+                if (activeUser.isVisitor) {
                     cdRecDays.innerText = 'Membro';
                     cdRecDate.innerText = 'Recebe R$ 1.100';
                 } else {
-                    const mesRec = user.isDemo ? 'Outubro/2027' : getReceiptMonthForMember(user.nome, 1);
+                    const mesRec = activeUser.isDemo ? 'Outubro/2027' : getReceiptMonthForMember(activeUser.nome, 1);
                     const recDate = parseReceiptMonthToDate(mesRec);
                     if (!recDate) {
                         cdRecDays.innerText = 'A definir';
@@ -1535,38 +1567,26 @@
                 cdFinalDays.innerText = diffFinal <= 0 ? 'Chegou!' : `${diffFinal} dias`;
                 cdFinalDate.innerText = `Até 30/11/2027`;
             }
-            }
 
-            // 2) CONTAGEM REGRESSIVA DUPLA (PAGAMENTO DIA 20 + RECEBIMENTO R$ 1.100)
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            let nextPay = new Date(today.getFullYear(), today.getMonth(), 20);
-            if (today > nextPay) nextPay = new Date(today.getFullYear(), today.getMonth() + 1, 20);
-            const diffPayDays = Math.max(0, Math.ceil((nextPay - today) / (1000 * 60 * 60 * 24)));
-            const cdPayDays = document.getElementById('cdPayDays');
-            const cdPayDate = document.getElementById('cdPayDate');
-            if (cdPayDays && cdPayDate) {
-                cdPayDays.innerText = diffPayDays === 0 ? 'Hoje!' : `${diffPayDays} ${diffPayDays === 1 ? 'dia' : 'dias'}`;
-                cdPayDate.innerText = `Vence em ${formatDatePtBr(nextPay)}`;
+            // 3) LIQUIDEZ PARA EMPRÉSTIMOS
+            const liqFill = document.getElementById('liqBarFill');
+            const liqFree = document.getElementById('liqFreeLabel');
+            const liqOut = document.getElementById('liqOutLabel');
+            const liqBadge = document.getElementById('liqStatusBadge');
+            if (liqFill && liqFree && liqOut) {
+                const freeCash = Number(groupGlobalSummary.totalGeral) || 0;
+                const outCash = Number(groupGlobalSummary.foraCaixa) || 0;
+                const totalBase = freeCash + outCash;
+                const pctFree = totalBase > 0 ? Math.min(100, Math.round((freeCash / totalBase) * 100)) : 100;
+                liqFill.style.width = `${pctFree}%`;
+                liqFree.innerText = `Livre: ${fmt(freeCash)}`;
+                liqOut.innerText = `Girando: ${fmt(outCash)}`;
+                if (liqBadge) {
+                    liqBadge.innerText = freeCash > 0 ? `${pctFree}% Livre` : 'Consulte';
+                }
             }
+        }
 
-            const cdRecDays = document.getElementById('cdRecDays');
-            const cdRecDate = document.getElementById('cdRecDate');
-            if (cdRecDays && cdRecDate && user) {
-                if (user.isVisitor) {
-                    cdRecDays.innerText = 'Membro';
-                    cdRecDate.innerText = 'Recebe R$ 1.100';
-                } else {
-                    const mesRec = user.isDemo ? 'Outubro/2027' : getReceiptMonthForMember(user.nome, 1);
-                    const recDate = parseReceiptMonthToDate(mesRec);
-                    if (!recDate) {
-                        cdRecDays.innerText = 'A definir';
-                        cdRecDate.innerText = 'Sem mês definido';
-                    } else {
-                        const diffRec = Math.ceil((recDate - today) / (1000 * 60 * 60 * 24));
-                        cdRecDays.innerText = diffRec <= 0 ? 'Chegou!' : `${diffRec} dias`;
-                        cdRecDate.innerText = `${mesRec}`;
-                    }
         function prefillLoanRequestPhone(user) {
             const phoneInp = document.getElementById('reqLoanPhone');
             const hintEl = document.getElementById('reqLoanPhoneHint');
