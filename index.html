@@ -1268,18 +1268,30 @@
         ];
         const WHATSAPP_SVG = `<svg width="15" height="15" viewBox="0 0 32 32" fill="#16a34a" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19.11 17.205c-.372 0-1.088 1.39-1.518 1.39a.63.63 0 0 1-.315-.1c-.802-.402-1.504-.817-2.163-1.447-.545-.516-1.146-1.29-1.46-1.963a.426.426 0 0 1-.073-.215c0-.33.99-.945.99-1.49 0-.143-.73-2.09-.832-2.335-.143-.372-.214-.487-.6-.487-.187 0-.36-.043-.53-.043-.302 0-.53.115-.746.315-.688.645-1.032 1.318-1.06 2.264v.114c-.015.99.472 1.977 1.017 2.78 1.23 1.82 2.506 3.41 4.554 4.34.616.287 2.035.888 2.722.888.817 0 2.15-.515 2.478-1.318.13-.33.244-.73.244-1.088 0-.058 0-.144-.03-.215-.1-.172-2.434-1.39-2.678-1.39zm-2.908 7.593c-1.747 0-3.48-.53-4.942-1.49L7.793 24.41l1.132-3.337a8.955 8.955 0 0 1-1.72-5.272c0-4.955 4.04-8.995 8.997-8.995S25.2 10.845 25.2 15.8c0 4.958-4.04 8.998-8.998 8.998zm0-19.798c-5.96 0-10.8 4.842-10.8 10.8 0 1.964.53 3.898 1.546 5.574L5 27.176l5.974-1.92a10.807 10.807 0 0 0 16.03-9.455c0-5.958-4.842-10.8-10.802-10.8z"/></svg>`;
 
-        /* ==================== MENSAGENS DINÂMICAS DOS DESTAQUES (SEM VALORES) ==================== */
-        const MEMBRO_MES_MSGS = [
+        /* ==================== MENSAGENS DINÂMICAS DOS DESTAQUES (PESSOAL X DEMAIS MEMBROS) ==================== */
+        const MEMBRO_MES_SELF_MSGS = [
             (n) => `Parabéns, <strong>${n}</strong>! Mensalidade e empréstimos em dia fazem você se destacar neste mês. Continue firme nesse ritmo!`,
-            (n) => `Exemplo de compromisso no mês! <strong>${n}</strong> cumpre cada combinado com leveza e parceria. Bora todo mundo junto!`,
-            (n) => `Destaque merecido para <strong>${n}</strong> neste mês! Disciplina e pontualidade abrem sempre as melhores portas no Caixinha!`,
-            (n) => `Orgulho do grupo! <strong>${n}</strong> fecha o mês com tudo em dia e inspira todo mundo a manter a mesma constância!`
+            (n) => `Arrasou, <strong>${n}</strong>! Você cumpriu cada combinado neste mês com excelência e virou referência no grupo!`,
+            (n) => `Destaque merecido para você, <strong>${n}</strong>! Disciplina e pontualidade abrem sempre as melhores portas no Caixinha!`,
+            (n) => `Orgulho do grupo, <strong>${n}</strong>! Você fecha o mês com tudo em dia e inspira todo mundo a seguir no mesmo ritmo!`
         ];
-        const MEMBRO_ANO_MSGS = [
+        const MEMBRO_MES_OTHER_MSGS = [
+            (n) => `<strong>${n}</strong> está em destaque neste mês por manter tudo em dia e movimentar o Caixinha! Que tal dar um gás no próximo mês para aparecer aqui também?`,
+            (n) => `Exemplo de constância no mês: <strong>${n}</strong> lidera com pagamentos em dia e bons giros! Mantenha suas contas em dia e venha disputar esse destaque!`,
+            (n) => `Neste mês o destaque vai para <strong>${n}</strong>! Todo membro em dia e produtivo pode conquistar essa posição e multiplicar o próprio bônus de dezembro!`,
+            (n) => `Olha só o ritmo de <strong>${n}</strong> neste mês! Bora aproveitar os empréstimos com devolução em até 20 dias para crescer junto e aparecer por aqui também!`
+        ];
+        const MEMBRO_ANO_SELF_MSGS = [
             (n) => `Que trajetória incrível, <strong>${n}</strong>! Constância o ano inteiro mostra respeito pelo grupo e inteligência financeira para si mesmo.`,
-            (n) => `Destaque do ano até aqui: <strong>${n}</strong>! Parceria, pontualidade e compromisso que fazem o Meu Caixinha 2027 mais forte a cada mês.`,
-            (n) => `Parabéns, <strong>${n}</strong>! Manter essa regularidade ao longo do ano é o que transforma sonhos em conquistas reais!`,
-            (n) => `Referência do ano no Caixinha! <strong>${n}</strong> prova que organização e palavra em dia fazem toda a diferença!`
+            (n) => `Parabéns, <strong>${n}</strong>! Você lidera o ano até aqui com parceria, pontualidade e compromisso que fortalecem o Meu Caixinha 2027.`,
+            (n) => `Mandou muito bem, <strong>${n}</strong>! Manter essa regularidade ao longo do ano é o que transforma sonhos em conquistas reais!`,
+            (n) => `Referência do ano, <strong>${n}</strong>! Você prova que organização e palavra em dia fazem toda a diferença!`
+        ];
+        const MEMBRO_ANO_OTHER_MSGS = [
+            (n) => `No acumulado do ano até aqui, <strong>${n}</strong> lidera com regularidade e participação! Ainda dá tempo de acelerar e disputar esse topo com a gente!`,
+            (n) => `<strong>${n}</strong> é o destaque do ano até agora por manter tudo em dia e movimentar bem o grupo. Continue firme que o seu bônus de dezembro só cresce!`,
+            (n) => `Destaque do ano até aqui para <strong>${n}</strong>! Cada mês em dia e cada giro consciente aproximam você também dessa conquista!`,
+            (n) => `A parceria de <strong>${n}</strong> tem puxado o ritmo do ano! Mantenha sua mensalidade em dia e participe dos empréstimos para brilhar junto!`
         ];
 
         function pickMsg(arr, seed) {
@@ -1441,10 +1453,11 @@
             }
         }
 
-        /* ==================== DESTAQUES: MAIOR VALOR PRODUZIDO (EM DIA) ==================== */
-        function renderBadgesRanking() {
+        /* ==================== DESTAQUES: MENSAGEM PESSOAL PARA O DESTAQUE / INCENTIVO PARA OS DEMAIS ==================== */
+        function renderBadgesRanking(activeUser) {
             const grid = document.getElementById('badgesRankingGrid');
             if (!grid) return;
+            const viewer = activeUser || window._activeCardUser || currentUser;
             const seedBase = Math.floor(Date.now() / 1000) + Math.floor(Math.random() * 17);
 
             const eligible = getSortedUsers().filter(u => {
@@ -1484,12 +1497,15 @@
             const topYear = scoredYear[0];
             const hasYearActivity = topYear && topYear.vol > 0;
 
+            const isViewerMonthWinner = hasMonthActivity && viewer && namesMatchPayment(viewer.nome, topMonth.u.nome);
+            const isViewerYearWinner = hasYearActivity && viewer && namesMatchPayment(viewer.nome, topYear.u.nome);
+
             const monthCardHtml = hasMonthActivity
                 ? `
                     <div class="badge-spotlight-card fiel">
                         <span class="badge-pill">🌟 Membro do Mês</span>
                         <div class="badge-member-name">${topMonth.u.nome}</div>
-                        <div class="badge-msg">${pickMsg(MEMBRO_MES_MSGS, seedBase)(topMonth.u.nome)}</div>
+                        <div class="badge-msg">${pickMsg(isViewerMonthWinner ? MEMBRO_MES_SELF_MSGS : MEMBRO_MES_OTHER_MSGS, seedBase)(topMonth.u.nome)}</div>
                     </div>
                 `
                 : `
@@ -1505,7 +1521,7 @@
                     <div class="badge-spotlight-card giro">
                         <span class="badge-pill">🏆 Membro do Ano até aqui</span>
                         <div class="badge-member-name">${topYear.u.nome}</div>
-                        <div class="badge-msg">${pickMsg(MEMBRO_ANO_MSGS, seedBase + 1)(topYear.u.nome)}</div>
+                        <div class="badge-msg">${pickMsg(isViewerYearWinner ? MEMBRO_ANO_SELF_MSGS : MEMBRO_ANO_OTHER_MSGS, seedBase + 1)(topYear.u.nome)}</div>
                     </div>
                 `
                 : `
@@ -2203,7 +2219,7 @@
 
             renderVirtualCard(user, ml, mp);
             renderGroupGoalBar(user, ml, mp);
-            renderBadgesRanking();
+            renderBadgesRanking(user);
 
             if (user.isDemo) {
                 visBanner.style.display = 'none';
